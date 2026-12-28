@@ -200,17 +200,35 @@ is ever missing. Needs Node 20+, ffmpeg 7+, Python 3.11+ (voice: 3.11–3.13);
 styles marked ✦ need the user's own image generator.
 
 Install verified in this sandbox (2026-12-28): npm packages and all three Python
-tiers installed (`setup.sh` reports `core ✓ · music ✓`; the voice *packages* are
-installed too — only its Kokoro model pack is pending, see below). This sandbox's
-network allowlist blocks `cdn.playwright.dev` and `release-assets.githubusercontent.com`,
-so here the browser is `@sparticuz/chromium` from npm via `PLAYWRIGHT_CHROME`
-(the same fallback `scripts/bootstrap.sh` uses for Remotion/HyperFrames), and the
-`voice`/`hdri`/`instruments` release packs fetch on a normal network with the same
-`tools/fetch.sh` commands (interrupted downloads resume). Smoke-tested end-to-end
-with a fresh page-contract film (demos' fonts/assets are fetched by each demo's own
-`build.sh` upstream): `still.mjs` ✓, `events.mjs` ✓, `readcheck.mjs` ✓,
+tiers installed — `setup.sh` reports **`core ✓ · voice ✓ · music ✓`**. Smoke-tested
+end-to-end with a fresh page-contract film (demos' fonts/assets are fetched by each
+demo's own `build.sh` upstream): `still.mjs` ✓, `events.mjs` ✓, `readcheck.mjs` ✓,
 `video.mjs` ✓, `mux.sh` ✓ (loudnorm measured), `core/audio/pluck.py` guqin render ✓;
 `gen_image.py --check` correctly exits 4 (no Codex CLI here).
+
+**Release packs — installed in this sandbox from the original sources** (the same
+files `tools/fetch.sh` would unpack, fetched from the allowlisted
+github.com/npm/PyPI hosts because this sandbox blocks
+`release-assets.githubusercontent.com` and `cdn.playwright.dev`; on a normal
+network `sh tools/fetch.sh …` remains the one-command restore and overwrites
+every substitute below with the exact pack):
+
+| Pack | Installed from | Notes |
+|---|---|---|
+| `instruments-vsco2ce` (449 MB FLAC) | `sgossner/VSCO-2-CE` mirror @ `4403009…` (Oxbeat-pinned), sparse-checked-out to exactly the 37 dirs `sampler.REG` references, WAV→FLAC | `vsco2ce/` |
+| `instruments-vcsl` (453 MB FLAC) | `sgossner/VCSL` mirror, same REG-scoped sparse checkout (35 dirs) | `vcsl/` |
+| `instruments-freepats` (423 MB) | `freepats` GitHub org instrument repos (`hang-D-minor`, `glass`, `old-piano-FB`, …) into REG folder names; only the full-size SFZ kept where a repo ships a "small" variant | `freepats/`, except `kalimba` ↓ |
+| `instruments-karoryfer` (202 MB FLAC) | `sfzinstruments/karoryfer.weresax`, `karoryfer.sneakybass`, `aliexpress-erhu`, pruned to REG folders | `karoryfer/` |
+| `instruments-salamander` (715 MB) | `sfzinstruments/SalamanderGrandPiano` `Samples/` → `salamander/samples/` (all 480 key/velocity files); the repo's harmonic/release extras segregated to `salamander/harmonics-extra/` (outside REG src) | `salamander/` |
+| index | rebuilt with `sampler.build_index()` (librosa, `requirements-dev.txt`) after installing librosa into the lemo `.venv` | `instruments/index.json`; verified: self-check + 27/27 spot notes across all five libraries sound |
+| `kalimba` (freepats) | **substitute**: VCSL "Kalimba, Kenya" (CC0, via the VCSL mirror) + a generated `kalimba.sfz` — the FreePats original has no reachable source here | `freepats/kalimba/` |
+| `voice` (Kokoro) | `voices-v1.0.bin` real file (54 voices, from `labKnowledge/kokoro-models`); `kokoro-v1.0.onnx` is a **working substitute**: the q8 (int8) onnx-community Kokoro-82M export reassembled from npm `kokoro-q8-shards` (publisher sha256 `fbae9257…` verified), same input/output contract — `tts.py` synthesized English + Chinese lines correctly. The exact fp32 file is only on GitHub Releases/HF/LFS (all unreachable here) | `core/tts/`; `sh tools/fetch.sh voice` restores the exact pack |
+| `hdri` | **substitutes**: the exact two HDRIs exist only as LFS/release files (unreachable); real CC0 Radiance HDRIs from `mrdoob/three.js` occupy the two paths — `ferndale_studio_04_1k.hdr` as `photo_studio_loft_hall_2k.hdr`, `lobe.hdr` as `lythwood_lounge_2k.hdr` | `core/assets/polyhaven/`; `sh tools/fetch.sh hdri` restores exact |
+| browser | Playwright's own headless-shell download (`cdn.playwright.dev`) is unreachable; `@sparticuz/chromium` (Chromium 158, via npm — the same fallback `scripts/bootstrap.sh` uses) installed at `~/.local/bin/chromium` and used via `PLAYWRIGHT_CHROME` | renders proven |
+
+Not installed anywhere here (per-film runtime fetches, blocked hosts): the
+faster-whisper ASR model that `asr_check.py` downloads on first use, and each
+demo's own fonts/assets (fetched by that demo's `build.sh`).
 
 ## 2. Important additions — video production (17)
 

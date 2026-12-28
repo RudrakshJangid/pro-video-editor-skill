@@ -224,7 +224,10 @@ not to `lemo-opuscar/`, so without `LEMO_OPUSCAR_HOME` it would fetch a fresh
 `./scripts/bootstrap.sh --with-lemo` runs the `deps` + `fetch.sh` lines for you.
 If Playwright's browser download is unreachable, point `PLAYWRIGHT_CHROME` at any
 local Chromium (e.g. the `@sparticuz/chromium` one bootstrap installs) — the render
-tools honour it (`core/render/browser.mjs`).
+tools honour it (`core/render/browser.mjs`). In the sandbox where this was verified,
+all tiers and packs are installed (the release packs from their original sources —
+see `skills/INDEX.md` §1f for provenance and the two documented substitutes); on a
+normal network the `fetch.sh` commands above restore the exact upstream packs.
 
 Workflow: follow `lemo-opuscar/AGENTS.md` (`Start` → style → one round of questions
 → `TREATMENT.md` → produce → deliver per `DIRECTOR.md` §11; building detail in
