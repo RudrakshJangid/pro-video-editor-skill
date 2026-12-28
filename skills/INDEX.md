@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 86 skills.**
+**Total: 87 skills.**
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -11,6 +11,27 @@ Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across
   (`skills/find-skills`). Replaced the earlier third-party mirror copy of the same skill.
 - CLI `skills` v1.12.2 installed globally from npm (`/usr/local/bin/skills`).
   Commands: `skills add <owner/repo> --skill <name>`, `skills find`, `skills use <owner/repo>@<skill>`.
+
+## 1b. Requested video-editing batch (2026-12-28)
+
+You asked for these 13 — 8 were already installed and were **skipped**, 1 was newly installed,
+3 have no public source:
+
+| # | Requested | Status |
+|---|---|---|
+| 1 | `reference-style-analysis` | already installed — skipped |
+| 2 | `style-sampling` | already installed — skipped |
+| 3 | `reverse-any-video` | already installed — skipped |
+| 4 | `rea-video` | **newly installed** (`majiayu000/claude-skill-registry-data` / `productivity/rea-video`) |
+| 5 | `vertical-reel-editing` | not found publicly |
+| 6 | `pro-editor` | already installed — skipped |
+| 7 | `video-editing` | already installed — skipped |
+| 8 | `ffmpeg-cli` | already installed — skipped |
+| 9 | `ffmpeg-master` | already installed — skipped |
+| 10 | `weftcut-mcp-editing` | already installed — skipped |
+| 11 | `talking-head-pro-editor` | not found publicly |
+| 12 | `video/video-shotcraft` | already installed as `video-shotcraft` — skipped |
+| 13 | `automated-ai-video-pipeline` | not found publicly |
 
 ## 2. Important additions — video production (17)
 
