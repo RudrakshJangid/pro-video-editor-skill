@@ -226,8 +226,10 @@ If Playwright's browser download is unreachable, point `PLAYWRIGHT_CHROME` at an
 local Chromium (e.g. the `@sparticuz/chromium` one bootstrap installs) — the render
 tools honour it (`core/render/browser.mjs`). In the sandbox where this was verified,
 all tiers and packs are installed (the release packs from their original sources —
-see `skills/INDEX.md` §1f for provenance and the two documented substitutes); on a
-normal network the `fetch.sh` commands above restore the exact upstream packs.
+see `skills/INDEX.md` §1f for provenance and the documented substitutes), the
+Whisper ASR model is installed offline, and Chromium sits at Playwright's default
+cache paths (launches with no env vars); on a normal network the `fetch.sh`
+commands above restore the exact upstream pack files byte-for-byte.
 
 Workflow: follow `lemo-opuscar/AGENTS.md` (`Start` → style → one round of questions
 → `TREATMENT.md` → produce → deliver per `DIRECTOR.md` §11; building detail in
