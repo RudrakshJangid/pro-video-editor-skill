@@ -131,8 +131,8 @@ def main():
     print(f"Matches: {len(matches)} (showing {len(shown)})")
     for m in shown:
         print(
-            f"  {m['id']:22s} | {m['category']:6s} | dur={m['duration_ms']:6.0f}ms "
-            f"| sync={m['sync_ms']:4d}ms | {m['name']} — {m['place']}"
+            f"  {m['id']:22s} | {m['category']:6s} | dur={float(m['duration_ms']):6.0f}ms "
+            f"| sync={float(m['sync_ms']):4.0f}ms | {m['name']} — {m['place']}"
         )
 
 
