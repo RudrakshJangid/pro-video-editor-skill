@@ -1,6 +1,6 @@
 ---
 name: pro-video-editor
-description: Complete pro video-editing workspace. 87 agent skills (FFmpeg, HyperFrames, Remotion, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
+description: Complete pro video-editing workspace. 156 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
 ---
 
 # Pro Video Editor — workspace entry point
@@ -13,10 +13,11 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **87 agent skills**, one folder each (`SKILL.md` + assets). This is the main asset. |
+| `skills/` | **156 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
+| `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
 | `SKILL.md` | This file. |
 
@@ -31,6 +32,7 @@ Never claim a skill does something it does not describe.
 ./scripts/bootstrap.sh                 # tools + OpenMontage (~3 min)
 ./scripts/bootstrap.sh --check         # verify only, installs nothing
 ./scripts/bootstrap.sh --with-whisper  # + faster-whisper (transcripts / auto captions)
+./scripts/bootstrap.sh --with-contentskills  # + ContentSkills full setup (Node 22+, ffmpeg, uv; ~1–2.5 GB)
 ```
 
 After any render, export the browser paths (Remotion + HyperFrames need them):
@@ -57,21 +59,49 @@ Open the listed skill before starting that kind of work.
 
 **Motion graphics & titles**
 `hyperframes` · `hyperframes-cli` · `hyperframes-registry` · `media-use` ·
-`kinetic-typography` · `lower-thirds` · `logo-animation` · `motion-background` ·
-`animated-infographic` · `chart-animation` · `animation-principles` · `motion-art-direction`
+`kinetic-typography` · `lower-thirds` · `lower-thirds-tiktok` (deprecated TikTok variant folder) · `logo-animation` · `motion-background` ·
+`animated-infographic` · `chart-animation` · `animation-principles` · `motion-art-direction` ·
+`explainer-video` · `repo-launch-video` · `javascript-animation` (iArt motion-skills)
 
 **Drop-in HyperFrames blocks (ready-made scenes)**
 `canopy-part-title` · `code-slice-hero` · `cuboid-carousel` · `frost-sequence-camera-orbit` ·
 `glass-shard-title` · `orbit-card` · `wireframe-portal-title`
 
 **Remotion (React) pipeline**
-`remotion` · `remotion-to-hyperframes` · `remotion-captions` · `remotion-render` · `agent-wrapped`
+`remotion` · `remotion-video` (iArt) · `remotion-to-hyperframes` · `remotion-captions` · `remotion-render` · `agent-wrapped`
+
+**iArt packs — short-form, ads, ecommerce, YouTube**
+`short-form-video` · `caption-animation` · `countdown-video` · `text-message-animation` ·
+`audiogram` · `youtube-intro-outro` · `ad-creative-video` · `launch-video` ·
+`testimonial-video` · `product-demo-video` · `promo-video` · `photo-slideshow`
+
+**iArt packs — explainer variants, diagram, map, presentation**
+`diagram-animation` · `isometric-animation` · `whiteboard-animation` · `wrapped-video` ·
+`map-animation` · `presentation-video` · `generative-illustration` · `manim` (iArt; cf. `manim-video`)
+
+**iArt packs — web & WebGL animation** (also Design & graphics)
+`gsap-web` · `lottie-animation` · `svg-animation` · `micro-interaction` ·
+`page-transition-animation` · `60fps-animation` · `accessible-animation` · `ascii-animation` ·
+`glassmorphism` · `threejs-animation` · `shader-glsl` · `particle-system`
+
+**iArt packs — freelance, studio workflow & talking-head**
+`creative-brief` · `motion-pricing` · `client-revisions` · `brand-motion-guidelines` ·
+`video-delivery-specs` · `talking-head` · `after-effects`
+
+**ContentSkills by Blotato — video production** (via its MCP service, §4b)
+`make-video` · `edit-first-draft` · `capture-broll` · `apply-graphics` · `reaction-video` ·
+`reverse-engineer` · `sound-design` · `quality-check` · `generate` (needs own kie.ai key)
+
+**ContentSkills by Blotato — writing, brands, scheduling & automation**
+`brand-brief` · `content-coach` · `post-writer` · `post-grader` · `viral-hooks` ·
+`repurpose` · `seo-agent` · `post-scheduler` · `personal-brand-os` · `setup` ·
+`automate-youtube` · `automate-instagram` · `automate-facebook` · `automate-twitter` · `automate-linkedin`
 
 **Colour & look**
 `color-motion` · `taste` · `motion-art-direction` · `style-sampling`
 
 **Sound**
-`soundtrack` · `media-use` · `whisper`
+`soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) · `media-use` · `whisper`
 
 **Design & graphics**
 `claude-design` · `popular-web-designs` · `baoyu-infographic` · `architecture-diagram` ·
@@ -139,6 +169,24 @@ Zero-key tools that matter for editing: `scene_detect`, `video_analyzer`, `audio
 API-key tools (FAL, Pexels, ElevenLabs, OpenAI…) stay disabled until keys are put in
 `OpenMontage/.env`. Never add keys without the user explicitly providing them.
 
+## 4b. ContentSkills runtime (Blotato, optional)
+
+The 24 ContentSkills skills (§2) are playbooks for the app in `contentskills/`
+(gitignored upstream clone, like OpenMontage — not committed). Clone/restore it with
+bootstrap, run its full setup only when you actually want the service:
+
+```bash
+./scripts/bootstrap.sh --with-contentskills   # clone + npm run setup (Node 22+, ffmpeg, uv)
+cd contentskills && npm start                 # web UI at http://localhost:3000, MCP for agents
+```
+
+`make-video` and friends then drive it through `contentskills_*` MCP tools (local or
+hosted service). Prerequisites/caveats from upstream: `generate` needs your own paid
+kie.ai key on your own machine; `post-scheduler` and the `automate-*` skills need a
+Blotato account and connected platform accounts. Upstream-root paths the skills mention
+(`pipeline/…`, `library/…`) live in that clone; `settings/user.json` and `style/profile.json`
+are generated per user by the app, not install assets.
+
 ## 5. Remotion / HyperFrames renders
 
 ```bash
@@ -153,8 +201,8 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
-skills ls | head -n3          # must list 87 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 87
+skills ls | head -n3          # must list 156 project skills, no SKIP warnings
+ls -d skills/*/ | wc -l       # 156
 ```
 
 ## 7. Android / mobile fallback

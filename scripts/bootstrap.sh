@@ -5,9 +5,10 @@
 # install. Debian mirrors and remotion.media / media.githubusercontent.com are
 # unreachable from here, so everything is pulled from npm + PyPI instead.
 #
-#   ./scripts/bootstrap.sh              # tools + OpenMontage (≈3 min)
+#   ./scripts/bootstrap.sh              # tools + OpenMontage (≈3 min) + ContentSkills clone
 #   ./scripts/bootstrap.sh --check      # verify only, install nothing
 #   ./scripts/bootstrap.sh --with-whisper   # also install faster-whisper (captions)
+#   ./scripts/bootstrap.sh --with-contentskills  # also run ContentSkills' full npm setup (≈1–2.5 GB)
 #
 # Idempotent: safe to re-run, skips whatever already exists.
 set -uo pipefail
@@ -18,12 +19,14 @@ OPT_DIR="$HOME/.local/opt"
 LIB_DIR="$OPT_DIR/chromium-libs"
 CHECK_ONLY=0
 WITH_WHISPER=0
+WITH_CONTENTSKILLS=0
 
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
     --with-whisper) WITH_WHISPER=1 ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    --with-contentskills) WITH_CONTENTSKILLS=1 ;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
   esac
 done
 
@@ -125,6 +128,31 @@ else
   warn "OpenMontage not set up — run this script without --check"
 fi
 
+# ---------------------------------------------------------------- ContentSkills (Blotato runtime)
+# The 24 ContentSkills skills in skills/ are playbooks for this app/service
+# (MCP tools contentskills_*). Like OpenMontage it is cloned, not committed.
+step "ContentSkills runtime (Blotato app; clone, plus full setup with --with-contentskills)"
+if [ -d "$REPO_DIR/contentskills/skills" ]; then
+  ok "already cloned"
+elif [ "$CHECK_ONLY" -eq 0 ]; then
+  git clone --depth 1 https://github.com/blotato/contentskills.git "$REPO_DIR/contentskills" 2>&1 | tail -n1
+  [ -d "$REPO_DIR/contentskills/skills" ] && ok "contentskills cloned" || warn "contentskills clone failed"
+else
+  warn "contentskills not cloned — run this script without --check"
+fi
+if [ "$WITH_CONTENTSKILLS" -eq 1 ] && [ -d "$REPO_DIR/contentskills/skills" ] && [ "$CHECK_ONLY" -eq 0 ]; then
+  command -v uv >/dev/null 2>&1 || python3 -m pip install --user --break-system-packages -q uv >/dev/null 2>&1
+  export PATH="$BIN_DIR:$PATH"
+  ( cd "$REPO_DIR/contentskills" && npm run setup ) 2>&1 | tail -n5
+  if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+    ok "ContentSkills set up — run 'cd contentskills && npm start', then open http://localhost:3000"
+  else
+    warn "ContentSkills setup failed — run 'cd contentskills && npm run setup' after installing Node 22+, ffmpeg and uv"
+  fi
+elif [ "$WITH_CONTENTSKILLS" -eq 1 ]; then
+  warn "clone ContentSkills first (run without --check), then re-run with --with-contentskills"
+fi
+
 # ---------------------------------------------------------------- faster-whisper
 step "faster-whisper (optional — transcript + auto captions)"
 PY="$REPO_DIR/OpenMontage/.venv/bin/python"
@@ -144,5 +172,6 @@ printf '  ffmpeg      %s\n' "$(command -v ffmpeg || echo missing)"
 printf '  ffprobe     %s\n' "$(command -v ffprobe || echo missing)"
 printf '  chromium    %s\n' "$("$BIN_DIR/chromium" --version 2>/dev/null || echo missing)"
 printf '  skills CLI  %s\n' "$(command -v skills || echo missing)"
+printf '  contentskills %s\n' "$([ -d "$REPO_DIR/contentskills/skills" ] && echo "$REPO_DIR/contentskills" || echo 'not cloned (see --with-contentskills)')"
 printf '  skills dir  %s skill(s) in %s/skills\n' "$(ls -d "$REPO_DIR"/skills/*/ 2>/dev/null | wc -l)" "$REPO_DIR"
 printf '\nExport before rendering:\n  export REMOTION_BROWSER_EXECUTABLE=%s/chromium\n  export HYPERFRAMES_BROWSER_PATH=%s/chromium\n' "$BIN_DIR" "$BIN_DIR"
