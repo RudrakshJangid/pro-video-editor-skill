@@ -1,6 +1,6 @@
 ---
 name: pro-video-editor
-description: Complete pro video-editing workspace. 156 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
+description: Complete pro video-editing workspace. 172 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering, brand/logo kits, B-roll, personal 188-SFX Creator Kit & licensed music/SFX), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
 ---
 
 # Pro Video Editor — workspace entry point
@@ -13,7 +13,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **156 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
+| `skills/` | **172 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, Blotato ContentSkills' 24 skills, the Brand/Logo, B-Roll & Licensed Music/SFX pack (§1f), and your personal 188-SFX `sfx-creator-kit` (§1g). This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
@@ -52,7 +52,7 @@ Open the listed skill before starting that kind of work.
 
 **Cut / assemble / edit**
 `video-editing` · `ffmpeg-cli` · `ffmpeg-master` · `ffmpeg-video-editing` · `pro-editor` ·
-`weftcut-mcp-editing` · `beat-sync-editing` · `talking-head-b-roll`
+`weftcut-mcp-editing` · `beat-sync-editing` · `talking-head-b-roll` · `motion-broll` · `broll` · `ai-video`
 
 **Captions & transcripts**
 `remotion-captions` · `whisper` · `video-editing` (word-timestamp workflow)
@@ -97,11 +97,19 @@ Open the listed skill before starting that kind of work.
 `repurpose` · `seo-agent` · `post-scheduler` · `personal-brand-os` · `setup` ·
 `automate-youtube` · `automate-instagram` · `automate-facebook` · `automate-twitter` · `automate-linkedin`
 
+**Brand, logo & identity**
+`brand-intake` · `taste-brand-mark` · `brand-identity` · `brand-guidelines` · `brand-profile` ·
+`brand-brief` · `brand-motion-guidelines` · `logo-animation` · `personal-brand-os`
+
 **Colour & look**
 `color-motion` · `taste` · `motion-art-direction` · `style-sampling`
 
 **Sound**
-`soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) · `media-use` · `whisper`
+`sfx-creator-kit` (**user's personal 188 stereo 48kHz/24-bit WAV SFX + `make_track.py`**; auto-restores from Drive `1ZdIFu-DanxP7xWODvMaRGAgk2J1iXuYp`) ·
+`sound-effects` (95+ bundled CC0 SFX + Mixkit music catalog) · `openverse-sfx` (5.2M free CC0/CC-BY Openverse audio, $0) ·
+`elevenlabs-music` · `elevenlabs-sound-effects` · `ai-music-and-sound` · `music-supervision-scoring` ·
+`sound-design-foley` · `sound-design` · `soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) ·
+`songwriting-and-ai-music` · `media-use` · `whisper`
 
 **Design & graphics**
 `claude-design` · `popular-web-designs` · `baoyu-infographic` · `architecture-diagram` ·
@@ -201,8 +209,8 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
-skills ls | head -n3          # must list 156 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 156
+skills ls | head -n3          # must list 172 project skills (170 parsed; 2 upstream YAML-quote warnings)
+ls -d skills/*/ | wc -l       # 172
 ```
 
 ## 7. Android / mobile fallback
