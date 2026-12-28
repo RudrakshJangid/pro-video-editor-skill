@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 156 skills.**
+**Total: 172 skills.**
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -149,6 +149,36 @@ generates at runtime (upstream-gitignored), not install assets.
 | `automate-linkedin` | Beginner, step-by-step LinkedIn automation | **new** — platform accounts required |
 | `setup` | Set up ContentSkills on this computer and connect an agent to it | **new** — upstream setup flow (see Runtime above) |
 
+## 1f. Brand/Logo, B-Roll & Licensed Music/SFX pack (2026-12-28, via `find-skills`)
+
+Discovered via `skills.sh` + GitHub verification (MIT-licensed, high-star/audited repos) to cover
+brand/logo onboarding & identity creation, creator/motion/AI B-roll workflows, and real licensed
+music & sound effects (zero-key CC0/Openverse + official ElevenLabs + scoring/Foley direction).
+All 15 skills vendored from depth-1 clones at the commits shown:
+
+| Skill | Category | Source repo (`commit`) | Upstream path | Notes |
+|---|---|---|---|---|
+| `brand-intake` | Brand / Logo | `charlie947/motion-graphics-skills` (`66e3609`) | `skills/brand-intake` | 2-batch brand & CTA/link onboarding → `brand.md` + `MOTION.md` |
+| `taste-brand-mark` | Brand / Logo | `Leonxlnx/taste-skill` (`033b4aa`) | `skills/taste-skill/subskills/brand-mark` | v2.1.1 successor to `brandkit`; geometric SVG logo/wordmark/lockup + `check.mjs` |
+| `brand-identity` | Brand / Logo | `arnabbagxd/Brand-building-skills` (`4a0a8b5`) | `skills/brand-identity` | Visual identity brief: logo direction, palette, typography, imagery |
+| `brand-guidelines` | Brand / Logo | `arnabbagxd/Brand-building-skills` (`4a0a8b5`) | `skills/brand-guidelines` | Brand standards doc: logo clear space, colors, fonts, voice |
+| `brand-profile` | Brand / Logo | `social-media-skills/skills` (`f28cef2`) | `skills/brand-profile` | Durable `brand-profile.md` (positioning, voice, offers, guardrails) |
+| `motion-broll` | B-Roll | `Barty-Bart/motion-graphics` (`3d83d98`) | `skills/motion-broll` | Word-timed motion-graphic B-roll engine + Playwright motion-blur renderer |
+| `broll` | B-Roll | `Melvynx/video-agent-skills` (`537c354`) | `skills/broll` | Indexes creator's own B-roll clips/photos (`ffprobe` + 3×2 contact sheets + grep) |
+| `ai-video` | B-Roll | `social-media-skills/skills` (`f28cef2`) | `skills/ai-video` | Model-agnostic generative B-roll brief & router (Veo 3.1, Kling 3.0, Luma, Runway) |
+| `openverse-sfx` | Music & SFX | `Varnan-Tech/opendirectory` (`caac7cd`) | `skills/openverse-sfx` | Searches 5.2M free licensed audio files (Freesound/Jamendo CC0/CC-BY/PDM, $0, no key) + beat grid + `-16 LUFS` verify + `credits.txt` |
+| `sound-effects` | Music & SFX | `Barty-Bart/motion-graphics` (`3d83d98`) | `skills/sound-effects` | **95+ bundled real recorded CC0 SFX** (`sfx/`) + Mixkit free stock music catalog (`MUSIC.md`) + `sound_pass.py` |
+| `elevenlabs-music` | Music & SFX | `elevenlabs/skills` (`0b96c47`) | `music` | Official ElevenLabs AI music (`music_v2_5`); needs `ELEVENLABS_API_KEY` |
+| `elevenlabs-sound-effects` | Music & SFX | `elevenlabs/skills` (`0b96c47`) | `sound-effects` | Official ElevenLabs AI SFX (`eleven_text_to_sound_v3`); needs `ELEVENLABS_API_KEY` |
+| `ai-music-and-sound` | Music & SFX | `social-media-skills/skills` (`f28cef2`) | `skills/ai-music-and-sound` | SCORE licensing-safe audio & Content ID protection framework |
+| `music-supervision-scoring` | Music & SFX | `calesthio/generative-media-skills` (`8c85352`) | `skills/production/audio-craft/music-supervision-scoring` | Music spotting map, scoring direction, rights paths & stems |
+| `sound-design-foley` | Music & SFX | `calesthio/generative-media-skills` (`8c85352`) | `skills/production/audio-craft/sound-design-foley` | Foley spotting, materiality, sync & EBU R128/ITU loudness direction |
+
+## 1g. User's personal SFX Creator Kit (2026-12-28)
+
+- Skill `skills/sfx-creator-kit` — wraps the user's personal 188-sound stereo 48 kHz 24-bit WAV SFX Creator Kit (`Hooks` 8, `Hits` 36, `Moves` 24, `Risers` 15, `Type` 44, `UI` 42, `Foley` 19) with `scripts/sfx_lookup.py` (search, SHA-256 verification, and 1-command restore) + `kit/make_track.py` stem builder (`sync_ms`-aligned).
+- Storage & licensing: `skills/sfx-creator-kit/kit/` is **gitignored** (same treatment as `OpenMontage/` and `contentskills/`) so personal third-party audio is not publicly redistributed in this public GitHub repo. The permanent archive stays on the user's Google Drive (`1ZdIFu-DanxP7xWODvMaRGAgk2J1iXuYp`) and `SKILL.md` documents the one-command `--restore-zip` restore for any fresh sandbox.
+
 ## 2. Important additions — video production (17)
 
 | Skill | Source |
@@ -272,6 +302,9 @@ certainly local/private skills from your own Hermes install:
 | soundtrack (iart-ai/javascript-animation-skills) | `skills/soundtrack-iart` (name collision: `skills/soundtrack` already existed; iArt copy adds `references/ai-music.md`) |
 | lower-thirds (iart-ai/tiktok-video-skills) | `skills/lower-thirds-tiktok` (name collision; upstream marks this variant deprecated in favour of `skills/lower-thirds`) |
 | manim (iart-ai/manim-skills) | `skills/manim` (distinct from existing `skills/manim-video`) |
+| music (elevenlabs/skills) | `skills/elevenlabs-music` (frontmatter `name: elevenlabs-music` for clarity) |
+| sound-effects (elevenlabs/skills) | `skills/elevenlabs-sound-effects` (frontmatter `name: elevenlabs-sound-effects` so it doesn't shadow `skills/sound-effects`) |
+| brandkit / brand-mark (Leonxlnx/taste-skill) | `skills/taste-brand-mark` (upstream v2.1.1 consolidated `brandkit` into `subskills/brand-mark`, frontmatter `name: taste-brand-mark`) |
 
 ## Already present elsewhere
 
