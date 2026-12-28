@@ -1,2 +1,11 @@
 OpenMontage/
 contentskills/
+# Lemo-Opuscar library (lemo-opuscar/) IS committed in full — only its runtime
+# installs / fetched packs / user films are ignored (same rules in lemo-opuscar/.gitignore).
+lemo-opuscar/node_modules/
+lemo-opuscar/.venv/
+lemo-opuscar/.lemo-deps.lock/
+lemo-opuscar/.release/
+lemo-opuscar/films/
+lemo-opuscar/_site/
+lemo-opuscar/_media/

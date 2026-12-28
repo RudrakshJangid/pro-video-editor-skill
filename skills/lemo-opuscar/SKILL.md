@@ -1,47 +1,24 @@
 ---
 name: lemo-opuscar
-description: 用「代码渲染」方式把用户挑选的风格模板 + 上传的图片/视频/音频素材 + 提示词合成为对应风格的成片视频（脱离 ComfyUI）。当用户要在「无限・秩影」模式下、或指定某个 Lemo-Opuscar 风格（油画厚涂/浮世绘/皮影戏/卫星简报/产品拆解 等 66 种）制作短片时使用。
+description: Direct and produce a short film made entirely in code, in one of the styles of the Lemo-Opuscar library (e.g. Impasto Oil Painting 油画厚涂, Watercolor Brush 水彩笔刷, Ukiyo-e 浮世绘, Satellite Briefing 卫星简报, Exploded Teardown 产品拆解). Use when the user asks for a video, film, short, promo, explainer or animation (视频、短片、动画、宣传片) in a named style, including explainers built from real material such as satellite imagery, laser scans, CAD files or archive scans (数据解说、科普、产品拆解), and new films cut from real archive footage and documents (剪辑纪实, e.g. 用档案影像剪一支新闻片); when they want a film about their own topic and haven't chosen a style (help them choose); when they want to change a style into their own, make their own style from a blank page, or use a style they saved (改风格、从空白开始、我的风格); when they start the skill without saying what they want; or when they ask which film styles there are. Not for plain editing, trimming or converting the user's existing video files.
 ---
 
-# Lemo-Opuscar · 代码电影库
+# Lemo-Opuscar
 
-本技能是「代码渲染」的短片制作库：成片由 `node core/render/*.mjs`（渲染每一帧）+ `sh core/render/mux.sh`（ffmpeg 合成/响度标准化）+ `.venv/bin/python core/tts/*.py`（语音）+ three.js 后处理完成，**不走 ComfyUI**。
+The styles, guides and tools live in the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar). This skill fetches it and hands you over to it.
 
-## 本目录结构（库根 = `$LIB`）
+1. **Get the library.** Run `sh "<skill base directory>/scripts/setup.sh"`. It clones or updates the library (default `~/lemo-opuscar`; a clone the user is standing in is used as it is), lists any missing system tools (Node, ffmpeg, Python) and prints `LIB=<path>` on its last line.
+2. **Install the core tools early.** Start `sh "<skill base directory>/scripts/setup.sh" deps` right away, in the background if you can: it takes a few minutes the first time. Add `deps voice` or `deps music` later, only if the film needs them (`$LIB/TECHNIQUE.md` §1). Report missing system tools (Node, ffmpeg, Python) in your one round of questions; don't install system software yourself. A style marked ✦ also needs an image generator the user provides (`$LIB/AGENTS.md`, Workflow, Brief). Packages a style needs (its `STYLE.md` lists them) you install yourself, into the project folder.
+3. **Follow the library.** Read `$LIB/AGENTS.md` and do what it says, starting with **Start** (the user's own styles in `~/lemo-my-styles/`; when they started the skill without writing anything, the language question first, then the ways in): finding the style or making their own, the one round of questions, the treatment, production and delivery.
 
-- `AGENTS.md`：总流程（找风格 → 一问 → Treatment → 制作 → 交付）
-- `DIRECTOR.md`：导演规范（故事/声音/节奏/镜头/检查/交付）
-- `TECHNIQUE.md`：制作规范（页面/语音/配乐/合成）
-- `styles/<slug>/STYLE.md`：每个风格的「不变量」（画面/配色/字体/动效/镜头语法/声音调色板/陷阱）；`styles/<slug>/style.json` 元数据；`styles/<slug>/poster.jpg` 海报
-- `styles/README.md`：66 个风格索引（中英文名 + 文件夹）
-- `core/README.md`：工具命令速查（render/still/events/readcheck/mux/tts）
-- `core/render/video.mjs`、`core/render/still.mjs`、`core/render/events.mjs`、`core/render/readcheck.mjs`、`core/render/mux.sh`、`core/tts/tts.py`、`core/tts/tts_zh.py`
+What changes in skill mode:
 
-## 在「无限・秩影」模式下如何工作
+| | |
+|---|---|
+| Project folder | `<name>/` in the folder the user started from (lowercase letters, digits, hyphens; avoid `#` and `?` in the path). Wherever the guides say `films/<name>/`, read this folder |
+| Running tools | from `$LIB`, with the project's absolute path: `cd "$LIB" && node core/render/still.mjs "<project>" 1.5 3` |
+| Library files in pages | absolute URLs: `/core/lib.js`, `/node_modules/three/…` (the project is served at `/@film/`) |
+| Library files in scripts and `build.sh` | `$LIB/…`, with `LIB=<path>` at the top of `build.sh`; never `../..` |
+| Demo source | not downloaded. `sh "<skill base directory>/scripts/setup.sh" demo <slug>`, only after your `TREATMENT.md` is written, to read its techniques; it is not meant to be rendered. An Edit & Documentary style is the exception: fetch it before the treatment to use the material tools its `STYLE.md` names in `demo/tools/` (`$LIB/AGENTS.md`, "Treatment first") |
 
-本模式由系统提示词注入：所选风格 slug、用户提示词、已上传素材清单（图片/视频/音频，其相对路径已给出）。你只拥有 `opuscar_*` 系列工具（外加 `skill`/`skill_reference`/`get_project`/`list_assets`/`view_asset`/`report`），**没有 ComfyUI 领域工具**。
-
-按下面顺序执行：
-
-1. `opuscar_init` 获取 `lib_root`（本库绝对路径）与 `film_dir`（影片工作区绝对路径）。
-2. 用 `opuscar_read_file`（cwd=lib）读 `AGENTS.md` 与所选 `styles/<slug>/STYLE.md`，需要细节时再读 `DIRECTOR.md`、`TECHNIQUE.md`、`core/README.md`。
-
-> **依赖安装（首次使用）**：本库渲染需要 node 依赖（`node_modules`）、无头浏览器、python `.venv`（`requirements*.txt`，可选语音/配乐层）。若 `node_modules` 或 `.venv` 缺失，先用 `opuscar_shell(cwd=lib, command='sh plugin/skills/lemo-opuscar/scripts/setup.sh deps')` 装核心依赖（耗时较长；需要语音再加 `deps voice`，需要配乐再加 `deps music`）。
-3. 在 `film_dir` 写 `TREATMENT.md`（三个候选结构 + 你的选择，先于 demo）。
-4. 写影片页面代码：`index.html` + 依赖的 JS/CSS/资源（遵循 `core/README.md` 的「页面契约」：`window.READY=true`、`window.render(t)` 逐帧确定性绘制、`window.DUR`、可选 `window.EV`、`window.TEXTS(t)`）。**不要在 `styles/` 或 `core/` 里改文件**，只写在 `film_dir`。
-5. 渲染：`opuscar_shell(cwd=lib, command='node core/render/video.mjs "<film_dir>" --out "<film_dir>/out/video.mp4"')`；先用 `still.mjs` 抽 1-2 帧自查风格是否符合 `STYLE.md`。
-6. 需要语音时用 `opuscar_write_file` 写 `lines.json`，再 `opuscar_shell` 跑 `core/tts/tts.py`/`tts_zh.py` 生成 wav。
-7. 合成：`opuscar_shell(cwd=lib, command='sh core/render/mux.sh "<film_dir>/out/video.mp4" "<film_dir>/mix.wav" "<film_dir>/out/final.mp4"')`（无配乐可跳过 mux 直接交付 video.mp4）。
-8. `opuscar_save_film` 把成片落为项目视频资产（status=done）。
-
-## 素材语义
-
-- 「剪辑与纪实 / Evidence Films」类风格（字幕新闻、新闻影片、视觉调查、卫星简报、产品拆解、档案灯台等）：把上传的图片/视频/音频当作**真实素材来源**，按 `STYLE.md` 的 `demo/tools/` 说明组织材料。
-- 其余风格：上传素材作为**参考/风格锚点**（角色、场景、配色、构图），据此创作。
-- 用户提示词是创作主题与方向；系统提示词是硬约束（风格不变量 + 本流程）。
-
-## 铁律
-
-- 只在本库与 `film_dir` 内读写；`opuscar_shell` 的 cwd 只能是 `lib` 或 `film`。
-- 幂等、失败先读错误再重试、再降级；不要向用户询问中间确认。
-- 交付在 `film_dir`（成片），并 `opuscar_save_film` 落地到项目。
+Deliver what `$LIB/DIRECTOR.md` §11 lists, in the project folder, and tell the user where it is.

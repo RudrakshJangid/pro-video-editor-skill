@@ -9,6 +9,8 @@
 #   ./scripts/bootstrap.sh --check      # verify only, install nothing
 #   ./scripts/bootstrap.sh --with-whisper   # also install faster-whisper (captions)
 #   ./scripts/bootstrap.sh --with-contentskills  # also run ContentSkills' full npm setup (≈1–2.5 GB)
+#   ./scripts/bootstrap.sh --with-lemo  # Lemo-Opuscar deps (all tiers) + voice/HDRI/instrument packs (a few GB)
+#                                        # the library itself is committed in lemo-opuscar/ — nothing to clone
 #
 # Idempotent: safe to re-run, skips whatever already exists.
 set -uo pipefail
@@ -20,13 +22,18 @@ LIB_DIR="$OPT_DIR/chromium-libs"
 CHECK_ONLY=0
 WITH_WHISPER=0
 WITH_CONTENTSKILLS=0
+WITH_LEMO=0
+# Pinned vendored commit for the (committed) Lemo-Opuscar library in lemo-opuscar/;
+# only used to restore it if that folder is missing — see skills/INDEX.md §1f.
+LEMO_COMMIT=439b98af08b04400f8fd8a8dd19cd773c0c96532
 
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
     --with-whisper) WITH_WHISPER=1 ;;
     --with-contentskills) WITH_CONTENTSKILLS=1 ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    --with-lemo) WITH_LEMO=1 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
   esac
 done
 
@@ -153,6 +160,46 @@ elif [ "$WITH_CONTENTSKILLS" -eq 1 ]; then
   warn "clone ContentSkills first (run without --check), then re-run with --with-contentskills"
 fi
 
+# ---------------------------------------------------------------- Lemo-Opuscar library
+# skills/lemo-opuscar/ is the upstream plugin skill; the library it drives is
+# vendored IN FULL (no sparse checkout — demos, posters, styleboard, docs and
+# tools included) at lemo-opuscar/, pinned at LEMO_COMMIT above. Only its
+# runtime installs (node_modules/, .venv/) and the release asset packs fetched
+# by tools/fetch.sh are not in git — exactly as upstream.
+step "Lemo-Opuscar library (99 code-rendered film styles + core/ tools)"
+LEMO_DIR="$REPO_DIR/lemo-opuscar"
+if [ -f "$LEMO_DIR/AGENTS.md" ] && [ -f "$LEMO_DIR/core/render/video.mjs" ] && [ -f "$LEMO_DIR/styles/README.md" ]; then
+  ok "library present in $LEMO_DIR ($(ls -d "$LEMO_DIR"/styles/*/ 2>/dev/null | wc -l) style dirs incl. _template; vendored at $LEMO_COMMIT)"
+elif [ "$CHECK_ONLY" -eq 0 ]; then
+  warn "lemo-opuscar/ missing — cloning the FULL upstream repo (no sparse checkout) at $LEMO_COMMIT"
+  if git clone --quiet https://github.com/lemomo-ai/lemo-opuscar.git "$LEMO_DIR" 2>&1 | tail -n1 && \
+     git -C "$LEMO_DIR" checkout -q "$LEMO_COMMIT"; then
+    rm -rf "$LEMO_DIR/.git"
+    ok "lemo-opuscar library restored (full clone at $LEMO_COMMIT)"
+  else
+    rm -rf "$LEMO_DIR"; warn "Lemo-Opuscar clone failed — clone https://github.com/lemomo-ai/lemo-opuscar.git manually"
+  fi
+else
+  warn "lemo-opuscar library missing — run this script without --check to restore it"
+fi
+if [ "$WITH_LEMO" -eq 1 ] && [ -f "$LEMO_DIR/AGENTS.md" ] && [ "$CHECK_ONLY" -eq 0 ]; then
+  # All dependency tiers + every release asset pack, upstream's own scripts:
+  # core (npm + headless browser + .venv), voice (Kokoro model), music (numba),
+  # then the HDRI pack and all five instrument libraries (~1.8 GB of packs).
+  # LEMO_OPUSCAR_HOME pins setup.sh to this vendored copy: run from inside the
+  # library it would otherwise detect only a standalone clone and fetch a fresh
+  # sparse one to ~/lemo-opuscar (the git top level here is this repo, not the library).
+  ( export LEMO_OPUSCAR_HOME="$LEMO_DIR"; cd "$LEMO_DIR" && sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice music && \
+    sh tools/fetch.sh hdri && sh tools/fetch.sh instruments all ) 2>&1 | tail -n8
+  if [ "${PIPESTATUS[0]}" -eq 0 ]; then
+    ok "Lemo-Opuscar deps + voice/HDRI/instrument packs installed — start with lemo-opuscar/AGENTS.md"
+  else
+    warn "Lemo-Opuscar setup incomplete — re-run 'cd lemo-opuscar && sh plugin/skills/lemo-opuscar/scripts/setup.sh deps voice music' (fetch.sh resumes downloads)"
+  fi
+elif [ "$WITH_LEMO" -eq 1 ]; then
+  warn "restore the lemo-opuscar library first (run without --check), then re-run with --with-lemo"
+fi
+
 # ---------------------------------------------------------------- faster-whisper
 step "faster-whisper (optional — transcript + auto captions)"
 PY="$REPO_DIR/OpenMontage/.venv/bin/python"
@@ -173,5 +220,6 @@ printf '  ffprobe     %s\n' "$(command -v ffprobe || echo missing)"
 printf '  chromium    %s\n' "$("$BIN_DIR/chromium" --version 2>/dev/null || echo missing)"
 printf '  skills CLI  %s\n' "$(command -v skills || echo missing)"
 printf '  contentskills %s\n' "$([ -d "$REPO_DIR/contentskills/skills" ] && echo "$REPO_DIR/contentskills" || echo 'not cloned (see --with-contentskills)')"
+printf '  lemo-opuscar %s\n' "$([ -f "$REPO_DIR/lemo-opuscar/AGENTS.md" ] && echo "$REPO_DIR/lemo-opuscar ($(ls -d "$REPO_DIR"/lemo-opuscar/styles/*/ 2>/dev/null | wc -l) style dirs; deps: $([ -x "$REPO_DIR/lemo-opuscar/node_modules/.bin/playwright-core" ] || [ -d "$REPO_DIR/lemo-opuscar/node_modules/playwright-core" ] && echo installed || echo 'run --with-lemo'))" || echo 'missing (run without --check)')"
 printf '  skills dir  %s skill(s) in %s/skills\n' "$(ls -d "$REPO_DIR"/skills/*/ 2>/dev/null | wc -l)" "$REPO_DIR"
 printf '\nExport before rendering:\n  export REMOTION_BROWSER_EXECUTABLE=%s/chromium\n  export HYPERFRAMES_BROWSER_PATH=%s/chromium\n' "$BIN_DIR" "$BIN_DIR"

@@ -149,6 +149,69 @@ generates at runtime (upstream-gitignored), not install assets.
 | `automate-linkedin` | Beginner, step-by-step LinkedIn automation | **new** — platform accounts required |
 | `setup` | Set up ContentSkills on this computer and connect an agent to it | **new** — upstream setup flow (see Runtime above) |
 
+## 1f. Lemo-Opuscar — full library install (2026-12-28, nothing skipped)
+
+Source: [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (LemoLab;
+plugin license `MIT AND CC-BY-NC-4.0` per `plugin/.claude-plugin/plugin.json`, library
+licence in its `LICENSE`/`LICENSES/`), commit
+`439b98af08b04400f8fd8a8dd19cd773c0c96532`. This **supersedes the earlier registry stub**
+in `skills/lemo-opuscar/` (a `SKILL.md` + `metadata.json` from the
+`majiayu000/claude-skill-registry-data` mirror of `SwotAtmk/infinite-creation` that
+referenced a library — `AGENTS.md`, `styles/`, `core/` — which was not actually present).
+
+**Installed, all of it** (user: "install the entire skill, kuch bhi skip mat karna"):
+
+| Where | What | Status |
+|---|---|---|
+| `skills/lemo-opuscar/` | The upstream plugin skill (`plugin/skills/lemo-opuscar/`): `SKILL.md` + `scripts/setup.sh` | **replaced** — byte-identical to upstream; the stub's `metadata.json` removed (the canonical skill has none) |
+| `lemo-opuscar/` | The **entire upstream library** (repo root): guides (`AGENTS.md`, `DIRECTOR.md`, `TECHNIQUE.md`, `MY-STYLES.md`, `MAINTAINING.md`, `README.md` + `.zh-CN.md`, `CLAUDE.md`), `package.json`/`package-lock.json`, `requirements*.txt`, `LICENSE` + `LICENSES/`, `REUSE.toml`, `.claude-plugin/marketplace.json`, `.github/`, `.gitattributes`, `.gitignore` | **new** — committed in git (unlike the gitignored `OpenMontage/`/`contentskills/` clones), so it survives new sandboxes |
+| `lemo-opuscar/styles/` | 99 styles + `_template` + `README.md` index — every style's `STYLE.md`, `style.json`, `poster.jpg`, `DEMO.md` and its **complete `demo/`** (code, tools, stills, fonts/assets as upstream tracks them) | **new** |
+| `lemo-opuscar/core/` | Shared production tools: `render/` (video/still/events/readcheck/mux/srt/sheet…), `tts/` (Kokoro + edge-tts + ASR check), `audio/` (sampler/pluck/sfx), `image/gen_image.py`, `lib.js`, three.js/CRT post passes, fonts, PolyHaven assets | **new** |
+| `lemo-opuscar/tools/` + `plugin/` | `fetch.sh` (release asset packs), `publish.sh`/`web_cuts.sh`/`site_media.sh`/`films_repo.sh`/`release.py`, the directory skill, and the plugin (`plugin.json` + skill copy) that `skills/lemo-opuscar/` mirrors | **new** |
+| `lemo-opuscar/styleboard/` + `lemo-opuscar/docs/` | The Workbench site/gallery builder and its pictures (`docs/readme/` cards included) | **new** |
+
+Upstream's own `setup.sh` normally makes a **sparse** clone (it excludes every
+`styles/*/demo/`, every `poster.jpg`, all of `styleboard/` and `docs/readme/`).
+That sparse checkout was deliberately **not** applied here: the vendored tree is
+the full repo. Every tracked file was verified hash-by-hash against a clone at
+the commit above — **3,950 files, 136.1 MiB, 0 missing, 0 differing, executable
+bits preserved**:
+
+| Tree | Files | Size |
+|---|---|---|
+| `styles/` | 3,004 | 95.8 MiB |
+| `styleboard/` (incl. `img/`) | 239 | 20.3 MiB |
+| `core/` | 49 | 12.3 MiB |
+| `docs/` (incl. `readme/`) | 605 | 7.2 MiB |
+| `tools/`, `plugin/`, `LICENSES/`, root files (`.github/`, configs, guides) | 53 | 0.6 MiB |
+
+Runtime is the only part not committed — and it is not in upstream git either:
+`node_modules/` + headless Chromium + `.venv/` (`setup.sh deps`, plus `voice`/
+`music` tiers), and the GitHub **Release asset packs** listed in
+`tools/assets.json` (`voice` Kokoro model 354 MB, `hdri`, and the five
+`instruments-*` sample libraries, ~1.8 GB of packs), fetched by
+`sh tools/fetch.sh voice|hdri|instruments all`. Restore everything with
+`./scripts/bootstrap.sh --with-lemo` (see root `SKILL.md` §4c — including the
+required `LEMO_OPUSCAR_HOME="$PWD/lemo-opuscar"` export that pins upstream's
+`setup.sh` to this vendored copy instead of a fresh sparse `~/lemo-opuscar`);
+bootstrap recreates
+the folder itself from a full (non-sparse) clone pinned at the commit above if it
+is ever missing. Needs Node 20+, ffmpeg 7+, Python 3.11+ (voice: 3.11–3.13);
+styles marked ✦ need the user's own image generator.
+
+Install verified in this sandbox (2026-12-28): npm packages and all three Python
+tiers installed (`setup.sh` reports `core ✓ · music ✓`; the voice *packages* are
+installed too — only its Kokoro model pack is pending, see below). This sandbox's
+network allowlist blocks `cdn.playwright.dev` and `release-assets.githubusercontent.com`,
+so here the browser is `@sparticuz/chromium` from npm via `PLAYWRIGHT_CHROME`
+(the same fallback `scripts/bootstrap.sh` uses for Remotion/HyperFrames), and the
+`voice`/`hdri`/`instruments` release packs fetch on a normal network with the same
+`tools/fetch.sh` commands (interrupted downloads resume). Smoke-tested end-to-end
+with a fresh page-contract film (demos' fonts/assets are fetched by each demo's own
+`build.sh` upstream): `still.mjs` ✓, `events.mjs` ✓, `readcheck.mjs` ✓,
+`video.mjs` ✓, `mux.sh` ✓ (loudnorm measured), `core/audio/pluck.py` guqin render ✓;
+`gen_image.py --check` correctly exits 4 (no Codex CLI here).
+
 ## 2. Important additions — video production (17)
 
 | Skill | Source |
@@ -208,7 +271,7 @@ generates at runtime (upstream-gitignored), not install assets.
 | `hyperframes` | hadooyy/hadooyy-cli | `skills/creative/hyperframes` |
 | `hyperframes-cli` | heygen-com/hyperframes | `skills/hyperframes-cli` |
 | `hyperframes-registry` | heygen-com/hyperframes | `skills/hyperframes-registry` |
-| `lemo-opuscar` | majiayu000/claude-skill-registry-data | `bash/lemo-opuscar` |
+| `lemo-opuscar` | lemomo-ai/lemo-opuscar | `plugin/skills/lemo-opuscar` (library vendored in full at `lemo-opuscar/` — §1f) |
 | `manim-video` | hadooyy/hadooyy-cli | `skills/creative/manim-video` |
 | `maps` | hadooyy/hadooyy-cli | `skills/productivity/maps` |
 | `mcp-for-blender` | aditya-13115/openCODE | `.agents/skills/mcp-for-blender` |
