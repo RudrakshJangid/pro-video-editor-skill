@@ -1,14 +1,40 @@
 # Installed Agent Skills
 
-Hermes Agent skill set installed into this workspace on 2026-12-28.
-Every folder under `skills/` is a self-contained Agent Skill (`SKILL.md` + assets).
-Files are committed to git so they persist across sessions.
+Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
+Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-- **Installed:** 69 skills
-- **Requested:** 74 names from the user's Hermes list (the `autonomous-ai-agents` group expands to 4)
-- **Not publicly resolvable:** 8 (see bottom)
+**Total: 86 skills.**
 
-## Installed skills
+## 1. Vercel Labs (installed first, 2026-12-28)
+
+- Skill `skills/find-skills` — canonical copy of [vercel-labs/skills](https://github.com/vercel-labs/skills)
+  (`skills/find-skills`). Replaced the earlier third-party mirror copy of the same skill.
+- CLI `skills` v1.12.2 installed globally from npm (`/usr/local/bin/skills`).
+  Commands: `skills add <owner/repo> --skill <name>`, `skills find`, `skills use <owner/repo>@<skill>`.
+
+## 2. Important additions — video production (17)
+
+| Skill | Source |
+|---|---|
+| `clipper` | manoswe/OpenVibeCut |
+| `taste` | manoswe/OpenVibeCut |
+| `beat-sync-editing` | manoswe/OpenVibeCut |
+| `kinetic-typography` | manoswe/OpenVibeCut |
+| `lower-thirds` | manoswe/OpenVibeCut |
+| `shot-composition` | manoswe/OpenVibeCut |
+| `soundtrack` | manoswe/OpenVibeCut |
+| `talking-head-b-roll` | manoswe/OpenVibeCut |
+| `motion-art-direction` | manoswe/OpenVibeCut |
+| `color-motion` | manoswe/OpenVibeCut |
+| `chart-animation` | manoswe/OpenVibeCut |
+| `animation-principles` | manoswe/OpenVibeCut |
+| `logo-animation` | manoswe/OpenVibeCut |
+| `motion-background` | manoswe/OpenVibeCut |
+| `animated-infographic` | manoswe/OpenVibeCut |
+| `remotion-captions` | saixsanthosh/codex_skills |
+| `remotion-render` | saixsanthosh/codex_skills |
+
+## 3. Hermes Agent set (69)
 
 | Skill | Source repo | Upstream path |
 |---|---|---|
@@ -42,9 +68,9 @@ Files are committed to git so they persist across sessions.
 | `hermes-agent` | hadooyy/hadooyy-cli | `skills/autonomous-ai-agents/hermes-agent` |
 | `himalaya` | hadooyy/hadooyy-cli | `skills/email/himalaya` |
 | `humanizer` | hadooyy/hadooyy-cli | `skills/creative/humanizer` |
+| `hyperframes` | hadooyy/hadooyy-cli | `skills/creative/hyperframes` |
 | `hyperframes-cli` | heygen-com/hyperframes | `skills/hyperframes-cli` |
 | `hyperframes-registry` | heygen-com/hyperframes | `skills/hyperframes-registry` |
-| `hyperframes` | hadooyy/hadooyy-cli | `skills/creative/hyperframes` |
 | `lemo-opuscar` | majiayu000/claude-skill-registry-data | `bash/lemo-opuscar` |
 | `manim-video` | hadooyy/hadooyy-cli | `skills/creative/manim-video` |
 | `maps` | hadooyy/hadooyy-cli | `skills/productivity/maps` |
@@ -60,8 +86,8 @@ Files are committed to git so they persist across sessions.
 | `pro-editor` | manoswe/OpenVibeCut | `skills/pro-editor` |
 | `product-price-monitor` | hadooyy/hadooyy-cli | `skills/productivity/product-price-monitor` |
 | `reference-style-analysis` | aryanpyx/VersaPyx-Studio | `.agents/skills/filmcraft-reference-style-analysis` |
-| `remotion-to-hyperframes` | heygen-com/hyperframes | `skills/remotion-to-hyperframes` |
 | `remotion` | majiayu000/claude-skill-registry-data | `creative/remotion` |
+| `remotion-to-hyperframes` | heygen-com/hyperframes | `skills/remotion-to-hyperframes` |
 | `requesting-code-review` | hadooyy/hadooyy-cli | `skills/software-development/requesting-code-review` |
 | `reverse-any-video` | heygen-com/hyperframes | `skills/reverse-any-video` |
 | `simplify-code` | hadooyy/hadooyy-cli | `skills/software-development/simplify-code` |
@@ -82,11 +108,10 @@ Files are committed to git so they persist across sessions.
 | `wireframe-portal-title` | heygen-com/hyperframes | `registry/blocks/wireframe-portal-title` |
 | `youtube-content` | hadooyy/hadooyy-cli | `skills/media/youtube-content` |
 
-## Not installed (no public source found)
+## Not installed — no public source found (8)
 
-These 8 names do not exist in any public GitHub skill repository (checked via GitHub code search
-and the 116k-skill registry mirror). They are almost certainly **local/private skills** from your
-own Hermes install — export that folder and they can be dropped in the same way.
+Zero results on GitHub code search, and absent from the 116k-skill registry mirror — almost
+certainly local/private skills from your own Hermes install:
 
 - `ai-video-stack`
 - `ai-video-editing-pipeline`
@@ -101,15 +126,14 @@ own Hermes install — export that folder and they can be dropped in the same wa
 
 | You asked for | Installed as |
 |---|---|
-| autonomous-ai-agents (claude-code, codex, computer-use, hermes-agent) | 4 separate skills: `claude-code`, `codex`, `computer-use`, `hermes-agent` |
-| creative/hyperframes | `skills/hyperframes` (same skill, flattened path) |
-| video/video-shotcraft | `skills/video-shotcraft` (same skill, flattened path) |
+| autonomous-ai-agents (claude-code, codex, computer-use, hermes-agent) | 4 separate skills |
+| creative/hyperframes | `skills/hyperframes` |
+| video/video-shotcraft | `skills/video-shotcraft` |
 | FFmpeg Video Editing | `skills/ffmpeg-video-editing` |
-| weftcut-mcp-editing | `skills/weftcut-mcp-editing` (upstream name: `weftcut-mcp`) |
-| Remotion | `skills/remotion` (upstream name: `remotion-best-practices` from heygen registry) |
+| weftcut-mcp-editing | `skills/weftcut-mcp-editing` (upstream `weftcut-mcp`) |
+| Remotion | `skills/remotion` (upstream `remotion-best-practices`) |
 
-## Already present elsewhere in this workspace
+## Already present elsewhere
 
-OpenMontage ships its own bundled skill library in `OpenMontage/.agents/skills/` (93 skills),
-which already covered these names — newer upstream copies were still installed under `skills/`:
-`hyperframes`, `hyperframes-cli`, `hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes`.
+`OpenMontage/.agents/skills/` (93 bundled skills) also covers `hyperframes`, `hyperframes-cli`,
+`hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes`.
