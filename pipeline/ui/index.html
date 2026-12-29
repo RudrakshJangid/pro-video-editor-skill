@@ -21,7 +21,7 @@
   ::-webkit-scrollbar-track{background:transparent}
 
   /* ---------- top bar ---------- */
-  .topbar{display:flex;align-items:center;gap:8px;height:46px;padding:0 10px;
+  .topbar{display:flex;align-items:center;gap:8px;height:46px;padding:0 10px;overflow-x:auto;
     background:linear-gradient(#141418,#0f0f12);border-bottom:1px solid var(--line);position:relative;z-index:30}
   .brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:12px;letter-spacing:.17em;
     text-transform:uppercase;white-space:nowrap}
@@ -201,6 +201,9 @@
   .kbd{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;background:#26262e;
     border:1px solid #35353f;border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:#c8cad0}
 
+  @media(max-width:1180px){
+    .topbar .chip{display:none}
+  }
   @media(max-width:960px){
     body{overflow:auto}
     .ws{grid-template-columns:1fr;height:auto}
