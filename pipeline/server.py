@@ -274,7 +274,8 @@ class Player:
         except Exception:
             return None, None
         if E.has_overlay(p):
-            ov = E.overlay_frame(p, at)
+            pc = dict(p); pc["_cheap"] = True       # playback: skip the 2 px keyline (invisible at 480 p)
+            ov = E.overlay_frame(pc, at)
             if ov.getbbox():
                 im = im.convert("RGBA")
                 im.alpha_composite(ov.resize(im.size, Image.BILINEAR))
@@ -394,7 +395,7 @@ def start_job(mode):
 @app.get("/", response_class=HTMLResponse)
 def index():
     with open(os.path.join(HERE, "ui", "index.html")) as f:
-        return HTMLResponse(f.read())
+        return HTMLResponse(f.read(), headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/ui/{name}")

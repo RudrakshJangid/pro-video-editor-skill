@@ -639,7 +639,8 @@ def overlay_frame(p, t, with_brand=True):
                         x += adv
                         continue
                     it = tile(p, wd["text"] + wd["suffix"], wd["kind"], wd["size"], wd["color"],
-                              wd["tracking"], stroke=2 if wd["kind"] == "display" else 0,
+                              wd["tracking"],
+                              stroke=2 if (wd["kind"] == "display" and not p.get("_cheap")) else 0,
                               wght=700 if wd["kind"] == "script" else None)
                     img = it["img"]
                     s = (0.86 + 0.14 * ease_out_back(age / 0.17)) * r["scale"]

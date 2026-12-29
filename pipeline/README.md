@@ -122,7 +122,7 @@ Sandbox me source already `google_drive/lv_0_20231223114159.mp4` + music
 
 - Sirf ye sandbox URL session ke saath zinda hai; permanent cheez code + project.json hai —
   locally `bash pipeline/serve.sh` se wahi dashboard chalta hai.
-- 2 CPU cores: HD render ≈ 180 s, 540p preview ≈ 60–80 s, live playback ≈ 10–14 fps (silent),
-  single scrub frame ≈ 0.2–0.4 s.
+- 2 CPU cores: HD render ≈ 180 s, 540p preview ≈ 60–80 s, live playback ≈ 10–13 fps (silent,
+  real-time — frames drop instead of slowing down), single scrub frame ≈ 0.15–0.4 s.
 - 4:5 / 1:1 export 9:16 design ka centre crop hai — captions kinaron se kat sakte hain
   (us case me caption size kam karo ya anchor badlo).
