@@ -209,7 +209,18 @@
         "bytes": 7077303,
         "mood": "dark, dread, drone",
         "use": "horror/mystery intro, true-crime bed",
-        "license": "CC-BY 4.0 (incompetech) — credit required"
+        "license": "CC-BY 4.0 (incompetech) — credit required",
+        "measured_duration_s": 176.88,
+        "measured_bpm": 84.0,
+        "bpm_conf": 0.659,
+        "measured_lufs": -21.9,
+        "measured_peak_dbfs": -1.3,
+        "lra_lu": 9.1,
+        "clipped": false,
+        "intro_db_below_peak": -15.5,
+        "local_path": "music/library-a/Deep Horrors - Kevin MacLeod.mp3",
+        "tier": "credit",
+        "local_preview": "skills/drive-library/music/Deep_Horrors_-_Kevin_MacLeod.m4a"
       },
       {
         "file": "The Itch (Instrumental) - NEFFEX.mp3",
@@ -217,7 +228,18 @@
         "bytes": 6644543,
         "mood": "driving, swagger, electro-rock",
         "use": "fast-cut montage, gym, product hype",
-        "license": "NEFFEX free"
+        "license": "NEFFEX free",
+        "measured_duration_s": 166.06,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.434,
+        "measured_lufs": -9.5,
+        "measured_peak_dbfs": 0.5,
+        "lra_lu": 10.5,
+        "clipped": true,
+        "intro_db_below_peak": -18.7,
+        "local_path": "music/library-a/The Itch (Instrumental) - NEFFEX.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/The_Itch__Instrumental__-_NEFFEX.m4a"
       },
       {
         "file": "Champ - Gunnar Olsen.mp3",
@@ -225,7 +247,17 @@
         "bytes": 5392919,
         "mood": "triumphant, sports",
         "use": "win/highlight reveal, outro",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 134.77,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.5,
+        "measured_lufs": -8.9,
+        "measured_peak_dbfs": 0.8,
+        "lra_lu": 6.8,
+        "clipped": true,
+        "intro_db_below_peak": -9.9,
+        "local_path": "music/library-a/Champ - Gunnar Olsen.mp3",
+        "tier": "unknown"
       },
       {
         "file": "Alpha Mission - Jimena Contreras.mp3",
@@ -233,7 +265,17 @@
         "bytes": 7462698,
         "mood": "synthwave, retro-action",
         "use": "tech/gadget, night-drive b-roll",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 186.51,
+        "measured_bpm": 109.6,
+        "bpm_conf": 0.412,
+        "measured_lufs": -11.8,
+        "measured_peak_dbfs": -2.2,
+        "lra_lu": 4.4,
+        "clipped": false,
+        "intro_db_below_peak": -4.4,
+        "local_path": "music/library-a/Alpha Mission - Jimena Contreras.mp3",
+        "tier": "unknown"
       },
       {
         "file": "Dirtyxan - Pain.mp3",
@@ -241,7 +283,17 @@
         "bytes": 4660269,
         "mood": "melancholic trap",
         "use": "sad/reflective beat, slow-mo",
-        "license": "RISK: likely a released track, not free"
+        "license": "RISK: likely a released track, not free",
+        "measured_duration_s": 145.6,
+        "measured_bpm": 90.0,
+        "bpm_conf": 0.513,
+        "measured_lufs": -8.3,
+        "measured_peak_dbfs": 6.8,
+        "lra_lu": 11.2,
+        "clipped": true,
+        "intro_db_below_peak": -18.3,
+        "local_path": "music/library-a/Dirtyxan - Pain.mp3",
+        "tier": "risk"
       },
       {
         "file": "Mission Start - The Brothers Records.mp3",
@@ -249,7 +301,17 @@
         "bytes": 4892249,
         "mood": "spy funk, playful tension",
         "use": "how-to, heist-style transitions",
-        "license": "check source (FMA-style)"
+        "license": "check source (FMA-style)",
+        "measured_duration_s": 122.25,
+        "measured_bpm": 114.6,
+        "bpm_conf": 0.462,
+        "measured_lufs": -10.0,
+        "measured_peak_dbfs": 0.9,
+        "lra_lu": 6.4,
+        "clipped": true,
+        "intro_db_below_peak": -19.0,
+        "local_path": "music/library-a/Mission Start - The Brothers Records.mp3",
+        "tier": "unknown"
       },
       {
         "file": "The Battle of 1066 - Patrick Patrikios.mp3",
@@ -257,7 +319,17 @@
         "bytes": 4910012,
         "mood": "epic percussion, trailer",
         "use": "history, rivalry, sports breakdown",
-        "license": "check source (Patrikios = free-tier artist)"
+        "license": "check source (Patrikios = free-tier artist)",
+        "measured_duration_s": 122.7,
+        "measured_bpm": 140.0,
+        "bpm_conf": 0.36,
+        "measured_lufs": -15.7,
+        "measured_peak_dbfs": -0.2,
+        "lra_lu": 12.9,
+        "clipped": false,
+        "intro_db_below_peak": -27.4,
+        "local_path": "music/library-a/The Battle of 1066 - Patrick Patrikios.mp3",
+        "tier": "unknown"
       },
       {
         "file": "mixkit-driving-ambition-32.mp3",
@@ -265,7 +337,18 @@
         "bytes": 3270947,
         "mood": "corporate, motivational",
         "use": "brand/ad, explainer bed",
-        "license": "Mixkit free, no attribution"
+        "license": "Mixkit free, no attribution",
+        "measured_duration_s": 102.15,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.766,
+        "measured_lufs": -11.0,
+        "measured_peak_dbfs": 0.2,
+        "lra_lu": 7.8,
+        "clipped": true,
+        "intro_db_below_peak": -6.7,
+        "local_path": "music/library-a/mixkit-driving-ambition-32.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-driving-ambition-32.m4a"
       },
       {
         "file": "Crazy.mp3",
@@ -273,7 +356,17 @@
         "bytes": 2164665,
         "mood": "unknown — audition before use",
         "use": "-",
-        "license": "UNKNOWN"
+        "license": "UNKNOWN",
+        "measured_duration_s": 134.45,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.716,
+        "measured_lufs": -10.5,
+        "measured_peak_dbfs": 0.2,
+        "lra_lu": 3.3,
+        "clipped": true,
+        "intro_db_below_peak": -13.9,
+        "local_path": "music/library-a/Crazy.mp3",
+        "tier": "unknown"
       },
       {
         "file": "Algrow Background Music (ravi).mp3",
@@ -281,7 +374,18 @@
         "bytes": 5050731,
         "mood": "soft inspirational bed",
         "use": "Hinglish talking head / explainer",
-        "license": "creator-supplied (own bed)"
+        "license": "creator-supplied (own bed)",
+        "measured_duration_s": 126.2,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.626,
+        "measured_lufs": -15.9,
+        "measured_peak_dbfs": 0.4,
+        "lra_lu": 2.3,
+        "clipped": true,
+        "intro_db_below_peak": -2.6,
+        "local_path": "music/library-a/Algrow Background Music (ravi).mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/Algrow_Background_Music__ravi_.m4a"
       },
       {
         "file": "Free Me (Instrumental) - NEFFEX.mp3",
@@ -289,7 +393,18 @@
         "bytes": 5508739,
         "mood": "uplifting, open",
         "use": "reveal, journey, CTA",
-        "license": "NEFFEX free"
+        "license": "NEFFEX free",
+        "measured_duration_s": 137.67,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.493,
+        "measured_lufs": -9.9,
+        "measured_peak_dbfs": 0.2,
+        "lra_lu": 6.6,
+        "clipped": true,
+        "intro_db_below_peak": -17.0,
+        "local_path": "music/library-a/Free Me (Instrumental) - NEFFEX.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/Free_Me__Instrumental__-_NEFFEX.m4a"
       },
       {
         "file": "LONDON VIEW REMIX BASS BOOSTED NCS .mp3",
@@ -297,7 +412,18 @@
         "bytes": 4911405,
         "mood": "drum & bass, high energy",
         "use": "gaming, sports, hype reel",
-        "license": "NCS = free with credit"
+        "license": "NCS = free with credit",
+        "measured_duration_s": 153.44,
+        "measured_bpm": 140.0,
+        "bpm_conf": 0.479,
+        "measured_lufs": -8.9,
+        "measured_peak_dbfs": 4.4,
+        "lra_lu": 3.4,
+        "clipped": true,
+        "intro_db_below_peak": -8.4,
+        "local_path": "music/library-a/LONDON VIEW REMIX BASS BOOSTED NCS .mp3",
+        "tier": "credit",
+        "local_preview": "skills/drive-library/music/LONDON_VIEW_REMIX_BASS_BOOSTED_NCS_.m4a"
       },
       {
         "file": "mixkit-zay-zay-309.mp3",
@@ -305,7 +431,18 @@
         "bytes": 3107988,
         "mood": "hip-hop beat",
         "use": "streetwear, unboxing, vlog",
-        "license": "Mixkit free"
+        "license": "Mixkit free",
+        "measured_duration_s": 97.06,
+        "measured_bpm": 136.2,
+        "bpm_conf": 0.709,
+        "measured_lufs": -14.4,
+        "measured_peak_dbfs": 0.2,
+        "lra_lu": 5.9,
+        "clipped": true,
+        "intro_db_below_peak": -10.6,
+        "local_path": "music/library-a/mixkit-zay-zay-309.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-zay-zay-309.m4a"
       },
       {
         "file": "Two Face - Causmic.mp3",
@@ -313,7 +450,17 @@
         "bytes": 8162780,
         "mood": "cinematic dark hybrid",
         "use": "trailer, villain/competition arc",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 204.0,
+        "measured_bpm": 105.0,
+        "bpm_conf": 0.664,
+        "measured_lufs": -10.3,
+        "measured_peak_dbfs": 0.8,
+        "lra_lu": 10.8,
+        "clipped": true,
+        "intro_db_below_peak": -18.8,
+        "local_path": "music/library-a/Two Face - Causmic.mp3",
+        "tier": "unknown"
       },
       {
         "file": "mixkit-we-own-the-night-roll-out-320.mp3",
@@ -321,7 +468,18 @@
         "bytes": 3688951,
         "mood": "energetic pop-EDM",
         "use": "night drive, event recap",
-        "license": "Mixkit free"
+        "license": "Mixkit free",
+        "measured_duration_s": 115.22,
+        "measured_bpm": 144.0,
+        "bpm_conf": 0.353,
+        "measured_lufs": -16.7,
+        "measured_peak_dbfs": 0.1,
+        "lra_lu": 10.0,
+        "clipped": true,
+        "intro_db_below_peak": -13.2,
+        "local_path": "music/library-a/mixkit-we-own-the-night-roll-out-320.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-we-own-the-night-roll-out-320.m4a"
       },
       {
         "file": "A Fool_s Theme - Brian Bolger.mp3",
@@ -329,7 +487,18 @@
         "bytes": 6435563,
         "mood": "quirky, comedic",
         "use": "fail/sketch, light humour",
-        "license": "incompetech CC-BY — credit required"
+        "license": "incompetech CC-BY — credit required",
+        "measured_duration_s": 160.82,
+        "measured_bpm": 129.3,
+        "bpm_conf": 0.528,
+        "measured_lufs": -12.2,
+        "measured_peak_dbfs": -1.0,
+        "lra_lu": 6.5,
+        "clipped": false,
+        "intro_db_below_peak": -10.1,
+        "local_path": "music/library-a/A Fool_s Theme - Brian Bolger.mp3",
+        "tier": "credit",
+        "local_preview": "skills/drive-library/music/A_Fool_s_Theme_-_Brian_Bolger.m4a"
       },
       {
         "file": "mixkit-lil-haiti-beat-298.mp3",
@@ -337,7 +506,18 @@
         "bytes": 3146440,
         "mood": "tropical/dancehall",
         "use": "food, travel, fun CTA",
-        "license": "Mixkit free"
+        "license": "Mixkit free",
+        "measured_duration_s": 98.25,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.694,
+        "measured_lufs": -12.7,
+        "measured_peak_dbfs": 1.0,
+        "lra_lu": 5.4,
+        "clipped": true,
+        "intro_db_below_peak": -12.9,
+        "local_path": "music/library-a/mixkit-lil-haiti-beat-298.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-lil-haiti-beat-298.m4a"
       },
       {
         "file": "Cutting It Close - DJ Freedem.mp3",
@@ -345,7 +525,17 @@
         "bytes": 6220314,
         "mood": "tense thriller pulse",
         "use": "suspense, stakes, countdown",
-        "license": "check source (incompetech artist)"
+        "license": "check source (incompetech artist)",
+        "measured_duration_s": 155.44,
+        "measured_bpm": 144.0,
+        "bpm_conf": 0.486,
+        "measured_lufs": -10.5,
+        "measured_peak_dbfs": 0.8,
+        "lra_lu": 14.0,
+        "clipped": true,
+        "intro_db_below_peak": -23.6,
+        "local_path": "music/library-a/Cutting It Close - DJ Freedem.mp3",
+        "tier": "unknown"
       },
       {
         "file": "mixkit-purple-js-453.mp3",
@@ -353,7 +543,18 @@
         "bytes": 3018545,
         "mood": "chillhop / lo-fi",
         "use": "study, screen-record, calm VO bed",
-        "license": "Mixkit free"
+        "license": "Mixkit free",
+        "measured_duration_s": 94.27,
+        "measured_bpm": 81.3,
+        "bpm_conf": 0.711,
+        "measured_lufs": -13.4,
+        "measured_peak_dbfs": 2.1,
+        "lra_lu": 3.1,
+        "clipped": true,
+        "intro_db_below_peak": -9.0,
+        "local_path": "music/library-a/mixkit-purple-js-453.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-purple-js-453.m4a"
       },
       {
         "file": "Forever(MP3_320K).mp3",
@@ -361,7 +562,17 @@
         "bytes": 5847904,
         "mood": "unknown (rip-style filename)",
         "use": "-",
-        "license": "RISK: (MP3_320K) naming = file-rip site, treat as unlicensed"
+        "license": "RISK: (MP3_320K) naming = file-rip site, treat as unlicensed",
+        "measured_duration_s": 144.49,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.483,
+        "measured_lufs": -10.7,
+        "measured_peak_dbfs": 5.4,
+        "lra_lu": 6.1,
+        "clipped": true,
+        "intro_db_below_peak": -12.3,
+        "local_path": "music/library-a/Forever(MP3_320K).mp3",
+        "tier": "risk"
       },
       {
         "file": "mixkit-21-445.mp3",
@@ -369,7 +580,18 @@
         "bytes": 3188236,
         "mood": "unknown mixkit track",
         "use": "audition",
-        "license": "Mixkit free"
+        "license": "Mixkit free",
+        "measured_duration_s": 99.57,
+        "measured_bpm": 132.7,
+        "bpm_conf": 0.441,
+        "measured_lufs": -12.8,
+        "measured_peak_dbfs": 0.7,
+        "lra_lu": 12.0,
+        "clipped": true,
+        "intro_db_below_peak": -17.6,
+        "local_path": "music/library-a/mixkit-21-445.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/mixkit-21-445.m4a"
       },
       {
         "file": "ROYALTY NCS MUSIC.mp3",
@@ -377,7 +599,17 @@
         "bytes": 3136557,
         "mood": "EDM",
         "use": "generic hype bed",
-        "license": "label unknown — audition"
+        "license": "label unknown — audition",
+        "measured_duration_s": 97.98,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.488,
+        "measured_lufs": -12.3,
+        "measured_peak_dbfs": -3.3,
+        "lra_lu": 3.8,
+        "clipped": false,
+        "intro_db_below_peak": -4.5,
+        "local_path": "music/library-a/ROYALTY NCS MUSIC.mp3",
+        "tier": "unknown"
       },
       {
         "file": "Like That(MP3_320K).mp3",
@@ -385,7 +617,17 @@
         "bytes": 7429032,
         "mood": "unknown (rip-style filename)",
         "use": "-",
-        "license": "RISK: treat as unlicensed"
+        "license": "RISK: treat as unlicensed",
+        "measured_duration_s": 184.02,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.482,
+        "measured_lufs": -11.3,
+        "measured_peak_dbfs": 4.7,
+        "lra_lu": 3.2,
+        "clipped": true,
+        "intro_db_below_peak": -3.4,
+        "local_path": "music/library-a/Like That(MP3_320K).mp3",
+        "tier": "risk"
       },
       {
         "file": "Blue Dream(MP3_320K).mp3",
@@ -393,7 +635,17 @@
         "bytes": 6621676,
         "mood": "unknown (rip-style filename)",
         "use": "-",
-        "license": "RISK: treat as unlicensed"
+        "license": "RISK: treat as unlicensed",
+        "measured_duration_s": 163.84,
+        "measured_bpm": 152.8,
+        "bpm_conf": 0.604,
+        "measured_lufs": -9.2,
+        "measured_peak_dbfs": 5.1,
+        "lra_lu": 6.4,
+        "clipped": true,
+        "intro_db_below_peak": -9.5,
+        "local_path": "music/library-a/Blue Dream(MP3_320K).mp3",
+        "tier": "risk"
       },
       {
         "file": "Trap Unboxing(MP3_160K).mp3",
@@ -401,7 +653,17 @@
         "bytes": 2127847,
         "mood": "trap, product",
         "use": "unboxing/gadget reveal",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 102.8,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.435,
+        "measured_lufs": -10.8,
+        "measured_peak_dbfs": 4.8,
+        "lra_lu": 2.2,
+        "clipped": true,
+        "intro_db_below_peak": -1.5,
+        "local_path": "music/library-a/Trap Unboxing(MP3_160K).mp3",
+        "tier": "unknown"
       },
       {
         "file": "Liquid Time(MP3_320K).mp3",
@@ -409,7 +671,17 @@
         "bytes": 6942229,
         "mood": "ambient electronic",
         "use": "time-lapse, b-roll, meditative",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 171.13,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.34,
+        "measured_lufs": -17.1,
+        "measured_peak_dbfs": 0.7,
+        "lra_lu": 11.9,
+        "clipped": true,
+        "intro_db_below_peak": -14.9,
+        "local_path": "music/library-a/Liquid Time(MP3_320K).mp3",
+        "tier": "unknown"
       },
       {
         "file": "Audio Hertz - World War Outerspace(MP3_128K).mp3",
@@ -417,7 +689,18 @@
         "bytes": 3638891,
         "mood": "epic cinematic",
         "use": "reveal, battle, space/sci-fi",
-        "license": "Audio Hertz = free-tier artist; credit anyway"
+        "license": "Audio Hertz = free-tier artist; credit anyway",
+        "measured_duration_s": 199.77,
+        "measured_bpm": 84.0,
+        "bpm_conf": 0.622,
+        "measured_lufs": -12.9,
+        "measured_peak_dbfs": 3.4,
+        "lra_lu": 11.3,
+        "clipped": true,
+        "intro_db_below_peak": -15.7,
+        "local_path": "music/library-a/Audio Hertz - World War Outerspace(MP3_128K).mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/Audio_Hertz_-_World_War_Outerspace_MP3_128K_.m4a"
       },
       {
         "file": "Cheel _ Violet Vape(MP3_128K).mp3",
@@ -425,7 +708,17 @@
         "bytes": 2955837,
         "mood": "desi phonk / drill",
         "use": "attitude reel, gym PR",
-        "license": "RISK: likely released track"
+        "license": "RISK: likely released track",
+        "measured_duration_s": 180.08,
+        "measured_bpm": 132.7,
+        "bpm_conf": 0.537,
+        "measured_lufs": -8.8,
+        "measured_peak_dbfs": 6.6,
+        "lra_lu": 4.4,
+        "clipped": true,
+        "intro_db_below_peak": -9.3,
+        "local_path": "music/library-a/Cheel _ Violet Vape(MP3_128K).mp3",
+        "tier": "risk"
       },
       {
         "file": "T-Rexed.mp3",
@@ -433,7 +726,17 @@
         "bytes": 2414031,
         "mood": "aggressive rock/trap",
         "use": "impact, sport, horror-comedy",
-        "license": "check source"
+        "license": "check source",
+        "measured_duration_s": 150.0,
+        "measured_bpm": 129.3,
+        "bpm_conf": 0.714,
+        "measured_lufs": -13.8,
+        "measured_peak_dbfs": 0.7,
+        "lra_lu": 8.7,
+        "clipped": true,
+        "intro_db_below_peak": -14.8,
+        "local_path": "music/library-a/T-Rexed.mp3",
+        "tier": "unknown"
       },
       {
         "file": "(Algrow Backround Music)Flute_Trap_Beat_.mp3",
@@ -441,7 +744,18 @@
         "bytes": 2881130,
         "mood": "desi flute trap",
         "use": "Indian reels, streetwear, food",
-        "license": "creator-supplied (own bed)"
+        "license": "creator-supplied (own bed)",
+        "measured_duration_s": 180.02,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.624,
+        "measured_lufs": -10.9,
+        "measured_peak_dbfs": 6.7,
+        "lra_lu": 11.4,
+        "clipped": true,
+        "intro_db_below_peak": -16.7,
+        "local_path": "music/library-a/(Algrow Backround Music)Flute_Trap_Beat_.mp3",
+        "tier": "ok",
+        "local_preview": "skills/drive-library/music/_Algrow_Backround_Music_Flute_Trap_Beat_.m4a"
       }
     ]
   },
@@ -494,8 +808,18 @@
         "bytes": 12382177,
         "mood": "chillwave, dreamy, glossy",
         "use": "travel, montage, aesthetic b-roll, outro",
-        "tier": "clean",
-        "licence_note": "says Royalty Free on the filename — save the licence page, credit if the source asks"
+        "tier": "ok",
+        "licence_note": "says Royalty Free on the filename — save the licence page, credit if the source asks",
+        "measured_duration_s": 309.55,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.584,
+        "measured_lufs": -7.5,
+        "measured_peak_dbfs": 2.0,
+        "lra_lu": 10.3,
+        "clipped": true,
+        "intro_db_below_peak": -13.4,
+        "local_path": "music/library-b/Wave Saver - Humbot (Royalty Free Music).mp3",
+        "local_preview": "skills/drive-library/music/Wave_Saver_-_Humbot__Royalty_Free_Music_.m4a"
       },
       {
         "file": "Concerto Grosso.mp3",
@@ -504,7 +828,16 @@
         "mood": "orchestral, classical, dramatic",
         "use": "luxury, history, cinematic intro, education",
         "tier": "unknown",
-        "licence_note": "provenance unclear; audition + find the licence before client work"
+        "licence_note": "provenance unclear; audition + find the licence before client work",
+        "measured_duration_s": 228.28,
+        "measured_bpm": 96.9,
+        "bpm_conf": 0.762,
+        "measured_lufs": -11.3,
+        "measured_peak_dbfs": 0.4,
+        "lra_lu": 4.4,
+        "clipped": true,
+        "intro_db_below_peak": -7.4,
+        "local_path": "music/library-b/Concerto Grosso.mp3"
       },
       {
         "file": "Beyond the Earth.mp3",
@@ -513,7 +846,16 @@
         "mood": "space, ambient cinematic",
         "use": "documentary, tech reveal, drone shots",
         "tier": "unknown",
-        "licence_note": "name matches free-CC-style cinematic tracks; verify author + licence"
+        "licence_note": "name matches free-CC-style cinematic tracks; verify author + licence",
+        "measured_duration_s": 175.05,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.6,
+        "measured_lufs": -9.8,
+        "measured_peak_dbfs": 0.9,
+        "lra_lu": 11.0,
+        "clipped": true,
+        "intro_db_below_peak": -36.1,
+        "local_path": "music/library-b/Beyond the Earth.mp3"
       },
       {
         "file": "Tys Music - As Time Flies - Special Version.mp3",
@@ -522,7 +864,16 @@
         "mood": "nostalgic, emotional piano",
         "use": "memory, flashback, tribute, wedding",
         "tier": "unknown",
-        "licence_note": "check Tys Music's licence terms"
+        "licence_note": "check Tys Music's licence terms",
+        "measured_duration_s": 61.88,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.631,
+        "measured_lufs": -14.3,
+        "measured_peak_dbfs": -0.4,
+        "lra_lu": 11.6,
+        "clipped": false,
+        "intro_db_below_peak": -13.0,
+        "local_path": "music/library-b/Tys Music - As Time Flies - Special Version.mp3"
       },
       {
         "file": "Future - Young Metro ft. The Weeknd (Official Instrumental).mp3",
@@ -530,8 +881,17 @@
         "bytes": 7892251,
         "mood": "dark trap, hard 808s",
         "use": "(do not ship) hype/gym vibe match",
-        "tier": "RISK-COMmercial",
-        "licence_note": "major-label instrumental (Freebandz/Epic). Content ID WILL claim; publishing = derivative of a commercial work"
+        "tier": "risk",
+        "licence_note": "major-label instrumental (Freebandz/Epic). Content ID WILL claim; publishing = derivative of a commercial work",
+        "measured_duration_s": 197.3,
+        "measured_bpm": 109.6,
+        "bpm_conf": 0.453,
+        "measured_lufs": -12.7,
+        "measured_peak_dbfs": 0.8,
+        "lra_lu": 8.6,
+        "clipped": true,
+        "intro_db_below_peak": -1.0,
+        "local_path": "music/library-b/Future - Young Metro ft. The Weeknd (Official Instrumental).mp3"
       },
       {
         "file": "Back to Black (Originally Performed By Amy Winehouse) (Karaoke Backing Track).mp3",
@@ -539,8 +899,17 @@
         "bytes": 9738586,
         "mood": "sad soul, slow, intimate",
         "use": "(do not ship) heartbreak/edit",
-        "tier": "RISK",
-        "licence_note": "karaoke re-recording still licences the underlying composition (Universal/MCA); backing-track sellers rarely grant sync rights"
+        "tier": "risk",
+        "licence_note": "karaoke re-recording still licences the underlying composition (Universal/MCA); backing-track sellers rarely grant sync rights",
+        "measured_duration_s": 243.46,
+        "measured_bpm": 120.0,
+        "bpm_conf": 0.454,
+        "measured_lufs": -10.3,
+        "measured_peak_dbfs": 1.5,
+        "lra_lu": 3.1,
+        "clipped": true,
+        "intro_db_below_peak": -4.8,
+        "local_path": "music/library-b/Back to Black (Originally Performed By Amy Winehouse) (Karaoke Backing Track).mp3"
       },
       {
         "file": "Fearless Motivation - Stand Up Again - Song Mix (Epic Music).mp3",
@@ -548,8 +917,18 @@
         "bytes": 11438008,
         "mood": "epic motivational, hybrid orchestra",
         "use": "sports, gym PR, brand film, comeback arc",
-        "tier": "clean-with-credit",
-        "licence_note": "Fearless Motivation is royalty-free but credit/attribution is expected; check their current licence tier"
+        "tier": "credit",
+        "licence_note": "Fearless Motivation is royalty-free but credit/attribution is expected; check their current licence tier",
+        "measured_duration_s": 476.58,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.874,
+        "measured_lufs": -12.7,
+        "measured_peak_dbfs": 0.4,
+        "lra_lu": 14.8,
+        "clipped": true,
+        "intro_db_below_peak": -21.7,
+        "local_path": "music/library-b/Fearless Motivation - Stand Up Again - Song Mix (Epic Music).mp3",
+        "local_preview": "skills/drive-library/music/Fearless_Motivation_-_Stand_Up_Again_-_Song_Mix__Epic_Music_.m4a"
       },
       {
         "file": "Eden Avery - Melting Glass (Royalty Free Music).mp3",
@@ -557,8 +936,18 @@
         "bytes": 7470112,
         "mood": "electronic, textured, moody",
         "use": "fashion, product, night-drive, timelapse",
-        "tier": "clean",
-        "licence_note": "labelled Royalty Free; keep the download receipt"
+        "tier": "ok",
+        "licence_note": "labelled Royalty Free; keep the download receipt",
+        "measured_duration_s": 186.75,
+        "measured_bpm": 129.3,
+        "bpm_conf": 0.772,
+        "measured_lufs": -12.2,
+        "measured_peak_dbfs": 0.2,
+        "lra_lu": 6.9,
+        "clipped": true,
+        "intro_db_below_peak": -7.8,
+        "local_path": "music/library-b/Eden Avery - Melting Glass (Royalty Free Music).mp3",
+        "local_preview": "skills/drive-library/music/Eden_Avery_-_Melting_Glass__Royalty_Free_Music_.m4a"
       },
       {
         "file": "Emile Mosseri - Jacob and the Stone  Minari (Original Motion Picture Soundtrack).mp3",
@@ -566,8 +955,17 @@
         "bytes": 4071714,
         "mood": "tender strings, film score",
         "use": "family, emotional documentary",
-        "tier": "RISK",
-        "licence_note": "A24 film soundtrack — no sync licence for your use"
+        "tier": "risk",
+        "licence_note": "A24 film soundtrack — no sync licence for your use",
+        "measured_duration_s": 100.15,
+        "measured_bpm": 84.0,
+        "bpm_conf": 0.645,
+        "measured_lufs": -12.5,
+        "measured_peak_dbfs": -0.4,
+        "lra_lu": 12.5,
+        "clipped": false,
+        "intro_db_below_peak": -8.0,
+        "local_path": "music/library-b/Emile Mosseri - Jacob and the Stone  Minari (Original Motion Picture Soundtrack).mp3"
       },
       {
         "file": "The Beginning.mp3",
@@ -576,7 +974,16 @@
         "mood": "uplifting cinematic",
         "use": "intro, brand, explainer",
         "tier": "unknown",
-        "licence_note": "verify author/licence"
+        "licence_note": "verify author/licence",
+        "measured_duration_s": 175.39,
+        "measured_bpm": 100.8,
+        "bpm_conf": 0.56,
+        "measured_lufs": -11.4,
+        "measured_peak_dbfs": 0.0,
+        "lra_lu": 3.9,
+        "clipped": false,
+        "intro_db_below_peak": -4.1,
+        "local_path": "music/library-b/The Beginning.mp3"
       },
       {
         "file": "Flawed Mangoes - Dramamine (Visualizer).mp3",
@@ -584,8 +991,17 @@
         "bytes": 8257528,
         "mood": "indie-pop, bouncy, quirky",
         "use": "comedy, travel vlog, casual brand",
-        "tier": "RISK",
-        "licence_note": "commercial release (Flawed Mangoes); filename indicates a YouTube visualizer rip"
+        "tier": "risk",
+        "licence_note": "commercial release (Flawed Mangoes); filename indicates a YouTube visualizer rip",
+        "measured_duration_s": 205.52,
+        "measured_bpm": 144.0,
+        "bpm_conf": 0.625,
+        "measured_lufs": -11.5,
+        "measured_peak_dbfs": -0.0,
+        "lra_lu": 8.0,
+        "clipped": false,
+        "intro_db_below_peak": -4.0,
+        "local_path": "music/library-b/Flawed Mangoes - Dramamine (Visualizer).mp3"
       },
       {
         "file": "Tame Impala - The Less I Know The Better (Original Instrumental).mp3",
@@ -593,8 +1009,17 @@
         "bytes": 8803402,
         "mood": "psychedelic groove, retro",
         "use": "(do not ship) fashion/car edit",
-        "tier": "RISK",
-        "licence_note": "major-label song (Modular/Universal). Instrumental does not avoid the claim"
+        "tier": "risk",
+        "licence_note": "major-label song (Modular/Universal). Instrumental does not avoid the claim",
+        "measured_duration_s": 220.08,
+        "measured_bpm": 114.6,
+        "bpm_conf": 0.866,
+        "measured_lufs": -6.8,
+        "measured_peak_dbfs": 1.3,
+        "lra_lu": 2.2,
+        "clipped": true,
+        "intro_db_below_peak": -12.5,
+        "local_path": "music/library-b/Tame Impala - The Less I Know The Better (Original Instrumental).mp3"
       },
       {
         "file": "Kopia av 71338458.mp3",
@@ -603,7 +1028,16 @@
         "mood": "unknown — 'Copy of <stock-id>'",
         "use": "audition only",
         "tier": "unknown",
-        "licence_note": "Swedish 'Kopia av' + numeric id = a downloaded stock/DM file; no licence record — treat as unlicensed"
+        "licence_note": "Swedish 'Kopia av' + numeric id = a downloaded stock/DM file; no licence record — treat as unlicensed",
+        "measured_duration_s": 167.97,
+        "measured_bpm": 105.0,
+        "bpm_conf": 0.573,
+        "measured_lufs": -10.4,
+        "measured_peak_dbfs": 2.1,
+        "lra_lu": 12.0,
+        "clipped": true,
+        "intro_db_below_peak": -15.9,
+        "local_path": "music/library-b/Kopia av 71338458.mp3"
       },
       {
         "file": "[FREE] Frank Ocean X Piano Ballad Type Beat - for the first time.mp3",
@@ -611,8 +1045,17 @@
         "bytes": 7854873,
         "mood": "piano ballad, emotional hip-hop",
         "use": "emotional reel, spoken word, tribute",
-        "tier": "conditional",
-        "licence_note": "'free' type beats are usually non-exclusive + require producer credit and often forbid Content-ID-monetised use; read the beat's terms"
+        "tier": "unknown",
+        "licence_note": "'free' type beats are usually non-exclusive + require producer credit and often forbid Content-ID-monetised use; read the beat's terms",
+        "measured_duration_s": 195.72,
+        "measured_bpm": 126.0,
+        "bpm_conf": 0.528,
+        "measured_lufs": -15.2,
+        "measured_peak_dbfs": 0.1,
+        "lra_lu": 13.5,
+        "clipped": true,
+        "intro_db_below_peak": -36.9,
+        "local_path": "music/library-b/[FREE] Frank Ocean X Piano Ballad Type Beat - for the first time.mp3"
       },
       {
         "file": "“Echo Sax End” by Caleb Arredondo.mp3",
@@ -621,7 +1064,16 @@
         "mood": "sax, short tail, stinger",
         "use": "transition/outro hit, joke button",
         "tier": "unknown",
-        "licence_note": "looks like an item from a paid sfx pack; verify"
+        "licence_note": "looks like an item from a paid sfx pack; verify",
+        "measured_duration_s": 77.93,
+        "measured_bpm": 120.0,
+        "bpm_conf": 0.315,
+        "measured_lufs": -14.8,
+        "measured_peak_dbfs": -0.2,
+        "lra_lu": 8.5,
+        "clipped": false,
+        "intro_db_below_peak": -3.0,
+        "local_path": "music/library-b/“Echo Sax End” by Caleb Arredondo.mp3"
       },
       {
         "file": "Y2meta.app - Death of A Bluebird (320 kbps).mp3",
@@ -629,8 +1081,17 @@
         "bytes": 6724058,
         "mood": "melodic, wistful",
         "use": "(do not ship) emotional edit",
-        "tier": "RISK",
-        "licence_note": "filename proves it was ripped with y2meta.app; underlying song is a third party's"
+        "tier": "risk",
+        "licence_note": "filename proves it was ripped with y2meta.app; underlying song is a third party's",
+        "measured_duration_s": 168.1,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.717,
+        "measured_lufs": -10.9,
+        "measured_peak_dbfs": 2.7,
+        "lra_lu": 9.3,
+        "clipped": true,
+        "intro_db_below_peak": -12.3,
+        "local_path": "music/library-b/Y2meta.app - Death of A Bluebird (320 kbps).mp3"
       },
       {
         "file": "Gone gone thank you ending, but better.mp3",
@@ -638,8 +1099,17 @@
         "bytes": 4578640,
         "mood": "slowed/reverb-ish ending feel",
         "use": "(do not ship)",
-        "tier": "RISK",
-        "licence_note": "an edit of someone else's recording ('but better') = derivative; no rights"
+        "tier": "risk",
+        "licence_note": "an edit of someone else's recording ('but better') = derivative; no rights",
+        "measured_duration_s": 113.27,
+        "measured_bpm": 148.3,
+        "bpm_conf": 0.466,
+        "measured_lufs": -11.4,
+        "measured_peak_dbfs": 0.8,
+        "lra_lu": 15.8,
+        "clipped": true,
+        "intro_db_below_peak": -20.5,
+        "local_path": "music/library-b/Gone gone thank you ending, but better.mp3"
       },
       {
         "file": "Scheming - You Lost ｜ Lamborghini LP1000  [4K].mp3",
@@ -647,8 +1117,17 @@
         "bytes": 2892414,
         "mood": "phonk, aggressive, car energy",
         "use": "car/gym attitude (only if licence found)",
-        "tier": "RISK",
-        "licence_note": "ripped from a YouTube 4K video; both the track and possibly the video are third-party"
+        "tier": "risk",
+        "licence_note": "ripped from a YouTube 4K video; both the track and possibly the video are third-party",
+        "measured_duration_s": 72.31,
+        "measured_bpm": 84.0,
+        "bpm_conf": 0.506,
+        "measured_lufs": -8.4,
+        "measured_peak_dbfs": 0.3,
+        "lra_lu": 6.6,
+        "clipped": true,
+        "intro_db_below_peak": -12.4,
+        "local_path": "music/library-b/Scheming - You Lost ｜ Lamborghini LP1000  [4K].mp3"
       },
       {
         "file": "golden hour (piano instrumental).mp3",
@@ -656,8 +1135,17 @@
         "bytes": 4500001,
         "mood": "warm piano, romantic, short",
         "use": "wedding, aesthetic, sunset montage",
-        "tier": "RISK",
-        "licence_note": "instrumental of JVKE's 'golden hour' (SME/Columbia) — composition rights still required"
+        "tier": "risk",
+        "licence_note": "instrumental of JVKE's 'golden hour' (SME/Columbia) — composition rights still required",
+        "measured_duration_s": 111.0,
+        "measured_bpm": 157.5,
+        "bpm_conf": 0.665,
+        "measured_lufs": -19.4,
+        "measured_peak_dbfs": -4.5,
+        "lra_lu": 7.6,
+        "clipped": false,
+        "intro_db_below_peak": -9.3,
+        "local_path": "music/library-b/golden hour (piano instrumental).mp3"
       }
     ]
   }

@@ -1,71 +1,131 @@
 ---
 name: drive-library
-description: Index of the user's Google Drive editing-asset library (two background-music libraries totalling 49 tracks, SFX, film burns, textures, ink/paper transitions, motion backgrounds, fonts) with Drive file IDs, mood tags and a copyright tier per track, plus pick.py to rank candidates and mixbed.sh to lay the bed. Use when an edit needs the user's own music or overlays, or when asked "use my drive files", "my plugins", or a new Drive folder is shared.
-version: 1.0.0
+description: The user's Google Drive editing-asset library INSTALLED IN THIS WORKSPACE — two background-music libraries (49 mp3s, 260 MB) plus SFX, film burns, textures, ink/paper transitions, motion backgrounds and fonts. Every track is measured (duration, BPM, LUFS, peak) and tagged with a licensing tier; pick.py ranks candidates for a plain-language mood, locate.py resolves a name to a local path, mixbed.sh lays the bed. Use when an edit needs the user's own music or overlays, or when asked "use my drive files", "my plugins", or a new Drive folder is shared.
+version: 2.0.0
 ---
 
-# drive-library — the user's Drive assets, indexed
+# drive-library — the user's Drive assets, installed
 
-`library.json` (this folder) is the inventory: Drive file IDs, byte sizes,
-mood/genre tags, and a licensing verdict per track. **It is an index, not a
-copy** — read the constraint below before promising any file is "saved".
+`library.json` (this folder) is the inventory: Drive file IDs, byte sizes, mood/genre
+tags, a licensing verdict **and measured audio facts** per track, plus the local path.
+As of 2026-12-29 the audio is **in the workspace**, so an edit never waits on a fetch.
 
-## Hard constraint: bytes cannot be cached in this sandbox
-
-Verified on 2026-12-29:
+## Where the bytes live
 
 ```
-curl https://drive.google.com   -> connection fails (000)
-curl https://www.googleapis.com -> connection fails (000)
+skills/drive-library/music/*.m4a   17 tracks, 128k AAC, ~48 MB — COMMITTED, permanent
+/music/library-a/                  30 tracks, original 320k mp3 — gitignored (regenerable)
+/music/library-b/                  19 tracks, original mp3      — gitignored (regenerable)
+/music/measured.json               analyze.py output           — gitignored
+google_drive/                      scratch dir the connector downloads into
 ```
 
-The sandbox network allowlist is GitHub, npm and PyPI only. So Drive files can
-only come in through the **`google_drive` connector**, and `download_file` returns
-the payload *into the conversation* (base64 ≈ 1.33× the file size). One 5 MB track
-≈ 6.7 MB of context. The 30-track music folder is 142.9 MB total — caching it all
-would cost more context than a session has. Consequences:
+- **`skills/drive-library/music/` is the workhorse.** It holds every track in a usable
+  licensing tier (`ok` + `credit`), transcoded to AAC with a limiter (`alimiter=limit=0.95`)
+  because **38 of the 49 sources arrive already clipping** (peaks up to **+6.8 dBFS**).
+  Being committed, it survives a new sandbox — no download, no connector call, no context cost.
+- The originals in `/music/` are full quality but **gitignored**: 260 MB would blow the
+  ~128 MB patchset cap. If they are missing after a sandbox reset, re-fetch with the
+  connector (below) — `library.json` has every ID.
+- `/music/`, `google_drive/` and `assets/` are in `.gitignore` on purpose.
 
-- **Do not** try to `curl` Drive URLs. It fails; don't burn turns on it.
-- **Fetch one track per edit**, and only the chosen one:
-  `download_file { input: { fileId: "<id from library.json>", supportsAllDrives: true } }`,
-  then write the base64 to `assets/bgm/<name>.mp3` with python — never echo it.
-- Prefer asking the user to **attach the track in chat**: an attachment lands in the
-  workspace at zero context cost and can be committed so it survives sandboxes.
-- Large files: `download_file` with `return_download_url: true` gives a short-lived
-  URL, but the sandbox still cannot fetch it. It is only useful for the user's browser.
-- Anything fetched this way is **not persistent**. If a track becomes a house standard,
-  have the user attach it once and commit it under `assets/bgm/` (gitignored by
-  default here — see "Keeping files across sessions" below).
+### Re-fetching after a sandbox reset (works, do not believe the old note)
+
+`curl https://drive.google.com` fails (000) — the sandbox allowlist is GitHub/npm/PyPI.
+But the **`google_drive` connector's `download_file` writes straight into the workspace**
+and returns metadata only (no base64 in context):
+
+```
+call_connector_tool google_drive download_file
+  { input: { fileId: "<id>", returnDownloadUrl: true,
+             acknowledge_abuse: true, supportsAllDrives: true } }
+  -> {"file_path":"google_drive/<name>.mp3", "mime_type":"audio/mpeg", "size":N}
+```
+
+All 49 tracks were pulled this way in 6 parallel batches, no failures. The connector does
+**not** accept an output path, so files land in `google_drive/` and then get moved into
+`music/library-a|b` keeping the exact `library.json` filenames.
+List a folder with `list_files`, `q: "'<folderId>' in parents and trashed = false"`
+(there is no `list_folder` tool).
 
 ## Two music libraries, not one
 
 | Library | Drive folder | Tracks | Size | Character |
 |---|---|---|---|---|
-| **Background Music** | `1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR` | 30 | 142.9 MB | mostly genuine free/royalty beds (Mixkit, NEFFEX, NCS, Incompetech, the user's own Algrow tracks) |
-| **music SFX** | `1Q1fKMjxoMu0h2a0Jm5_OZZb0EFCr1f3s` | 19 | 128.1 MB | shared as "ye best background musics" but **it is a personal ripping folder**: Tame Impala / Future–The Weeknd / Amy Winehouse karaoke / Minari OST / JVKE "golden hour" instrumental / a `Y2meta.app` download / a slowed "Gone gone … but better" edit |
+| **Background Music** (`lib_a`) | `1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR` | 30 | 142.9 MB | mostly genuine free/royalty beds (Mixkit, NEFFEX, NCS, Incompetech, the user's own Algrow tracks) |
+| **music SFX** (`lib_b`) | `1Q1fKMjxoMu0h2a0Jm5_OZZb0EFCr1f3s` | 19 | 128.1 MB | shared as "ye best background musics" but **it is a personal ripping folder**: Tame Impala / Future–The Weeknd / Amy Winehouse karaoke / Minari OST / JVKE "golden hour" instrumental / a `Y2meta.app` download / a slowed "Gone gone … but better" edit |
 
-Each `library.json` track carries a tier: `ok` (free to use), `credit` (free with
-attribution), `unknown` (provenance not recorded — verify before client work), `risk`
-(commercial work or a rip — will get claimed). The split for **music SFX** is
-**3 clean / 9 risk / 6 unknown / 1 conditional**. So it is *not* a drop-in upgrade of
-the first folder — it is mostly unlicensed music, and a `pick.py` run against it
-returns nothing until `--allow-risk` is passed. That gate is the point: a claim on a
-client's video is a billing problem, not a taste problem.
+Tier counts across both libraries: **`ok` 13 · `credit` 4 · `unknown` 18 · `risk` 14**.
+So it is *not* a drop-in upgrade of the first folder — most of `lib_b` is unlicensed
+music, and a `pick.py` run against it returns nothing until `--allow-risk` is passed.
+That gate is the point: a claim on a client's video is a billing problem, not a taste problem.
 
-## Pick with `scripts/pick.py`
+## What `analyze.py` measured (why it matters at mix time)
+
+```bash
+A=skills/drive-library/scripts/analyze.py     # needs numpy; scipy/aubio absent
+python3 $A music/library-a music/library-b --out music/measured.json
+```
+
+Duration, `ebur128` **I / peak / LRA**, a BPM estimate (onset-envelope autocorrelation,
+so it is ±2 % — treat as a tempo *hint*, tap-check before beat-matching a cut), the
+energy profile and how far below peak the first bar sits (`intro_db_below_peak`).
+
+Measured library facts: 49 tracks, **130 min** of audio, 62–477 s per track,
+integrated loudness **−21.9 → −6.8 LUFS**, estimated tempo **81–158 BPM**,
+38 sources clipping. Written back into `library.json` as
+`measured_duration_s`, `measured_bpm`, `bpm_conf`, `measured_lufs`,
+`measured_peak_dbfs`, `lra_lu`, `clipped`, `intro_db_below_peak`, `local_path`,
+`local_preview`.
+
+## Picking a track — `scripts/pick.py`
 
 ```bash
 P=skills/drive-library/scripts/pick.py
-python3 $P --mood "epic motivational sports gym" --limit 3
-python3 $P --mood "lofi calm talking head explainer bed"
-python3 $P --mood "desi flute trap reel attitude" --lib bgm
+python3 $P --mood "epic motivational sports gym" --video-sec 60
+python3 $P --mood "lofi calm talking head explainer bed" --bpm 88
 python3 $P --mood "dark trap car edit" --lib sfx --allow-risk   # you accept the claim risk
-python3 $P --mood "cinematic reveal" --ids                       # ids only, for scripting
+python3 $P --mood "cinematic reveal" --json                     # for scripting
+python3 $P --list                                               # whole index + local status
 ```
 
-Default output excludes `risk` and `unknown`. `--ids` prints Drive file IDs so a
-fetch loop can consume them. Ranking is token overlap against the `mood` + `use` +
-name text in `library.json`, tie-broken by smaller file (cheaper to fetch).
+Score = mood-token overlap **+ duration fit** (long enough, not 4× the cut) **+ tempo fit**
+(`--bpm`, or pace words like *slow / driving / gym / hype* → a target) **+ headroom**
+(a track peaking above 0 dBFS loses a point — the duck has nowhere to go) **+ quiet-intro
+bonus**. `--limit`, `--ids`, `--json` supported; `risk`/`unknown` hidden unless
+`--allow-risk`. The chosen line is printed with the path to use **and** a ready-to-paste
+`ffmpeg` mix command.
+
+## Laying the bed — `scripts/mixbed.sh`
+
+Never hand-roll `amix` for this; the usual bugs (music louder than voice, bed stopping
+when the voice track ends, music leaking before its in-point) are already handled and
+covered by `scripts/selftest.sh`.
+
+```bash
+M=skills/drive-library/scripts/mixbed.sh
+bash $M edit_cut.mp4 purple-js final.mp4                    # a NAME works, not just a path
+bash $M edit_cut.mp4 "Wave Saver - Humbot" final.mp4 --duck
+bash $M edit_cut.mp4 /abs/path/track.mp3 final.mp4 --start 2 --gain 0.25 --fadeout 3
+bash $M edit_cut.mp4 mixkit-zay-zay final.mp4 --noloop
+```
+
+- `<music>` is resolved through **`scripts/locate.py`**: substring → local file,
+  previews first, absolute path back, and it refuses to guess when several tracks match.
+- Picture is **stream-copied** — run grades (`plugin-fx`) *before* this.
+- Talking-head / VO edits: use `--duck`. Music-only b-roll: default gain `0.16`.
+- `--gain 0.16` ≈ −16 dB, inside the 12–18 dB-under-speech window the `sound-design`
+  skill asks for. Push to `0.25` for a hype reel with no speech.
+- For a track whose source clips (`pick.py` prints `PEAK-CLIP +x dB`), drop the gain or
+  use the committed preview — the preview is already limited.
+- Verified: **−14.0 LUFS** integrated, fills 6 s of picture from a 2 s looped file,
+  stays silent before `--start`, survives a voice track that ends early
+  (`amix=…:normalize=0` + `apad`/`atrim`; `aloop` did not).
+
+`selftest.sh` runs 19 checks: 9 mix-behaviour checks plus library integrity
+(49 tracks, tier + id + measurements + path on all), preview count/decodability,
+`locate.py` resolution and ambiguity refusal, name-based `mixbed.sh`, and
+`pick.py --json` returning a real path.
 
 ## Background music: how to choose (49 tracks)
 
@@ -107,28 +167,6 @@ music **12–18 dB under speech** (about 18 dB reads as "present but never in th
 fade in over ~1 s, don't let a sparse intro collide with a full-texture entry
 (+11 dB measured jump = startling; stagger layers by a bar), and never put a loud
 accent exactly on a cut.
-
-## Laying the bed — `scripts/mixbed.sh`
-
-Never hand-roll `amix` for this; the usual bugs (music louder than voice, bed
-stopping when the voice track ends, music leaking before its in-point) are already
-handled and covered by `scripts/selftest.sh`.
-
-```bash
-M=skills/drive-library/scripts/mixbed.sh
-bash $M edit_cut.mp4 assets/bgm/track.mp3 final.mp4                 # loops, fades, -14 LUFS
-bash $M edit_cut.mp4 assets/bgm/track.mp3 final.mp4 --duck          # side-chain under speech
-bash $M edit_cut.mp4 assets/bgm/track.mp3 final.mp4 --start 2 --gain 0.25 --fadeout 3
-bash $M edit_cut.mp4 assets/bgm/track.mp3 final.mp4 --noloop        # one pass of the file only
-```
-
-- Picture is **stream-copied** — run grades (`plugin-fx`) *before* this.
-- Talking-head / VO edits: use `--duck`. Music-only b-roll: default gain `0.16`.
-- `--gain 0.16` ≈ −16 dB, i.e. inside the 12–18 dB-under-speech window the
-  `sound-design` skill asks for. Push to `0.25` for a hype reel with no speech.
-- Verified: lands at exactly **−14.0 LUFS** integrated, fills 6 s of picture from a
-  2 s looped file, stays silent before `--start`, and survives a voice track that
-  ends early (`amix=…:normalize=0` + `apad`/`atrim` do that; `aloop` did not).
 
 ## Licensing — say this out loud before delivering monetized work
 
@@ -172,8 +210,9 @@ preset produced the look.
 
 ## Keeping files across sessions
 
-Only `git` survives a new sandbox. `assets/` is intentionally **not** committed for
-big media: workspace patchsets are capped (~128 MB) and 143 MB of mp3s would blow the
-budget. If the user wants a permanent local copy of a subset, have them attach ~10
-chosen tracks in chat and commit those under `assets/bgm/` — then add that path to
-`.gitignore` **or** keep the total under ~60 MB, and note the choice in `INDEX.md`.
+Only `git` survives a new sandbox, and workspace patchsets are capped (~128 MB). That is
+why the committed set is the **17 licence-clean tracks at 128k AAC (~48 MB)** under
+`skills/drive-library/music/` and the 260 MB of originals are gitignored. If the user
+wants more of the library permanent, transcode those tiers too (`analyze.py` + `ffmpeg
+-c:a aac -b:a 128k -af alimiter=limit=0.95`) and keep the added total under ~60 MB;
+note the choice here and in `skills/INDEX.md`. Never commit `google_drive/` or `/music/`.

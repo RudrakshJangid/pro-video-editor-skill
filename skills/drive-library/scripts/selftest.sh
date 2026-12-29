@@ -42,5 +42,41 @@ bash "$MB" black6.mp4 short2.mp3 m5.mp4 --start 2 --fadein 0.2 >/dev/null 2>&1
 check "silent before the in-point" "$(rms m5.mp4 0 1.5 | awk '{ print ($1<-45 ? "yes" : "no") }')" "yes"
 check "music after the in-point"   "$(rms m5.mp4 3 1.5 | awk '{ print ($1>-30 ? "yes" : "no") }')" "yes"
 
+
+# ---- library / index layer (library.json, analyze.py facts, locate.py, name resolution)
+SK="$(cd "$(dirname "$MB")/.." && pwd)"     # skills/drive-library
+ROOT="$(cd "$SK/../.." && pwd)"             # repo root
+python3 - "$SK/library.json" <<'PYCHK'
+import json, os, sys
+lib = json.load(open(sys.argv[1]))
+t = lib["background_music"]["tracks"] + lib["music_sfx_folder"]["tracks"]
+bad = [x["file"] for x in t if x.get("tier") not in ("ok","credit","unknown","risk")]
+bad += [x["file"] for x in t if not x.get("id")]
+bad += [x["file"] for x in t if not x.get("measured_duration_s")]
+bad += [x["file"] for x in t if not x.get("local_path")]
+if bad:
+    print("  bad:", bad[:4], file=sys.stderr)
+sys.exit(1 if bad or len(t) != 49 else 0)
+PYCHK
+check "library.json: 49 tracks, tier+id+measurements+path on all" "$?" "0"
+PV=$(ls "$SK"/music/*.m4a 2>/dev/null | wc -l | tr -d ' ')
+check "previews on disk (licence-clean tiers)" "$PV" "17"
+PVOK=1
+for f in "$SK"/music/*.m4a; do
+  d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f")
+  awk -v d="$d" 'BEGIN{exit !(d>60)}' || PVOK=0
+done
+check "every preview decodes and is > 60s" "$PVOK" "1"
+LOC=$(python3 "$SK/scripts/locate.py" "purple-js" 2>/dev/null)
+check "locate.py resolves a name to a local file" "$([ -f "$LOC" ] && echo yes || echo no)" "yes"
+AMBIG=$(python3 "$SK/scripts/locate.py" mixkit 2>&1 >/dev/null; echo "rc$?")
+check "locate.py refuses to guess when ambiguous" "$(echo "$AMBIG" | grep -c rc1)" "1"
+bash "$MB" voice3.mp4 purple-js nb.mp4 >/dev/null 2>&1
+check_near "mixbed.sh accepts a track NAME" "$(adur nb.mp4)" 3.0 0.15
+TOP=$(cd "$ROOT" && python3 "$SK/scripts/pick.py" --mood "calm lofi talking head" --json --limit 1 | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['path'])" 2>/dev/null)
+check "pick.py --json returns a usable local path" "$([ -f "$ROOT/$TOP" ] && echo yes || echo no)" "yes"
+NOCP=$(cd "$ROOT" && python3 "$SK/scripts/pick.py" --mood "zzz nothing matches qqq" --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d))" 2>/dev/null)
+check "pick.py still returns candidates for a bad brief" "$([ "${NOCP:-0}" -ge 1 ] && echo yes || echo no)" "yes"
+
 echo; [ "$fails" = 0 ] && echo "ALL CLEAN ($T)" || echo "$fails FAILURE(S) ($T)"
 exit "$fails"

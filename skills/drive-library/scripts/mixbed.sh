@@ -3,6 +3,12 @@
 #
 #   mixbed.sh <video> <music> <out.mp4> [opts]
 #
+# <music> is a path OR any substring of a track name in library.json — the
+# licence-clean tracks are already local in skills/drive-library/music/*.m4a,
+# so there is no download step:
+#   mixbed.sh cut.mp4 purple-js out.mp4 --gain 0.14
+#   mixbed.sh cut.mp4 "Humbot" out.mp4 --duck
+#
 # opts: --gain F        music linear gain (default 0.16 ≈ 12-18 dB under speech)
 #       --duck          side-chain duck the music against the video's own audio
 #       --start S       music in-point inside the video (default 0)
@@ -29,7 +35,12 @@ while [ $# -gt 0 ]; do
     *) echo "unknown flag $1" >&2; exit 1 ;;
   esac; shift
 done
-[ -f "$V" ] && [ -f "$M" ] && [ -n "$O" ] || { sed -n '2,19p' "$0"; exit 1; }
+[ -n "$O" ] && [ -f "$V" ] || { sed -n '2,30p' "$0"; exit 1; }
+if [ ! -f "$M" ]; then                 # <music> may be a track name, not a path
+  M2=$(python3 "$(dirname "$0")/locate.py" "$M" 2>/dev/null)
+  if [ -z "$M2" ]; then echo "music \"$M\" is not a readable file and has no local copy - see: python3 skills/drive-library/scripts/pick.py --list" >&2; exit 1; fi
+  echo ">> track \"$M\" -> $M2"; M="$M2"
+fi
 
 DV=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
 DM=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$M")

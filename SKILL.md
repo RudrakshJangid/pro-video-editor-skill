@@ -16,7 +16,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `skills/` | **158 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `skills/plugin-fx/` | **22 tested FFmpeg presets** standing in for Magic Bullet / Sapphire / Continuum / Deep Glow / Glitchify / Shooter looks, plus `overlay` + `xfade`. `scripts/selftest.sh` proves all of them. |
-| `skills/drive-library/` | Index of the user's Google Drive asset library (49 background-music tracks across 2 folders, with Drive IDs + mood + **copyright tier**, plus film burns, textures, SFX, fonts) · `scripts/pick.py` ranks candidates and gates unlicensed ones · `scripts/mixbed.sh` lays the bed (loop, fade, duck, −14 LUFS). |
+| `skills/drive-library/` | The user's Google Drive asset library **installed locally**: 49 background-music tracks across 2 folders (all downloaded + measured: duration/BPM/LUFS/peak) with mood + **copyright tier** tags, plus film burns, textures, SFX, fonts. The 17 licence-clean tracks are committed as 128k AAC under `music/` · `scripts/pick.py` ranks by mood/duration/tempo and gates unlicensed ones · `scripts/locate.py` maps a name to a path · `scripts/mixbed.sh` lays the bed (loop, fade, duck, −14 LUFS). |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -105,13 +105,13 @@ Open the listed skill before starting that kind of work.
 
 **Sound**
 `soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) · `media-use` · `whisper` ·
-**`drive-library`** (user's own BGM/SFX on Drive + `mixbed.sh` for the mix)
+**`drive-library`** (user's own BGM/SFX, downloaded into the workspace + `mixbed.sh` for the mix)
 
 **"Use my plugins" / "use my drive files"**
 `plugin-fx` · `drive-library` — read both before answering. The plugin folder is
 cracked AE/Resolve installers: not installable in this sandbox, and the ffmpeg
 presets are the answer. Drive *assets* (music, film burns, textures) are indexable
-but not cacheable here — `drive-library` explains the fetch rules.
+and the 49-track audio is installed — `drive-library` explains which copies are permanent.
 
 **Design & graphics**
 `claude-design` · `popular-web-designs` · `baoyu-infographic` · `architecture-diagram` ·
@@ -159,12 +159,12 @@ Named-plugin looks (Magic Bullet, Sapphire, Continuum, Deep Glow, Glitchify, Sho
 
 **Background music bed**
 ```bash
-bash skills/drive-library/scripts/mixbed.sh cut.mp4 track.mp3 final.mp4 --duck
+bash skills/drive-library/scripts/mixbed.sh cut.mp4 purple-js final.mp4 --duck   # a track NAME works
 ```
 Loops the track to picture, fades in/out, side-chain ducks under speech and
 normalises to −14 LUFS. Pick the track with `drive-library`:
 ```bash
-python3 skills/drive-library/scripts/pick.py --mood "epic motivational sports" --limit 3
+python3 skills/drive-library/scripts/pick.py --mood "epic motivational sports" --video-sec 60 --limit 3
 ```
 It ranks the user's 49 indexed Drive tracks and **hides `risk`/`unknown` licence
 tiers unless `--allow-risk`** (the second shared folder, "music SFX", is 9 commercial
@@ -232,7 +232,7 @@ ffmpeg -version | head -n1; ffprobe -version | head -n1
 skills ls | head -n3          # must list 158 project skills, no SKIP warnings
 ls -d skills/*/ | wc -l       # 158
 bash skills/plugin-fx/scripts/selftest.sh        # 22 presets + overlay/xfade, ~70 s
-bash skills/drive-library/scripts/selftest.sh    # mixbed loudness/length/in-point
+bash skills/drive-library/scripts/selftest.sh    # mixbed loudness/in-point + library integrity
 ```
 
 ## 7. Android / mobile fallback

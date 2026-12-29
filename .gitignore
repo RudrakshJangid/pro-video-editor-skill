@@ -5,3 +5,7 @@ assets/
 *.log
 __pycache__/
 *.pyc
+
+# Drive audio dumps (regenerable from library.json drive ids via the google_drive connector)
+google_drive/
+/music/
