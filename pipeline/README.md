@@ -228,3 +228,18 @@ pipeline\requirements.txt` phir `py pipeline\server.py --port 7860`.
 
 **Dhyan:** `C:\Windows\System32` me git clone mat karo (permission denied) — Documents/Desktop me karo, aur
 Windows PowerShell purana `&&` support nahi karta, isliye har command alag line me.
+
+## Media repo me hi hai (kuch copy karne ki zaroorat nahi)
+
+`pipeline/media/` me ab project ka raw clip aur music bed **committed** hain:
+
+- `pipeline/media/lv_0_20231223114159.mp4` — 9:16 talking-head source (20 MB)
+- `pipeline/media/Cutting It Close - DJ Freedem.mp3` — music bed
+
+Iska matlab: `git clone` → `bash pipeline/serve.sh` (ya Windows pe `serve.ps1`) → dashboard turant poora chalta hai,
+koi manual copy nahi. Koi **naya** clip/music use karna ho to bas `pipeline/media/` me daal do — server wahan se
+bhi dhoondhta hai (`google_drive/`, `output/` aur `pipeline/assets/` bhi).
+
+Rendered HD files `output/` me tracked hain (`REEL_2_STOCKS_SOLD_musicA.mp4`, `musicB.mp4`) — `old_reel_remix`
+project inhi ko source ki tarah use karta hai, isliye "edited video import karke customise karo" wala flow bhi
+clone ke baad bina kisi extra file ke chalta hai.
