@@ -14,7 +14,8 @@ ROOT = os.path.dirname(HERE)
 # ------------------------------------------------------------------ media paths
 def _find(name, extra=()):
     cands = [name]
-    for base in (ROOT, os.path.join(ROOT, "google_drive"), "/home/user/work",
+    for base in (ROOT, os.path.join(ROOT, "google_drive"), os.path.join(ROOT, "output"),
+                 os.path.join(HERE, "media"), "/home/user/work",
                  "/home/user/work/proj", "/home/user/work/sfx/SFX-Creator-Kit/WAV",
                  ASSETS, os.path.join(ASSETS, "sfx"), *extra):
         cands.append(os.path.join(base, name))
@@ -23,6 +24,29 @@ def _find(name, extra=()):
         if c and os.path.isfile(c):
             return c
     return None
+
+def resolve_file(name):
+    """resolve any project media reference (basename or absolute) to a real path."""
+    if not name:
+        return None
+    if os.path.isfile(name):
+        return name
+    return _find(name)
+
+
+def sources(p):
+    """all video sources used by this project (media.sources list, else media.video)."""
+    m = p.get("media", {})
+    lst = m.get("sources") or ([m["video"]] if m.get("video") else [])
+    return lst
+
+
+def src_path(p, idx=0):
+    lst = sources(p)
+    if not lst:
+        return None
+    return resolve_file(lst[min(idx, len(lst) - 1)])
+
 
 def media_path(p, kind):
     m = p.get("media", {})
@@ -68,6 +92,15 @@ def tl(p, src, iseg=None, speech_end=None):
         if src < i:
             return t0
     return speech_end
+
+def seg_windows(p):
+    """[(t0, t1, segment), ...] in timeline space"""
+    iseg, _ = tl_map(p)
+    out = []
+    for (i, o, t0), s in zip(iseg, p["segments"]):
+        out.append((t0, t0 + (o - i), s))
+    return out
+
 
 def total_duration(p):
     _, speech_end = tl_map(p)
@@ -208,34 +241,57 @@ def clean_word(txt):
     punct = t[len(body):] if t.startswith(body) else ""
     return body, punct
 
+def screen_tokens(p, sc):
+    """words either come from the transcript (w range) or from a free-text screen."""
+    if "w" in sc:
+        a, b = sc["w"]
+        return [{"text": p["words"][i]["text"], "i": i} for i in range(a, b + 1)]
+    toks = (sc.get("text") or "").split()
+    return [{"text": t, "i": k} for k, t in enumerate(toks)]
+
+
 def screen_layout(p, sc):
-    words = p["words"]
-    a, b = sc["w"]
+    toks = screen_tokens(p, sc)
+    base_i = sc["w"][0] if "w" in sc else 0
+    n_tok = len(toks)
+    if n_tok == 0:
+        return []
+    loc = lambda i: i - base_i            # project index -> token index
     lines_idx = sc.get("lines")
+    if lines_idx:
+        lines_idx = [[max(0, loc(l[0])), min(n_tok - 1, loc(l[1]))] for l in lines_idx]
+        lines_idx = [l for l in lines_idx if l[0] <= l[1]]
     if not lines_idx:
-        n = b - a + 1
-        k = 1 if n <= 3 else (2 if n <= 6 else 3)
-        per = math.ceil(n / k)
-        lines_idx = [[a + i, min(b, a + i + per - 1)] for i in range(0, n, per)]
-    emph = set(sc.get("emph", [])); script = set(sc.get("script", [])); big = set(sc.get("big", []))
-    base = int(p.get("style", {}).get("caption_size", 196) * (0.86 if sc.get("small") else 1.0))
+        k = 1 if n_tok <= 3 else (2 if n_tok <= 6 else 3)
+        per = math.ceil(n_tok / k)
+        lines_idx = [[i, min(n_tok - 1, i + per - 1)] for i in range(0, n_tok, per)]
+    emph = {loc(i) for i in sc.get("emph", [])}
+    script = {loc(i) for i in sc.get("script", [])}
+    big = {loc(i) for i in sc.get("big", [])}
+    base = int(p.get("style", {}).get("caption_size", 196) * (0.86 if sc.get("small") else 1.0)
+               * float(sc.get("scale", 1.0)))
     out = []
     for li in lines_idx:
         row = []
         for i in range(li[0], li[1] + 1):
-            raw = words[i]["text"]
+            raw = toks[i]["text"]
             body, punct = clean_word(raw)
+            if not body:
+                continue
             if i in script:
-                row.append(dict(i=i, text=body.lower(), kind="script", size=int(base * .92),
-                                color=PALETTE["white"], tracking=0, suffix=""))
+                row.append(dict(i=base_i + i, text=body.lower(), kind="script",
+                                size=int(base * .92), color=PALETTE["white"], tracking=0,
+                                suffix=""))
             else:
                 sz = int(base * (1.16 if i in big else 1.0))
-                row.append(dict(i=i, text=body.upper(), kind="display", size=sz,
+                row.append(dict(i=base_i + i, text=body.upper(), kind="display", size=sz,
                                 color=PALETTE["red"] if i in emph else PALETTE["cream"],
                                 tracking=-sz * p.get("style", {}).get("tracking", .05),
                                 suffix=punct))
-        out.append(row)
+        if row:
+            out.append(row)
     return out
+
 
 def layout_block(p, lines, anchor):
     W, H = p["w"], p["h"]
@@ -287,18 +343,33 @@ def screen_timing(p):
     iseg, speech_end = tl_map(p)
     words = p["words"]
     out = []
+    nxt_start = None
     for si, sc in enumerate(p["screens"]):
-        a, b = sc["w"]
-        t0 = tl(p, words[a]["s"], iseg, speech_end) - 0.04 + sc.get("shift", 0)
-        t1 = tl(p, words[b]["e"], iseg, speech_end) + 0.34 + sc.get("hold", 0) + sc.get("shift", 0)
-        if si + 1 < len(p["screens"]):
-            na = p["screens"][si + 1]["w"][0]
-            t1 = min(t1, tl(p, words[na]["s"], iseg, speech_end) - 0.06)
+        shift = sc.get("shift", 0) or 0
+        if "w" in sc:
+            a, b = sc["w"]
+            t0 = tl(p, words[a]["s"], iseg, speech_end) - 0.04 + shift
+            t1 = tl(p, words[b]["e"], iseg, speech_end) + 0.34 + (sc.get("hold", 0) or 0) + shift
+            appears = {}
+            for k in range(a, b + 1):
+                appears[k] = tl(p, words[k]["s"], iseg, speech_end) - 0.04 + shift
+        else:
+            t0 = float(sc.get("t0", 0.0)) + shift
+            t1 = float(sc.get("t1", t0 + 2.0)) + (sc.get("hold", 0) or 0) + shift
+            toks = (sc.get("text") or "").split()
+            span = max(0.01, t1 - t0)
+            appears = {k: t0 + span * 0.12 * k / max(1, len(toks) - 1) * 3 if len(toks) > 1 else t0
+                       for k in range(len(toks))}
+        # never overlap the next transcript-driven caption
+        for nxt in p["screens"][si + 1:]:
+            if "w" in nxt:
+                t1 = min(t1, tl(p, words[nxt["w"][0]]["s"], iseg, speech_end) - 0.06)
+                break
         t1 = max(t1, t0 + 0.42)
         rows = layout_block(p, screen_layout(p, sc), sc.get("anchor", "center"))
         for r in rows:
             for wd, tw in r["items"]:
-                wd["_appear"] = tl(p, words[wd["i"]]["s"], iseg, speech_end) - 0.04 + sc.get("shift", 0)
+                wd["_appear"] = appears.get(wd["i"], t0)
         out.append((t0, t1, sc, rows))
     _scen_cache.clear()
     _scen_cache[fp] = out
@@ -549,7 +620,7 @@ def overlay_frame(p, t, with_brand=True):
             for r in rows:
                 x = r["x0"]
                 for wd, tw in r["items"]:
-                    appear = tl(p, words[wd["i"]]["s"], iseg, speech_end) - 0.04 + sc.get("shift", 0)
+                    appear = wd.get("_appear", t0)
                     age = t - appear
                     adv = (tw + gapw) * r["scale"]
                     if age < -0.001:
@@ -609,6 +680,8 @@ LOOKS = {
 
 def grade_chain(p):
     g = p.get("grade", {})
+    if g.get("enabled") is False:
+        return "null"
     c = g.get("contrast", 1.20); b = g.get("brightness", -0.038)
     s = g.get("saturation", 1.00); gm = g.get("gamma", 1.00)
     temp = g.get("temp", 1.0)
@@ -643,6 +716,42 @@ def seg_filter(p, s, W, H, fps, numeric=False):
     return (f"scale={W2}:{H2}:flags=lanczos{flip},crop={W}:{H}:x='{xe}':y='{ye}',setsar=1"
             + LOOKS.get(s.get("look", "normal"), "")), W2, H2
 
+def write_wav(path, bus, sr=48000):
+    """write a float32 numpy bus to WAV through ffmpeg (no soundfile dependency)."""
+    x = np.ascontiguousarray(bus, dtype=np.float32)
+    ch = 2 if (x.ndim == 2 and x.shape[1] == 2) else 1
+    raw = x.tobytes()
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(sr), "-ac", str(ch),
+                    "-i", "pipe:0", "-c:a", "pcm_s16le", path], input=raw, check=True)
+    return path
+
+
+def probe(path):
+    """(width, height, fps, duration) for a media file (0s when unknown)."""
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                              "stream=width,height,r_frame_rate:format=duration",
+                              "-of", "json", path], capture_output=True, text=True).stdout
+        d = json.loads(out or "{}")
+        st = (d.get("streams") or [{}])[0]
+        num, _, den = (st.get("r_frame_rate") or "30/1").partition("/")
+        fps = float(num) / float(den or 1) if num else 30.0
+        return int(st.get("width") or 0), int(st.get("height") or 0), round(fps, 3), \
+            float(d.get("format", {}).get("duration") or 0.0)
+    except Exception:
+        return 0, 0, 30.0, 0.0
+
+
+def has_audio(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0",
+                              "-show_entries", "stream=index", "-of", "csv=p=0", path],
+                             capture_output=True, text=True).stdout.strip()
+        return bool(out)
+    except Exception:
+        return False
+
+
 def ffprobe_dur(path):
     try:
         out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -660,7 +769,9 @@ def base_frame(p, t, size):
     s = dict(seg); s["_tt"] = src - seg["i"]
     chain, W2, H2 = seg_filter(p, s, W, H, p["fps"], numeric=True)
     vf = f"{chain},{grade_chain(p)},scale={size[0]}:{size[1]}:flags=bicubic"
-    src_v = media_path(p, "video")
+    src_v = src_path(p, seg.get("src", 0))
+    if not src_v:
+        return Image.new("RGB", size, (0, 0, 0))
     cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0,src):.3f}", "-i", src_v, "-frames:v", "1",
            "-vf", vf, "-f", "image2pipe", "-vcodec", "png", "-"]
     out = subprocess.run(cmd, capture_output=True).stdout
@@ -680,8 +791,61 @@ def preview_frame(p, t, width=None, with_overlay=True):
     return im
 
 # ------------------------------------------------------------------ audio
+def build_audio_clip(p, out_path, progress=None):
+    """Clip mode: keep the audio of the source clips as it is (imported / already-mixed reels)."""
+    SR = 48000
+    a = p.get("audio", {})
+    dur = total_duration(p)
+    n = int(round(dur * SR)) + 2
+    bus = np.zeros((n, 2), dtype=np.float32)
+    iseg, _ = tl_map(p)
+    for (i, o, t0), s in zip(iseg, p["segments"]):
+        path = src_path(p, s.get("src", 0))
+        d = o - i
+        if not path or d <= 0:
+            continue
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{i:.3f}", "-t", f"{d:.3f}",
+                              "-i", path, "-vn", "-ac", "2", "-ar", str(SR),
+                              "-f", "f32le", "-"],
+                             capture_output=True).stdout
+        if not raw:
+            continue
+        x = np.frombuffer(raw, dtype=np.float32)
+        if x.size % 2:
+            x = x[:-1]
+        x = x.reshape(-1, 2)
+        k = int(round(t0 * SR)); m = min(len(x), n - k)
+        if m > 0:
+            bus[k:k + m] += x[:m]
+        if progress:
+            progress(0.3)
+    # optional extra music bed on top of the baked audio
+    if a.get("music") and float(a.get("music_gain_db", -60)) > -59:
+        mp = resolve_file(a["music"])
+        if mp:
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a.get('music_start', 0):.3f}",
+                                  "-i", mp, "-vn", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"],
+                                 capture_output=True).stdout
+            if raw:
+                mx = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2)
+                pk = float(np.abs(mx).max()) or 1.0
+                mx = mx / pk * 0.9 * (10 ** (float(a.get("music_gain_db", -13.5)) / 20))
+                m = min(len(mx), n)
+                bus[:m] += mx[:m]
+    g = 10 ** (float(a.get("master_gain_db", 0.0)) / 20)
+    bus *= g
+    pk = float(np.abs(bus).max()) or 1.0
+    if pk > 1.0:
+        bus = np.tanh(bus / pk * 1.1) * 0.97
+    write_wav(out_path, bus, SR)
+    if progress:
+        progress(1.0)
+    return out_path
+
+
 def build_audio(p, out_path, progress=None):
-    import soundfile as sf
+    if p.get("audio", {}).get("mode") == "clip":
+        return build_audio_clip(p, out_path, progress)
     SR = 48000
     dur = total_duration(p)
     n = int(round(dur * SR))
@@ -806,7 +970,7 @@ def build_audio(p, out_path, progress=None):
     peak = float(np.abs(bus).max()) or 1.0
     bus = bus / peak * 1.25
     bus = np.tanh(bus * 1.1) * 0.86
-    sf.write(out_path, bus, SR)
+    write_wav(out_path, bus, SR)
     if progress: progress(1.0)
     for _t in (tmp_vo, vo_proc):
         try:
@@ -830,25 +994,42 @@ def render_overlay_range(p, out_dir, lo, hi, progress=None):
 # ------------------------------------------------------------------ final video
 def build_video(p, out_path, overlay_dir, audio_path=None, with_overlay=True,
                 size=None, crf=None, preset=None, progress=None, end_t=None, fast=False):
-    """Compose the reel. fast=True works at the output size (cheap preview)."""
+    """Compose the reel from one or more source clips. fast=True works at output size."""
     W, H = p["w"], p["h"]
     ow, oh = size or (W, H)
     wW, wH = (ow, oh) if fast else (W, H)
     fps = p["fps"]
     segs = p["segments"]
-    inputs = ["-i", media_path(p, "video")]
-    fc = []; names = []
+    srcs = [src_path(p, k) for k in range(len(sources(p)))] or []
+    fc = []
+    inputs = []
+    for sp in srcs:
+        inputs += ["-i", sp]
     n = len(segs)
-    fc.append(f"[0:v]split={n}" + "".join(f"[s{i}]" for i in range(n)))
+    # split each source only as many times as it is used
+    use = {}
+    for si, sg in enumerate(segs):
+        use.setdefault(int(sg.get("src", 0)), []).append(si)
+    labels = {}
+    for k, idxs in use.items():
+        if len(idxs) > 1:
+            fc.append(f"[{k}:v]split={len(idxs)}" + "".join(f"[s{si}]" for si in idxs))
+            for si in idxs:
+                labels[si] = f"[s{si}]"
+        else:
+            labels[idxs[0]] = f"[{k}:v]"
     pre = p.get("preroll", 1.05)
-    pad = f"color=c=black:s={wW}x{wH}:r={fps}:d={pre},setsar=1,format=yuv420p[pre]"
-    fc.append(pad); names.append("[pre]")
+    names = []
+    if pre > 0.001:
+        fc.append(f"color=c=black:s={wW}x{wH}:r={fps}:d={pre},setsar=1,format=yuv420p[pre]")
+        names.append("[pre]")
     for i, s in enumerate(segs):
+        lbl = labels.get(i, "[0:v]")
         if s.get("split"):
             sw, sh = wW // 2, wH
             W2 = int(round(wW * 2.35 / 2) * 2); H2 = int(round(wH * 2.35 / 2) * 2)
             W3 = int(round(wW * 1.02 / 2) * 2); H3 = int(round(wH * 1.02 / 2) * 2)
-            fc.append(f"[s{i}]trim=start={s['i']:.3f}:end={s['o']:.3f},setpts=PTS-STARTPTS,fps={fps},"
+            fc.append(f"{lbl}trim=start={s['i']:.3f}:end={s['o']:.3f},setpts=PTS-STARTPTS,fps={fps},"
                       f"split=2[pa{i}][pb{i}]")
             ax = min(max(s.get("cx", .55) * W2 - sw / 2, 0), W2 - sw)
             ay = min(max(.34 * H2 - sh / 2, 0), H2 - sh)
@@ -861,15 +1042,17 @@ def build_video(p, out_path, overlay_dir, audio_path=None, with_overlay=True,
             fc.append(f"[pa{i}o][pb{i}o]hstack=inputs=2,format=yuv420p[v{i}]")
         else:
             chain, _, _ = seg_filter(p, s, wW, wH, fps)
-            fc.append(f"[s{i}]trim=start={s['i']:.3f}:end={s['o']:.3f},setpts=PTS-STARTPTS,"
+            fc.append(f"{lbl}trim=start={s['i']:.3f}:end={s['o']:.3f},setpts=PTS-STARTPTS,"
                       f"fps={fps},{chain},format=yuv420p[v{i}]")
         names.append(f"[v{i}]")
-    fc.append(f"color=c=black:s={wW}x{wH}:r={fps}:d={p.get('endcard', 2.3)},setsar=1,"
-              f"format=yuv420p[post]")
-    names.append("[post]")
+    ec = p.get("endcard", 2.3)
+    if ec > 0.001:
+        fc.append(f"color=c=black:s={wW}x{wH}:r={fps}:d={ec},setsar=1,format=yuv420p[post]")
+        names.append("[post]")
     fc.append("".join(names) + f"concat=n={len(names)}:v=1:a=0[cat]")
-    fc.append(f"[cat]{grade_chain(p)}[g]")
-    idx = 1
+    gc = grade_chain(p)
+    fc.append(f"[cat]{gc}[g]")
+    idx = len(srcs)
     last = "[g]"
     if with_overlay:
         inputs += ["-framerate", str(fps), "-start_number", "0", "-i",
@@ -912,7 +1095,7 @@ def build_video(p, out_path, overlay_dir, audio_path=None, with_overlay=True,
                 pass
     err = proc.stderr.read()
     if proc.wait() != 0:
-        raise RuntimeError("ffmpeg failed: " + err[-800:])
+        raise RuntimeError("ffmpeg failed: " + err[-900:])
     return out_path
 
 # ------------------------------------------------------------------ subtitles / clean plate

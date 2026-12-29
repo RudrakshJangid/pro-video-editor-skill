@@ -33,11 +33,14 @@ red/black cards, film grain grade, SFX-driven transitions)
 bash pipeline/serve.sh        # → http://localhost:7860
 ```
 
-Browser editor for this exact reel: 33 caption screens (per-word text / red emphasis /
-Caveat script / line breaks / anchor / ±timing), 8 cards, 36 shots (trim, zoom, centre,
-drift, look, flip/shake/split), 9 grade sliders + presets, music/SFX/voice levels + drop
-point, `@handle` + end-card CTA, output size/quality. Fast 540 p preview ≈ 80 s, HD render
-≈ 180 s, clean plate + `.ass` for CapCut. Auto-save + undo/redo + rolling versions.
+Browser editor for this exact reel **and for any older edited video** (import it as a clip
+project — its own audio and look are preserved). Timeline with clip blocks + thumbnails,
+text track and cards track; 33 caption screens (per-word text / red emphasis / Caveat
+script / line breaks / anchor / ±timing) plus free text captions at any time; 8 cards;
+36 shots (trim, zoom, centre, drift, look, flip/shake/split); 9 grade sliders + presets;
+audio modes (voice+music+SFX or clip audio as-is); `@handle` + end-card CTA; output
+size/quality. Fast 540 p preview ≈ 60–80 s, HD render ≈ 180 s, clean plate + `.ass`.
+Auto-save + undo/redo + rolling versions, multi-project switcher.
 
 State lives in `pipeline/projects/stocks_reel/project.json` (single source of truth, read by
 `pipeline/engine.py`). Full docs: `pipeline/README.md`.

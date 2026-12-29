@@ -1,73 +1,178 @@
 """Reel Studio — local dashboard server.
 
-    python3 pipeline/server.py [--port 7860]
+    bash pipeline/serve.sh          # or: python3 pipeline/server.py --port 7860
 
-Open http://localhost:7860 (or the Arena live preview URL).
-Project file: pipeline/projects/<name>/project.json
+Projects live in pipeline/projects/<slug>/project.json.  Any existing video can be
+imported as a clip-based project (see /api/projects/create).
 """
 import argparse, hashlib, io, json, os, queue, shutil, subprocess, sys, threading, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, Response
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import engine as E  # noqa: E402
 
-PROJ_DIR = os.path.join(HERE, "projects", "stocks_reel")
-PROJ_FILE = os.path.join(PROJ_DIR, "project.json")
+PROJ_ROOT = os.path.join(HERE, "projects")
+DEFAULT_PROJ = os.path.join(PROJ_ROOT, "stocks_reel", "project.json")
 OUT_DIR = os.path.join(HERE, "out")
 CACHE_DIR = os.path.join(HERE, ".cache")
-os.makedirs(OUT_DIR, exist_ok=True)
-os.makedirs(CACHE_DIR, exist_ok=True)
+MEDIA_DIR = os.path.join(HERE, "media")
+for d in (PROJ_ROOT, OUT_DIR, CACHE_DIR, MEDIA_DIR):
+    os.makedirs(d, exist_ok=True)
 
 _lock = threading.Lock()
+_state = {"active": DEFAULT_PROJ if os.path.isfile(DEFAULT_PROJ) else None}
 JOBS = {"id": 0, "status": "idle", "mode": None, "progress": 0.0, "message": "",
         "outputs": [], "started": None}
 _job_q: "queue.Queue[dict]" = queue.Queue()
 
 app = FastAPI(title="Reel Studio")
 
+DEFAULT_FONTS = {"display": "Anton-Regular.ttf", "cond": "BebasNeue-Regular.ttf",
+                 "script": "Caveat-VF.ttf", "mono": "SpaceMono-Regular.ttf",
+                 "monob": "SpaceMono-Bold.ttf", "heavy": "ArchivoBlack-Regular.ttf"}
+DEFAULT_GRADE = {"enabled": True, "contrast": 1.20, "brightness": -0.038, "saturation": 1.00,
+                 "gamma": 1.00, "temp": 1.0, "crush": 1.0, "grain": 4, "vignette": 4.7,
+                 "sharpen": 0.55}
+DEFAULT_STYLE = {"condense": 0.86, "tracking": 0.05, "word_gap": 34,
+                 "caption_size": 196, "caption_offset": [0, 0]}
+
 
 # ------------------------------------------------------------------ project io
-def load_project():
-    with open(PROJ_FILE) as f:
+def active_path():
+    a = _state.get("active")
+    if not a or not os.path.isfile(a):
+        a = _active_fallback()
+    return a
+
+
+def _active_fallback():
+    for d in sorted(os.listdir(PROJ_ROOT)):
+        f = os.path.join(PROJ_ROOT, d, "project.json")
+        if os.path.isfile(f):
+            _state["active"] = f
+            return f
+    raise HTTPException(404, "no project found — create one first")
+
+
+def proj_dir(path=None):
+    return os.path.dirname(active_path() if path is None else path)
+
+
+def load_project(path=None):
+    with open(active_path() if path is None else path) as f:
         return json.load(f)
 
 
-VER_DIR = os.path.join(PROJ_DIR, "versions")
-_last_ver = {"ts": 0.0, "hash": ""}
+VER_STATE = {"ts": 0.0, "hash": ""}
 
 
-def snapshot(p, force=False):
-    """keep a rolling history of project states (max 30, throttled to 1 / 20 s)."""
-    os.makedirs(VER_DIR, exist_ok=True)
+def _versions_dir(path=None):
+    d = os.path.join(proj_dir(path), "versions")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def snapshot(p, force=False, path=None):
+    vd = _versions_dir(path)
     blob = json.dumps(p, sort_keys=True)
     h = hashlib.sha1(blob.encode()).hexdigest()
-    if h == _last_ver["hash"]:
+    if h == VER_STATE["hash"]:
         return None
-    if not force and time.time() - _last_ver["ts"] < 20:
+    if not force and time.time() - VER_STATE["ts"] < 20:
         return None
-    name = "v%04d_%s.json" % (int(time.time()) % 10000, h[:6])
-    json.dump(p, open(os.path.join(VER_DIR, name), "w"), indent=1)
-    _last_ver.update(ts=time.time(), hash=h)
-    files = sorted(os.listdir(VER_DIR))
+    name = "v%05d_%s.json" % (int(time.time()) % 100000, h[:6])
+    json.dump(p, open(os.path.join(vd, name), "w"), indent=1)
+    VER_STATE.update(ts=time.time(), hash=h)
+    files = sorted(os.listdir(vd))
     for old in files[:-30]:
         try:
-            os.remove(os.path.join(VER_DIR, old))
+            os.remove(os.path.join(vd, old))
         except OSError:
             pass
     return name
 
 
-def save_project(p):
-    tmp = PROJ_FILE + ".tmp"
+def save_project(p, path=None):
+    target = active_path() if path is None else path
+    tmp = target + ".tmp"
     with open(tmp, "w") as f:
         json.dump(p, f, indent=1)
-    os.replace(tmp, PROJ_FILE)
-    snapshot(p)
+    os.replace(tmp, target)
+    snapshot(p, path=target)
+    return p
+
+
+def slug(name):
+    s = "".join(c if c.isalnum() or c in "-_" else "_" for c in (name or "project")).strip("_")
+    return s.lower() or "project"
+
+
+def project_path(name):
+    return os.path.join(PROJ_ROOT, slug(name), "project.json")
+
+
+# ------------------------------------------------------------------ project templates
+def blank_project(name, w=1080, h=1920, fps=30):
+    return {
+        "name": name, "version": 2, "w": w, "h": h, "fps": fps,
+        "preroll": 0.0, "endcard": 0.0,
+        "media": {"sources": []},
+        "fonts": dict(DEFAULT_FONTS),
+        "style": dict(DEFAULT_STYLE),
+        "grade": dict(DEFAULT_GRADE, enabled=False),
+        "audio": {"mode": "clip", "music": "", "music_start": 0.0, "music_gain_db": -60.0,
+                  "master_gain_db": 0.0, "use_drop": False, "drop_at": 0.0, "drop_src": 0.0,
+                  "duck_db": 12.0, "vo_gain_db": 0.0, "presence": 2.8, "comp": 3.2,
+                  "sfx_gain_db": 0.0, "pops": False},
+        "brand": {"handle": "", "position": "tr", "opacity": 0.75, "cta": "FOLLOW FOR MORE"},
+        "output": {"crf": 19, "preset": "veryfast", "abitrate": "192k", "size": [w, h]},
+        "words": [], "segments": [], "screens": [], "cards": [], "graphics": [],
+        "flashes": [], "sfx": [], "pop_files": [],
+    }
+
+
+def clip_segment(i, o, z=1.0, look="normal"):
+    return {"src": 0, "i": round(float(i), 3), "o": round(float(o), 3), "z": z,
+            "cx": 0.5, "cy": 0.5, "dx": 0, "dy": 0, "look": look}
+
+
+def project_from_file(name, file, snap_to_project=True):
+    """Import any existing video as a clip-based project (keeps its own audio)."""
+    path = E.resolve_file(file) or (file if os.path.isfile(file) else None)
+    if not path:
+        raise HTTPException(404, f"file not found: {file}")
+    w, h, fps, dur = E.probe(path)
+    if not dur:
+        raise HTTPException(400, "could not read duration (is this a video?)")
+    src_w, src_h = (w or 1080), (h or 1920)
+    # portrait projects stay portrait; landscape/square follow the source
+    if src_h >= src_w:
+        ow, oh = 1080, int(round(1080 * src_h / src_w / 2) * 2)
+    else:
+        ow, oh = int(round(1080 * src_w / src_h / 2) * 2), 1080
+    p = blank_project(name, ow, oh, int(round(fps or 30)))
+    p["media"]["sources"] = [os.path.basename(path)]
+    p["segments"] = [clip_segment(0, dur)]
+    p["audio"]["mode"] = "clip" if E.has_audio(path) else "clip"
+    p["output"]["size"] = [ow, oh]
+    p["meta"] = {"imported_from": os.path.basename(path), "source_duration": round(dur, 3)}
+    return p
+
+
+def create_project(name, file=None, w=1080, h=1920, fps=30):
+    path = project_path(name)
+    if file:
+        p = project_from_file(name, file)
+    else:
+        p = blank_project(name, w, h, fps)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    save_project(p, path=path)
+    _state["active"] = path
     return p
 
 
@@ -78,34 +183,40 @@ def overlay_hash(p):
     return hashlib.sha1(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
 
-_WORKER_P = {}
+def overlay_dir(p):
+    key = hashlib.sha1(active_path().encode()).hexdigest()[:8]
+    return os.path.join(CACHE_DIR, key, "overlay_" + overlay_hash(p))
+
+
+_WORKER = {}
 
 
 def _worker_init(proj_path):
     with open(proj_path) as f:
-        _WORKER_P["p"] = json.load(f)
+        _WORKER["p"] = json.load(f)
 
 
 def _worker_render(args):
     f0, f1, out_dir = args
-    p = _WORKER_P["p"]
+    p = _WORKER["p"]
     fps = p["fps"]
     for f in range(f0, f1):
         E.overlay_frame(p, f / fps).save(os.path.join(out_dir, "%05d.png" % f), compress_level=1)
     return f1 - f0
 
 
-def render_overlay(p, out_dir, progress=None, workers=2):
-    os.makedirs(out_dir, exist_ok=True)
+def render_overlay(p, out, progress=None, workers=2):
+    os.makedirs(out, exist_ok=True)
     fps = p["fps"]
     n = int(round(E.total_duration(p) * fps))
-    chunks = []
-    step = max(40, n // (workers * 3))
-    for f0 in range(0, n, step):
-        chunks.append((f0, min(n, f0 + step), out_dir))
+    if n <= 0:
+        return 0
+    step = max(30, n // (workers * 3))
+    chunks = [(f0, min(n, f0 + step), out) for f0 in range(0, n, step)]
     done = 0
-    with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init, initargs=(PROJ_FILE,)) as ex:
-        for k, _ in enumerate(ex.map(_worker_render, chunks)):
+    with ProcessPoolExecutor(max_workers=workers, initializer=_worker_init,
+                             initargs=(active_path(),)) as ex:
+        for _ in ex.map(_worker_render, chunks):
             done += 1
             if progress:
                 progress(done / len(chunks))
@@ -130,33 +241,34 @@ def worker_loop():
 
 def run_job(job):
     mode = job["mode"]
-    _set(status="running", mode=mode, progress=0.0, message="preparing", outputs=[],
-         started=time.time())
+    _set(status="running", mode=mode, progress=0.0, message="preparing",
+         outputs=[], started=time.time())
     p = load_project()
+    stamp = time.strftime("%H%M%S")
 
     if mode == "ass":
-        name = f"captions_{int(time.time())}.ass"
-        path = os.path.join(OUT_DIR, name)
-        E.export_ass(p, path)
+        name = f"captions_{stamp}.ass"
+        E.export_ass(p, os.path.join(OUT_DIR, name))
         _set(status="done", progress=1.0, message="subtitles ready",
              outputs=[{"name": name, "kind": "ass"}])
         return
 
-    ow, oh = (540, 960) if mode == "preview" else tuple(p.get("output", {}).get("size", [p["w"], p["h"]]))
+    ow, oh = (540, int(round(540 * p["h"] / p["w"] / 2) * 2)) if mode == "preview" else \
+        tuple(p.get("output", {}).get("size", [p["w"], p["h"]]))
     crf = 28 if mode == "preview" else p.get("output", {}).get("crf", 19)
     preset = "ultrafast" if mode == "preview" else p.get("output", {}).get("preset", "veryfast")
-    h = overlay_hash(p)
-    ov_dir = os.path.join(CACHE_DIR, "overlay_" + h)
-    stamp = time.strftime("%H%M%S")
     outs = []
 
-    need_overlay = mode != "clean"
+    ov = overlay_dir(p)
+    need_overlay = mode != "clean" and (p.get("screens") or p.get("cards") or
+                                        p.get("graphics") or p.get("flashes") or
+                                        p.get("brand", {}).get("handle"))
     if need_overlay:
-        have = os.path.isdir(ov_dir) and len(os.listdir(ov_dir)) >= int(
-            round(E.total_duration(p) * p["fps"])) - 2
+        n = int(round(E.total_duration(p) * p["fps"]))
+        have = os.path.isdir(ov) and len(os.listdir(ov)) >= n - 2
         if not have:
             _set(message="rendering text layer", progress=0.02)
-            render_overlay(p, ov_dir, progress=lambda x: _set(progress=0.02 + 0.55 * x))
+            render_overlay(p, ov, progress=lambda x: _set(progress=0.02 + 0.55 * x))
         else:
             _set(message="reusing cached text layer", progress=0.57)
 
@@ -167,8 +279,8 @@ def run_job(job):
     base = "PREVIEW" if mode == "preview" else ("CLEAN" if mode == "clean" else "FINAL")
     name = f"{base}_{stamp}.mp4"
     _set(message="encoding video", progress=0.68)
-    E.build_video(p, os.path.join(OUT_DIR, name), ov_dir, wav,
-                  with_overlay=need_overlay, size=(ow, oh), crf=crf, preset=preset,
+    E.build_video(p, os.path.join(OUT_DIR, name), ov, wav,
+                  with_overlay=bool(need_overlay), size=(ow, oh), crf=crf, preset=preset,
                   fast=(mode == "preview"),
                   progress=lambda x: _set(progress=0.68 + 0.32 * x))
     outs.append({"name": name, "kind": "video"})
@@ -188,18 +300,6 @@ def run_job(job):
 threading.Thread(target=worker_loop, daemon=True).start()
 
 
-def _baseline():
-    """first run: keep the current project as a restorable baseline version."""
-    try:
-        if not os.path.isdir(VER_DIR) or not [f for f in os.listdir(VER_DIR) if f.endswith(".json")]:
-            snapshot(load_project(), force=True)
-    except Exception:
-        pass
-
-
-_baseline()
-
-
 def start_job(mode):
     with _lock:
         if JOBS["status"] == "running":
@@ -209,7 +309,7 @@ def start_job(mode):
     return True
 
 
-# ------------------------------------------------------------------ api
+# ------------------------------------------------------------------ api: UI
 @app.get("/", response_class=HTMLResponse)
 def index():
     with open(os.path.join(HERE, "ui", "index.html")) as f:
@@ -224,6 +324,121 @@ def ui_file(name: str):
     return FileResponse(path)
 
 
+# ------------------------------------------------------------------ api: projects
+@app.get("/api/projects")
+def projects():
+    out = []
+    for d in sorted(os.listdir(PROJ_ROOT)):
+        f = os.path.join(PROJ_ROOT, d, "project.json")
+        if not os.path.isfile(f):
+            continue
+        try:
+            p = json.load(open(f))
+        except Exception:
+            continue
+        out.append({"id": d, "name": p.get("name", d), "path": f,
+                    "active": os.path.abspath(f) == os.path.abspath(active_path() or ""),
+                    "modified": os.path.getmtime(f),
+                    "clips": len(p.get("segments", [])), "captions": len(p.get("screens", [])),
+                    "cards": len(p.get("cards", [])), "duration": round(E.total_duration(p), 2),
+                    "w": p.get("w"), "h": p.get("h"), "kind": p.get("kind", "edit")})
+    return {"projects": sorted(out, key=lambda x: -x["modified"])}
+
+
+@app.post("/api/projects/open")
+async def open_project(request: Request):
+    body = await request.json()
+    path = body.get("path")
+    if path:
+        if not os.path.isfile(path):
+            raise HTTPException(404)
+    else:
+        path = project_path(body.get("name", ""))
+        if not os.path.isfile(path):
+            raise HTTPException(404)
+    _state["active"] = path
+    VER_STATE.update(ts=0.0, hash="")
+    return {"ok": True, "project": load_project(), "path": path}
+
+
+@app.post("/api/projects/create")
+async def create(request: Request):
+    body = await request.json()
+    name = body.get("name") or "New project"
+    if os.path.isfile(project_path(name)) and not body.get("overwrite"):
+        raise HTTPException(409, "project name already exists")
+    p = create_project(name, body.get("file"), int(body.get("w", 1080)),
+                       int(body.get("h", 1920)), int(body.get("fps", 30)))
+    if body.get("template") == "reel":
+        src = load_project(DEFAULT_PROJ)
+        src["name"] = name
+        p = src
+        save_project(p, path=project_path(name))
+        _state["active"] = project_path(name)
+    return {"ok": True, "project": load_project(), "path": active_path()}
+
+
+# ------------------------------------------------------------------ api: media
+VIDEO_EXT = (".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi")
+AUDIO_EXT = (".mp3", ".wav", ".m4a", ".aac", ".flac")
+
+
+@app.get("/api/media")
+def media():
+    seen, vids, auds = set(), [], []
+    for d in (MEDIA_DIR, os.path.join(ROOT, "output"), os.path.join(ROOT, "google_drive"),
+              "/home/user/work", "/home/user/work/proj"):
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            pth = os.path.join(d, f)
+            if not os.path.isfile(pth) or pth in seen:
+                continue
+            ext = os.path.splitext(f)[1].lower()
+            if ext in VIDEO_EXT:
+                seen.add(pth)
+                w, h, fps, dur = 0, 0, 0, 0
+                vids.append({"name": f, "path": pth, "dir": d, "size": os.path.getsize(pth)})
+            elif ext in AUDIO_EXT:
+                seen.add(pth)
+                auds.append({"name": f, "path": pth, "dir": d, "size": os.path.getsize(pth)})
+    return {"videos": vids, "audio": auds}
+
+
+@app.post("/api/probe")
+async def probe_file(request: Request):
+    body = await request.json()
+    path = E.resolve_file(body.get("file", "")) or body.get("file")
+    if not path or not os.path.isfile(path):
+        raise HTTPException(404, "not found")
+    w, h, fps, dur = E.probe(path)
+    return {"w": w, "h": h, "fps": fps, "duration": dur, "audio": E.has_audio(path),
+            "name": os.path.basename(path), "path": path}
+
+
+@app.get("/api/thumb")
+def thumb(src: int = 0, t: float = 0.0, w: int = 200):
+    p = load_project()
+    path = E.src_path(p, src)
+    if not path:
+        raise HTTPException(404, "no source")
+    h = int(round(w * p["h"] / p["w"] / 2) * 2)
+    key = hashlib.sha1(f"{path}|{t:.2f}|{w}".encode()).hexdigest()[:16]
+    cache = os.path.join(CACHE_DIR, "thumbs", key + ".jpg")
+    if not os.path.isfile(cache):
+        os.makedirs(os.path.dirname(cache), exist_ok=True)
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0, t):.3f}", "-i", path,
+                        "-frames:v", "1", "-vf", f"scale={w}:-2", "-q:v", "6", cache],
+                       capture_output=True)
+        if not os.path.isfile(cache):
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-frames:v", "1",
+                            "-vf", f"scale={w}:-2", "-q:v", "6", cache], capture_output=True)
+    if not os.path.isfile(cache):
+        raise HTTPException(404, "no frame")
+    return FileResponse(cache, media_type="image/jpeg")
+
+
+# ------------------------------------------------------------------ api: project state
 @app.get("/api/project")
 def get_project():
     return load_project()
@@ -239,20 +454,26 @@ async def put_project(request: Request):
 @app.get("/api/meta")
 def meta():
     p = load_project()
-    vdirs = [os.path.join(ROOT, "google_drive"), "/home/user/work", "/home/user/work/proj"]
-    music = []
-    for d in vdirs:
+    mf = []
+    for d in (MEDIA_DIR, os.path.join(ROOT, "google_drive"), "/home/user/work", "/home/user/work/proj"):
         if os.path.isdir(d):
-            music += [f for f in os.listdir(d) if f.lower().endswith((".mp3", ".wav", ".m4a"))]
-    outputs = sorted([f for f in os.listdir(OUT_DIR) if f.endswith((".mp4", ".ass"))], reverse=True)[:40]
+            mf += [f for f in os.listdir(d) if f.lower().endswith(AUDIO_EXT)]
+    outputs = sorted([f for f in os.listdir(OUT_DIR) if f.endswith((".mp4", ".ass"))],
+                     reverse=True)[:40]
     return {
+        "project": p.get("name", ""),
+        "path": active_path(),
         "duration": E.total_duration(p),
-        "source": E.media_path(p, "video"),
-        "source_found": bool(E.media_path(p, "video")),
-        "music_found": bool(E.media_path(p, "music")),
-        "music_files": sorted(set(music)),
+        "sources": [{"name": s, "found": bool(E.resolve_file(s))} for s in E.sources(p)],
+        "media": [{"name": os.path.basename(x), "path": x, "found": bool(E.resolve_file(x))}
+                  for x in E.sources(p)],
+        "source_found": all(bool(E.resolve_file(s)) for s in E.sources(p)) if E.sources(p) else True,
+        "music_found": bool(E.resolve_file(p.get("audio", {}).get("music", ""))) or
+        p.get("audio", {}).get("mode") == "clip",
+        "music_files": sorted(set(mf)),
         "outputs": outputs,
         "job": JOBS,
+        "fonts": sorted(os.listdir(os.path.join(HERE, "assets", "fonts"))),
     }
 
 
@@ -289,46 +510,34 @@ def job_cancel():
     return {"ok": True}
 
 
-@app.get("/api/media-check")
-def media_check():
-    p = load_project()
-    return {"video": E.media_path(p, "video"), "music": E.media_path(p, "music"),
-            "sfx_dir": os.path.join(HERE, "assets", "sfx"),
-            "fonts": os.listdir(os.path.join(HERE, "assets", "fonts"))}
-
-
+# ------------------------------------------------------------------ api: versions
 @app.get("/api/versions")
 def versions():
-    if not os.path.isdir(VER_DIR):
-        return {"versions": []}
+    vd = _versions_dir()
     out = []
-    for n in sorted(os.listdir(VER_DIR), reverse=True):
+    for n in sorted(os.listdir(vd), reverse=True):
         if not n.endswith(".json"):
             continue
         try:
-            p = json.load(open(os.path.join(VER_DIR, n)))
+            p = json.load(open(os.path.join(vd, n)))
         except Exception:
             continue
         out.append({"name": n, "title": p.get("name", ""), "duration": E.total_duration(p),
-                    "screens": len(p.get("screens", []))})
+                    "screens": len(p.get("screens", [])), "clips": len(p.get("segments", []))})
     return {"versions": out[:30]}
 
 
 @app.post("/api/snapshot")
 async def do_snapshot(request: Request):
-    body = await request.json() if await request.body() else {}
     p = load_project()
-    name = snapshot(p, force=True)
-    if body.get("label"):
-        name = snapshot(p, force=True)
-    return {"ok": True, "name": name}
+    return {"ok": True, "name": snapshot(p, force=True)}
 
 
 @app.post("/api/restore")
 async def restore(request: Request):
     body = await request.json()
     name = os.path.basename(body.get("name", ""))
-    path = os.path.join(VER_DIR, name)
+    path = os.path.join(_versions_dir(), name)
     if not os.path.isfile(path):
         raise HTTPException(404, "no such version")
     p = json.load(open(path))
@@ -344,17 +553,16 @@ def files(name: str):
     return FileResponse(path, filename=os.path.basename(name))
 
 
-@app.post("/api/project/duplicate")
-async def duplicate(request: Request):
-    body = await request.json()
-    name = (body.get("name") or "copy").strip()
-    p = load_project()
-    p["name"] = name
-    d = os.path.join(HERE, "projects", "".join(c if c.isalnum() or c in "-_" else "_" for c in name))
-    os.makedirs(d, exist_ok=True)
-    json.dump(p, open(os.path.join(d, "project.json"), "w"), indent=1)
-    return {"ok": True, "path": d}
+def _baseline():
+    try:
+        vd = _versions_dir()
+        if not [f for f in os.listdir(vd) if f.endswith(".json")]:
+            snapshot(load_project(), force=True)
+    except Exception:
+        pass
 
+
+_baseline()
 
 if __name__ == "__main__":
     import uvicorn

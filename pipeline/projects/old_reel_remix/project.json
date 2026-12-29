@@ -1,0 +1,128 @@
+{
+ "name": "Old reel remix",
+ "version": 2,
+ "w": 1080,
+ "h": 1920,
+ "fps": 30,
+ "preroll": 0.0,
+ "endcard": 0.0,
+ "media": {
+  "sources": [
+   "REEL_2_STOCKS_SOLD_musicA.mp4",
+   "REEL_2_STOCKS_SOLD_musicB.mp4"
+  ]
+ },
+ "fonts": {
+  "display": "Anton-Regular.ttf",
+  "cond": "BebasNeue-Regular.ttf",
+  "script": "Caveat-VF.ttf",
+  "mono": "SpaceMono-Regular.ttf",
+  "monob": "SpaceMono-Bold.ttf",
+  "heavy": "ArchivoBlack-Regular.ttf"
+ },
+ "style": {
+  "condense": 0.86,
+  "tracking": 0.05,
+  "word_gap": 34,
+  "caption_size": 196,
+  "caption_offset": [
+   0,
+   0
+  ]
+ },
+ "grade": {
+  "enabled": false,
+  "contrast": 1.2,
+  "brightness": -0.038,
+  "saturation": 1.0,
+  "gamma": 1.0,
+  "temp": 1.0,
+  "crush": 1.0,
+  "grain": 4,
+  "vignette": 4.7,
+  "sharpen": 0.55
+ },
+ "audio": {
+  "mode": "clip",
+  "music": "",
+  "music_start": 0.0,
+  "music_gain_db": -60.0,
+  "master_gain_db": 0.0,
+  "use_drop": false,
+  "drop_at": 0.0,
+  "drop_src": 0.0,
+  "duck_db": 12.0,
+  "vo_gain_db": 0.0,
+  "presence": 2.8,
+  "comp": 3.2,
+  "sfx_gain_db": 0.0,
+  "pops": false
+ },
+ "brand": {
+  "handle": "@reelstudio",
+  "position": "tr",
+  "opacity": 0.75,
+  "cta": "FOLLOW FOR MORE"
+ },
+ "output": {
+  "crf": 19,
+  "preset": "veryfast",
+  "abitrate": "192k",
+  "size": [
+   1080,
+   1920
+  ]
+ },
+ "words": [],
+ "segments": [
+  {
+   "src": 0,
+   "i": 0.0,
+   "o": 51.433,
+   "z": 1.0,
+   "cx": 0.5,
+   "cy": 0.5,
+   "dx": 0,
+   "dy": 0,
+   "look": "normal"
+  },
+  {
+   "src": 1,
+   "i": 0.0,
+   "o": 6.0,
+   "z": 1.0,
+   "cx": 0.5,
+   "cy": 0.5,
+   "dx": 0,
+   "dy": 0,
+   "look": "normal"
+  }
+ ],
+ "screens": [
+  {
+   "t0": 2.0,
+   "t1": 5.0,
+   "text": "OLD REEL, NEW EDIT",
+   "anchor": "upper",
+   "lines": [
+    [
+     0,
+     1
+    ],
+    [
+     2,
+     3
+    ]
+   ]
+  }
+ ],
+ "cards": [],
+ "graphics": [],
+ "flashes": [],
+ "sfx": [],
+ "pop_files": [],
+ "meta": {
+  "imported_from": "REEL_2_STOCKS_SOLD_musicA.mp4",
+  "source_duration": 51.433
+ }
+}

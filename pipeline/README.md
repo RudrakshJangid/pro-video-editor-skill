@@ -1,7 +1,8 @@
-# Reel Studio — edit dashboard
+# Reel Studio — edit dashboard (v2)
 
-Permanent, self-contained dashboard for the kinetic reel. Ek baar chalao, browser me poora
-editor khul jaata hai: captions, cards, framing, grade, music, branding, HD export.
+Permanent, self-contained dashboard for the kinetic reel **aur koi bhi purani edited video**.
+Ek baar chalao, browser me poora editor khul jaata hai: clips + timeline, captions, cards,
+framing, grade, audio, branding, HD export.
 
 ```
 bash pipeline/serve.sh          # → http://localhost:7860
@@ -12,6 +13,19 @@ Sirf Python 3 + ffmpeg chahiye. `serve.sh` khud hi deps check karta hai
 (`fastapi`, `uvicorn`, `pillow`, `numpy` — `pipeline/requirements.txt`).
 
 ---
+
+## Purani video customise karna (clip import)
+
+`＋` (top bar) → **Import existing video** → file choose → project ban jaata hai:
+
+- clip apni hi timeline entry banti hai, uska **audio as-is** rehta hai (`audio.mode = "clip"`),
+  grade default **off** (yaani jo look already hai wahi rehta hai),
+- usi timeline me naye clips add kar sakte ho (`＋ clip`), split/trim/zoom/look laga sakte ho,
+- upar naye captions / cards / watermark add kar sakte ho,
+- chaaho to Look tab se apna grade bhi laga do (preset → grade on).
+
+Media list `pipeline/media/`, `output/`, `google_drive/` aur `/home/user/work` se aata hai —
+jaise `REEL_2_STOCKS_SOLD_musicA/B.mp4`, `full_v5.mp4` sab yahan dikhte hain.
 
 ## Workflow
 
@@ -30,17 +44,27 @@ seedha encode pe jaata hai (2–3× fast). Caption/card/graphics badla to dobara
 
 | Tab | Kya milta hai |
 |---|---|
+| **Clip** | Selected clip: source, in/out, zoom, centre x/y, drift, look, flip/shake/split, split at playhead, duplicate, move, delete. Clip list me thumbnail ke saath saare cuts. |
 | **Captions** | 33 screens × per-word chips. Chip ka text edit, `R` = red emphasis, `S` = Caveat script, `↵` = yahan se nayi line, anchor (upper/center/lower/bottom), `shift`/`hold` se timing nudge (seconds, ±), caption size/tracking/word-gap sliders. `+ card` se usi jagah full-frame text card. |
 | **Cards** | 8 full-frame cards (red / black / end card). Kicker, footer, multi-line text (ek line = ek row), script line, in/out timing. Naya card add/delete. |
 | **Shots** | 36 cuts: in/out (source seconds), zoom, centre x/y, horizontal/vertical drift, look (normal/punch/mono/red/glitch/cool/warm), flip / shake / split-screen toggles. `apply` se ek look sab par. |
 | **Look** | Grade sliders: contrast, brightness, saturation, gamma, temp (warm↔cool), crush, grain, vignette, sharpen + 4 presets (cinematic / bright / moody red / clean). |
 | **Music & SFX** | Track choose, music start, music dB, duck-under-voice dB, drop point, voice gain/presence/compression, SFX dB, word-pops on/off, master dB. |
 | **Branding** | `@handle` watermark + position/opacity, end-card CTA text, end-card length. |
-| **Export** | Size (9:16 1080p/2K, 720p, 4:5, 1:1), CRF, x264 preset, audio bitrate, render buttons, download links. |
+| **Audio** | Mode: **voice + music + SFX** (raw footage) ya **clip audio as-is** (imported reel). Music/duck/drop, voice gain/presence/comp, SFX + pops, master. |
+| **Export** | Size (9:16 1080p/2K, 720p, 4:5, 1:1, 16:9), CRF, x264 preset, render buttons, download links. |
 
-Header: `⟲ ⟳` undo/redo (Ctrl+Z / Ctrl+Shift+Z), `versions` = rolling history (har 20 s me
-auto-snapshot, last 30; koi bhi restore), `refresh frame`, `fast preview`, `render HD`.
-Preview ke neeche scrubber + `◀ ▶` (keyboard ← →), context line batata hai kaunsa shot/caption.
+Top bar: project switcher (multi-project) + `＋` new/import, format + media chips,
+`⟲ ⟳` undo/redo (Ctrl+Z / Ctrl+Shift+Z), `versions` (rolling history, restore), help,
+`▶ preview` (540p), `● render HD`.
+
+Timeline: video track (clip blocks with thumbnails), text track (captions), cards track,
+red playhead. Click = seek, drag = scrub, clip click = select. Keyboard: `←`/`→` frame
+(`shift` = 15 frames), `[`/`]` previous/next cut, `s` split at playhead, `r` refresh frame.
+
+Captions do tarah ke hote hain: **word** screens (transcript timings, per-word chips) aur
+**text** screens (`＋ caption` — playhead par, apna text/in/out; imported video ke liye
+yahi use hota hai).
 
 ---
 
@@ -48,7 +72,7 @@ Preview ke neeche scrubber + `◀ ▶` (keyboard ← →), context line batata h
 
 ```
 pipeline/
-  server.py            FastAPI dashboard server (frame API, job queue, versions)
+  server.py            FastAPI dashboard server (projects, media, thumbs, frame API, jobs, versions)
   engine.py            project.json-driven renderer: overlay, grade, audio, encode, .ass
   ui/index.html        single-file UI (inline CSS/JS, no CDN — sandbox-safe)
   make_project.py      plan_v1.py → projects/stocks_reel/project.json
@@ -58,14 +82,16 @@ pipeline/
   assets/sfx/          31 curated SFX (New Floors, Hooks, Moves, Risers, Hits, UI, Type)
   projects/stocks_reel/project.json    ← single source of truth
   projects/stocks_reel/versions/       auto snapshots
+  media/               apni clips yahan daalo (import list me automatic dikhengi)
   out/                 renders (PREVIEW_*, FINAL_*, CLEAN_*, *.ass)
   .cache/overlay_<hash>/                cached 1080×1920 text layer
 ```
 
-`project.json` blocks: `w/h/fps/preroll/endcard`, `media`, `fonts`, `style`, `grade`,
-`audio`, `brand`, `output`, `words`, `segments`, `screens`, `cards`, `graphics`,
-`flashes`, `sfx`, `pop_files`. Engine har block ko runtime par padhta hai — koi value
-hardcoded nahi.
+`project.json` blocks: `w/h/fps/preroll/endcard`, `media.sources[]`, `fonts`, `style`,
+`grade` (`enabled` flag), `audio` (`mode: voice|clip`), `brand`, `output`, `words`,
+`segments` (har segment me `src`, `i`, `o`, `z`, `cx`, `cy`, `dx`, `dy`, `look`,
+`flip/shake/split`), `screens` (word ya text mode), `cards`, `graphics`, `flashes`, `sfx`,
+`pop_files`. Engine har block ko runtime par padhta hai — koi value hardcoded nahi.
 
 ## Media
 
