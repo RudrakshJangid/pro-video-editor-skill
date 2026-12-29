@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "claude-video-vision": {
+      "command": "node",
+      "args": ["skills/video-perception/mcp-server/dist/index.js"]
+    }
+  }
+}

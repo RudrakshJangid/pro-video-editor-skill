@@ -1,2 +1,6 @@
 OpenMontage/
 contentskills/
+
+# claude-video-vision MCP server build output and deps (rebuild locally)
+skills/video-perception/mcp-server/node_modules/
+skills/video-perception/mcp-server/dist/

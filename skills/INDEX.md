@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 156 skills.**
+**Total: 157 skills.**
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -277,3 +277,20 @@ certainly local/private skills from your own Hermes install:
 
 `OpenMontage/.agents/skills/` (93 bundled skills) also covers `hyperframes`, `hyperframes-cli`,
 `hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes`.
+
+## 1e. claude-video-vision — video perception (2026-12-29)
+
+Source: [jordanrendric/claude-video-vision](https://github.com/jordanrendric/claude-video-vision)
+(MIT, v1.4.0, commit `4a4f990`). Lets the agent **watch and hear reference videos**: ffmpeg
+extracts frames (viewed as images) and audio is transcribed with timestamps (Gemini API,
+local Whisper, or OpenAI).
+
+- Skill: `skills/video-perception/SKILL.md` (uses MCP tools `video_info`, `video_analyze`,
+  `video_watch`, `video_detail`, `video_configure`, `video_setup`).
+- Vendored with `agents/`, `commands/`, `mcp-server/` (TypeScript source + tests), `README.md`, `LICENSE`, `CHANGELOG.md`.
+- MCP server registered for this repo in root `.mcp.json`, pointing to `skills/video-perception/mcp-server/dist/index.js`.
+- Build locally: `cd skills/video-perception/mcp-server && npm ci && npm run build` (Node 24+).
+  `node_modules/` and `dist/` are git-ignored.
+- Runtime needs on PATH: `ffmpeg`, `ffprobe`, and `yt-dlp` (YouTube URLs only).
+  Audio backend: set `GEMINI_API_KEY` / `OPENAI_API_KEY`, or install whisper.cpp for local.
+- Tests: `npx vitest run` in `mcp-server/` — 179/179 pass.
