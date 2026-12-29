@@ -139,3 +139,21 @@ me aayega). Graphics (chart/arrow/ticker) raster hote hain — pause karte hi wo
   single scrub frame ≈ 0.15–0.4 s. Smooth playback khud 30 fps / 0 dropped frames deta hai.
 - 4:5 / 1:1 export 9:16 design ka centre crop hai — captions kinaron se kat sakte hain
   (us case me caption size kam karo ya anchor badlo).
+
+## Studio UI (v3) — browser layout & shortcuts
+
+- **Stage**: the picture box is exactly the project aspect (9:16 / 4:5 / 1:1 / 16:9), so a 9:16 reel fills
+  the full height of the viewer instead of sitting as a narrow strip. `fit · 100 · 130 · 170` chip (key `Z`)
+  zooms; zoomed mode scrolls.
+- **Focus mode** (`F`, Esc to leave): hides the top bar + inspector, video takes the whole window, the
+  timeline floats on the bottom edge (`T` hides/shows it).
+- **Fullscreen** (`⤢` next to the stage): real browser fullscreen + focus mode in one click.
+  Install as a normal web app — it works in Chrome/Safari/Edge at any window size (short laptops get a
+  compressed timeline automatically so the picture stays big).
+- **Timeline**: all seven lanes are always visible — `VID` clips, `TXT` captions, `CARD` cards, `FX`
+  graphics, `MUS` music, `VOX` voice, `SFX` stings. Drag a bar = retime it, drag its right edge = change its
+  length. `＋clip / split / delete / − ＋ / fit / tracks` live in the timeline header.
+- **Every knob** is in the inspector tabs: Clip · Captions · Cards · FX · Look · Audio · Brand · Export.
+  Captions expose anchor, shift/hold, in/out, size ×, small, offset X/Y, animation (pop/fade/slide/none) and
+  per-word red emphasis; Cards expose kind/text/script/kicker/footer/in-out; FX exposes type, timing, x/y/w;
+  Audio exposes music start/gain/duck/drop, voice gain/presence/comp, and per-SFX time/gain/pan (add/delete).
