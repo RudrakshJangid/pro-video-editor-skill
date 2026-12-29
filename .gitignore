@@ -3,3 +3,5 @@ contentskills/
 .fxtest/
 assets/
 *.log
+__pycache__/
+*.pyc
