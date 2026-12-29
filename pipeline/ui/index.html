@@ -455,7 +455,7 @@ let PLAY = {on:false, t0:0, frames:0, fps:12, busy:false, token:0, startWall:0};
 async function togglePlay(){
   const v = $("#player");
   if(v && v.style.display !== "none" && v.src){
-    v.paused ? v.play().catch(()=>{}) : v.pause();
+    try{ v.paused ? (v.play && v.play().catch(()=>{})) : (v.pause && v.pause()); }catch(e){}
     return;
   }
   PLAY.on ? stopPlay() : startPlay();
@@ -1356,12 +1356,12 @@ function showVideo(show, src){
     v.onended = () => { $("#playbtn").textContent = "▶"; };
     v.onplay = () => { $("#playbtn").textContent = "❚❚"; };
     v.onpause = () => { $("#playbtn").textContent = "▶"; };
-    v.play().catch(()=>{});
+    try{ v.play && v.play().catch(()=>{}); }catch(e){}
     $("#playbtn").textContent = "▶";
     $("#stagebadge").textContent = "rendered preview · sound on";
     const lb = $("#liveback"); if(lb) lb.style.display = "";
   } else {
-    v.pause?.(); v.removeAttribute("src"); v.load?.();
+    try{ v.pause && v.pause(); v.removeAttribute("src"); v.load && v.load(); }catch(e){}
     v.style.display = "none"; img.style.display = "";
     const lb = $("#liveback"); if(lb) lb.style.display = "none";
   }

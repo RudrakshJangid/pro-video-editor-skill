@@ -1038,6 +1038,8 @@ def build_audio(p, out_path, progress=None):
     if a.get("pops", True) and p.get("pop_files"):
         rnd = np.random.RandomState(3); k = 0
         for sc in p.get("screens", []):
+            if "w" not in sc:
+                continue
             a0 = sc["w"][0]
             for i in list(sc.get("emph", []))[:2] + [a0]:
                 if 0 <= i < len(p["words"]):
