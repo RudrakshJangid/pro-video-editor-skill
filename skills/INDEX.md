@@ -3,7 +3,19 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 156 skills.**
+**Total: 158 skills.**
+
+## 0. Authored in this workspace (2026-12-29, not from an upstream repo)
+
+| Skill | Why | Contents |
+|---|---|---|
+| `skills/plugin-fx` | The user shared a Drive folder of paid AE/Resolve plugin installers (Boris FX Sapphire/Continuum, Red Giant Magic Bullet/Shooter/VFX, aescripts Deep Glow, Flow, Glitchify, TWXITOR, Element 3D pack). They are cracked Windows/macOS binaries: not installable in a headless Linux sandbox with no AE/Resolve, and not something to download. So the *capability* was rebuilt instead. | `SKILL.md` plugin→preset map, `scripts/fx.sh` (22 presets + `overlay` + `xfade`), `scripts/selftest.sh` (renders every preset and measures YAVG/SATAVG with `signalstats`; all clean on ffmpeg n9.0.2) |
+| `skills/drive-library` | The user asked to "save" their Drive background-music library for future edits. The sandbox has no route to `drive.google.com` / `www.googleapis.com` (verified 2026-12-29: only GitHub, npm, PyPI are reachable) and the connector returns file bytes into context, so 142.9 MB of mp3 cannot be cached. What persists is the index. | `SKILL.md` (fetch rules, per-content-type track selection, licensing risk flags), `library.json` (Drive IDs for 30 BGM tracks + 18 asset folders + plugin folder), `scripts/mixbed.sh` (loop/fade/side-chain duck/−14 LUFS), `scripts/selftest.sh` |
+
+`skills find` (vercel-labs/skills CLI) cannot reach its search endpoint from this
+sandbox — `[SKILLS_SEARCH_FAILED]`. Music-selection guidance therefore lives in
+`drive-library` + the existing `soundtrack`, `sound-design`, `beat-sync-editing`
+skills rather than a newly installed one.
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 

@@ -1,2 +1,5 @@
 OpenMontage/
 contentskills/
+.fxtest/
+assets/
+*.log

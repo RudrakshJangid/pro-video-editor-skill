@@ -1,6 +1,6 @@
 ---
 name: pro-video-editor
-description: Complete pro video-editing workspace. 156 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
+description: Complete pro video-editing workspace. 158 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering, plugin-look FFmpeg presets, Google Drive asset library), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
 ---
 
 # Pro Video Editor — workspace entry point
@@ -13,8 +13,10 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **156 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
+| `skills/` | **158 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
+| `skills/plugin-fx/` | **22 tested FFmpeg presets** standing in for Magic Bullet / Sapphire / Continuum / Deep Glow / Glitchify / Shooter looks, plus `overlay` + `xfade`. `scripts/selftest.sh` proves all of them. |
+| `skills/drive-library/` | Index of the user's Google Drive asset library (30 background-music tracks with IDs + mood + licence status, film burns, textures, SFX, fonts) and `mixbed.sh` for laying a music bed under an edit. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -98,10 +100,18 @@ Open the listed skill before starting that kind of work.
 `automate-youtube` · `automate-instagram` · `automate-facebook` · `automate-twitter` · `automate-linkedin`
 
 **Colour & look**
-`color-motion` · `taste` · `motion-art-direction` · `style-sampling`
+`color-motion` · `taste` · `motion-art-direction` · `style-sampling` ·
+**`plugin-fx`** (the look of the paid AE/Resolve plugin suites, as ffmpeg presets)
 
 **Sound**
-`soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) · `media-use` · `whisper`
+`soundtrack` · `soundtrack-iart` (iArt folder variant, adds AI-music refs) · `media-use` · `whisper` ·
+**`drive-library`** (user's own BGM/SFX on Drive + `mixbed.sh` for the mix)
+
+**"Use my plugins" / "use my drive files"**
+`plugin-fx` · `drive-library` — read both before answering. The plugin folder is
+cracked AE/Resolve installers: not installable in this sandbox, and the ffmpeg
+presets are the answer. Drive *assets* (music, film burns, textures) are indexable
+but not cacheable here — `drive-library` explains the fetch rules.
 
 **Design & graphics**
 `claude-design` · `popular-web-designs` · `baoyu-infographic` · `architecture-diagram` ·
@@ -143,6 +153,19 @@ ffmpeg -i in.mp4 -vf "eq=saturation=1.12:contrast=1.05:gamma=1.02,unsharp=5:5:0.
   -c:v libx264 -preset fast -crf 20 -c:a copy out.mp4
 ```
 LUT workflow → `media-use` (ships LUTs in `skills/media-use/luts`).
+Named-plugin looks (Magic Bullet, Sapphire, Continuum, Deep Glow, Glitchify, Shooter)
+→ `plugin-fx`: `skills/plugin-fx/scripts/fx.sh apply <preset> in.mp4 out.mp4`
+(`cine-teal`, `deep-glow`, `broken-signal`, `slowmo-2x`, `overlay`, `xfade`, … — `fx.sh list`).
+
+**Background music bed**
+```bash
+bash skills/drive-library/scripts/mixbed.sh cut.mp4 track.mp3 final.mp4 --duck
+```
+Loops the track to picture, fades in/out, side-chain ducks under speech and
+normalises to −14 LUFS. Choose the track with skill `drive-library` (its
+`library.json` has the user's 30 Drive tracks with Drive IDs, mood tags and
+licence risk). Fetch the chosen file with the `google_drive` connector, one track
+per edit — the sandbox cannot reach Drive by itself.
 
 **Burn captions**
 ```bash
@@ -201,8 +224,10 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
-skills ls | head -n3          # must list 156 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 156
+skills ls | head -n3          # must list 158 project skills, no SKIP warnings
+ls -d skills/*/ | wc -l       # 158
+bash skills/plugin-fx/scripts/selftest.sh        # 22 presets + overlay/xfade, ~70 s
+bash skills/drive-library/scripts/selftest.sh    # mixbed loudness/length/in-point
 ```
 
 ## 7. Android / mobile fallback
