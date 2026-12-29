@@ -1,6 +1,6 @@
 ---
 name: drive-library
-description: Index of the user's Google Drive editing-asset library (background music, SFX, film burns, textures, ink/paper transitions, motion backgrounds, fonts) with file IDs, mood tags and licensing status. Use when an edit needs the user's own music or overlays, or when asked "use my drive files / my plugins".
+description: Index of the user's Google Drive editing-asset library (two background-music libraries totalling 49 tracks, SFX, film burns, textures, ink/paper transitions, motion backgrounds, fonts) with Drive file IDs, mood tags and a copyright tier per track, plus pick.py to rank candidates and mixbed.sh to lay the bed. Use when an edit needs the user's own music or overlays, or when asked "use my drive files", "my plugins", or a new Drive folder is shared.
 version: 1.0.0
 ---
 
@@ -37,9 +37,40 @@ would cost more context than a session has. Consequences:
   have the user attach it once and commit it under `assets/bgm/` (gitignored by
   default here — see "Keeping files across sessions" below).
 
-## Background music: how to choose (30 tracks)
+## Two music libraries, not one
 
-Don't guess from the filename. Work the raw video first:
+| Library | Drive folder | Tracks | Size | Character |
+|---|---|---|---|---|
+| **Background Music** | `1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR` | 30 | 142.9 MB | mostly genuine free/royalty beds (Mixkit, NEFFEX, NCS, Incompetech, the user's own Algrow tracks) |
+| **music SFX** | `1Q1fKMjxoMu0h2a0Jm5_OZZb0EFCr1f3s` | 19 | 128.1 MB | shared as "ye best background musics" but **it is a personal ripping folder**: Tame Impala / Future–The Weeknd / Amy Winehouse karaoke / Minari OST / JVKE "golden hour" instrumental / a `Y2meta.app` download / a slowed "Gone gone … but better" edit |
+
+Each `library.json` track carries a tier: `ok` (free to use), `credit` (free with
+attribution), `unknown` (provenance not recorded — verify before client work), `risk`
+(commercial work or a rip — will get claimed). The split for **music SFX** is
+**3 clean / 9 risk / 6 unknown / 1 conditional**. So it is *not* a drop-in upgrade of
+the first folder — it is mostly unlicensed music, and a `pick.py` run against it
+returns nothing until `--allow-risk` is passed. That gate is the point: a claim on a
+client's video is a billing problem, not a taste problem.
+
+## Pick with `scripts/pick.py`
+
+```bash
+P=skills/drive-library/scripts/pick.py
+python3 $P --mood "epic motivational sports gym" --limit 3
+python3 $P --mood "lofi calm talking head explainer bed"
+python3 $P --mood "desi flute trap reel attitude" --lib bgm
+python3 $P --mood "dark trap car edit" --lib sfx --allow-risk   # you accept the claim risk
+python3 $P --mood "cinematic reveal" --ids                       # ids only, for scripting
+```
+
+Default output excludes `risk` and `unknown`. `--ids` prints Drive file IDs so a
+fetch loop can consume them. Ranking is token overlap against the `mood` + `use` +
+name text in `library.json`, tie-broken by smaller file (cheaper to fetch).
+
+## Background music: how to choose (49 tracks)
+
+Don't guess from the filename, and don't let a good filename talk you into a claim.
+Work the raw video first, then run `scripts/pick.py`:
 
 ```bash
 export PATH="$HOME/.local/bin:$PATH"
@@ -58,7 +89,8 @@ ffmpeg -hide_banner -i RAW -vf "select=gt(scene\,0.35),showinfo" -vsync vfr -f n
 | Cinematic b-roll, travel, night drive | `Alpha Mission`, `Liquid Time`, `mixkit-we-own-the-night-roll-out-320`, `Dirtyxan - Pain` | wide, slow-building, no abrupt stabs |
 | Product unboxing / gadget reveal | `Trap Unboxing`, `mixkit-lil-haiti-beat-298`, `Crazy` (audition first) | reveal-shaped, punchy transients |
 | True crime / mystery / suspense | `Deep Horrors`, `Cutting It Close`, `Two Face` | drone + ticking tension |
-| Trailer / competition / epic | `The Battle of 1066`, `Audio Hertz - World War Outerspace`, `Two Face` | percussion-forward, hits for cuts |
+| Trailer / competition / epic | `The Battle of 1066`, `Audio Hertz - World War Outerspace`, `Two Face`, **`Fearless Motivation - Stand Up Again`** | percussion-forward, hits for cuts |
+| Aesthetic / travel / fashion b-roll | **`Wave Saver - Humbot`**, **`Eden Avery - Melting Glass`**, `Liquid Time` (licence unverified) | textured, non-intrusive, no vocal clash |
 | Emotional / reflective close | `Free Me (Instrumental)`, `Forever` (licence risk), `Blue Dream` (licence risk) | lifts at the end |
 
 Then verify before committing to it: after fetching, measure
@@ -104,13 +136,23 @@ Flagged in `library.json` per track:
 
 - **Clean**: `mixkit-*` (Mixkit licence, no attribution), NEFFEX, NCS (credit),
   Kevin MacLeod / Brian Bolger / DJ Freedem / Patrick Patrikios (Incompetech CC-BY —
-  **credit required**), the two `Algrow` beds (the user's own).
+  **credit required**), the two `Algrow` beds (the user's own). From **music SFX**:
+  `Wave Saver - Humbot` and `Eden Avery - Melting Glass` (both titled Royalty Free),
+  `Fearless Motivation - Stand Up Again` (royalty-free, attribution expected).
 - **RISK**: `Forever`, `Like That`, `Blue Dream`, `Trap Unboxing`, `Liquid Time`,
   `Cheel / Violet Vape`, `Dirtyxan - Pain`, `2WEI - Toxic`. The `(MP3_320K)` /
   `(MP3_128K)` filename pattern comes from song-rip sites; those are commercial
   recordings and will trigger YouTube Content ID claims or muted audio on
   Instagram. Do not quietly drop them into client work — name the risk and offer a
   clean track instead.
+- **RISK (music SFX folder)**: Tame Impala instrumental, Future/Young Metro/The Weeknd
+  instrumental, Back to Black karaoke track, Emile Mosseri *Minari* cue, Flawed Mangoes
+  *Dramamine*, `Y2meta.app - Death of A Bluebird`, `golden hour (piano instrumental)`,
+  the `Gone gone … but better` edit, `Scheming - You Lost ｜ Lamborghini LP1000 [4K]`.
+  An **instrumental, karaoke or slowed version does not help** — the underlying
+  composition is still owned, and a YouTube downloader in the filename is proof of
+  provenance. `[FREE] … type beat` is "free" only under the producer's terms (usually
+  non-exclusive + credit + no Content-ID monetisation): read them before shipping.
 - Fonts folder: same deal, licence per file, check before a commercial deliverable.
 
 ## The plugin folder (what the user called "important plugins")

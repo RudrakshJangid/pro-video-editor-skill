@@ -16,7 +16,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `skills/` | **158 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `skills/plugin-fx/` | **22 tested FFmpeg presets** standing in for Magic Bullet / Sapphire / Continuum / Deep Glow / Glitchify / Shooter looks, plus `overlay` + `xfade`. `scripts/selftest.sh` proves all of them. |
-| `skills/drive-library/` | Index of the user's Google Drive asset library (30 background-music tracks with IDs + mood + licence status, film burns, textures, SFX, fonts) and `mixbed.sh` for laying a music bed under an edit. |
+| `skills/drive-library/` | Index of the user's Google Drive asset library (49 background-music tracks across 2 folders, with Drive IDs + mood + **copyright tier**, plus film burns, textures, SFX, fonts) · `scripts/pick.py` ranks candidates and gates unlicensed ones · `scripts/mixbed.sh` lays the bed (loop, fade, duck, −14 LUFS). |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -162,10 +162,15 @@ Named-plugin looks (Magic Bullet, Sapphire, Continuum, Deep Glow, Glitchify, Sho
 bash skills/drive-library/scripts/mixbed.sh cut.mp4 track.mp3 final.mp4 --duck
 ```
 Loops the track to picture, fades in/out, side-chain ducks under speech and
-normalises to −14 LUFS. Choose the track with skill `drive-library` (its
-`library.json` has the user's 30 Drive tracks with Drive IDs, mood tags and
-licence risk). Fetch the chosen file with the `google_drive` connector, one track
-per edit — the sandbox cannot reach Drive by itself.
+normalises to −14 LUFS. Pick the track with `drive-library`:
+```bash
+python3 skills/drive-library/scripts/pick.py --mood "epic motivational sports" --limit 3
+```
+It ranks the user's 49 indexed Drive tracks and **hides `risk`/`unknown` licence
+tiers unless `--allow-risk`** (the second shared folder, "music SFX", is 9 commercial
+or ripped tracks out of 19 — instrumentals and karaoke tracks are not clean).
+Fetch the chosen file with the `google_drive` connector, one track per edit — the
+sandbox cannot reach Drive by itself.
 
 **Burn captions**
 ```bash

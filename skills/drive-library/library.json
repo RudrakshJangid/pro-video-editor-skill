@@ -3,50 +3,197 @@
     "owner": "user's Google Drive (connected app: google_drive)",
     "captured": "2026-12-29",
     "note": "Inventory, not copies. The sandbox CANNOT reach drive.google.com/www.googleapis.com, so no bytes were downloaded. Fetch one file at a time at edit time with the google_drive connector tool download_file (return_download_url=true for large ones) — or ask the user to attach the file in chat, which lands it in the workspace for free.",
-    "do_not_fetch": "application/zip installer files in the plugins folder are cracked commercial software (FileCR / DownloadPirate / ShareAE). Not downloadable, not installable in a headless Linux sandbox, and not something to use. See skills/plugin-fx for ffmpeg equivalents."
+    "do_not_fetch": "application/zip installer files in the plugins folder are cracked commercial software (FileCR / DownloadPirate / ShareAE). Not downloadable, not installable in a headless Linux sandbox, and not something to use. See skills/plugin-fx for ffmpeg equivalents.",
+    "libraries": {
+      "Background Music": {
+        "id": "1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR",
+        "tracks": 30,
+        "bytes": 142910431
+      },
+      "music SFX": {
+        "id": "1Q1fKMjxoMu0h2a0Jm5_OZZb0EFCr1f3s",
+        "tracks": 19,
+        "bytes": 128116775
+      }
+    }
   },
   "library_root": {
     "id": "1GnAZnX64ObyQMW2eWHpyjxwNJANcAQcD",
     "name": "(asset library root, 18 category folders)",
     "folders": [
-      { "name": "Background Music", "id": "1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR", "files": 30, "listing": "cached below in background_music" },
-      { "name": "Music & Sound", "id": "1AaZi9gt5d5GcViPXdbWQuomE5gxxbc-H", "files": null, "listing": "list on demand" },
-      { "name": "SFX", "id": "1mRNbUvcSBa3x75QMuCzRsJuDVKzteyDk", "files": null, "listing": "list on demand; has subfolder 1jkDJjhXmqudm3xTDoghVuVAoq8SVYcw9", "seen": [
-        { "name": "Bass Beats.wav", "id": "1RVGdcmmpcPqU_L5JorpTlmbEZblvQWnK", "bytes": 980476 },
-        { "name": "Alarm sound effect(MP3_160K).mp3", "id": "10p3Duk2cBJxQU8Scn_tjkZF7Nzpew01k", "bytes": 131039 }
-      ] },
-      { "name": "FILM Burns", "id": "1TZ7gMYlgIjGCU551NvH86jM8anwV_ZmK", "use": "fx.sh overlay --blend screen", "listing": "list on demand" },
-      { "name": "Overlays and Textures", "id": "1tw_TDw1cWDGsm-yRSTxrTXMtCC9devbD", "use": "fx.sh overlay", "listing": "list on demand" },
-      { "name": "Textures", "id": "1TpYSk4D9xkVW8bx7cwc9pc0B13T149PV", "use": "fx.sh overlay --blend softlight", "listing": "list on demand" },
-      { "name": "INK Transition", "id": "1xUpVs08jSow63usIENDcBXgX7e6ewlTp", "use": "fx.sh overlay for ink wipes", "listing": "list on demand" },
-      { "name": "Paper Crumple Assets", "id": "1mlYlqb0wqWk5YKI-rq9OvelJ9MXOh48E", "use": "stop-motion / paper transition", "listing": "list on demand" },
-      { "name": "Motion Backgrounds", "id": "16fnv1_J0MDkwdqBStvl6yGWou2FBEwCb", "use": "bg plates; also skill motion-background", "listing": "list on demand" },
-      { "name": "Background Videos", "id": "121Joh20jZk847EmvbuzuQY3JkhRwnRse", "listing": "list on demand" },
-      { "name": "Background Images", "id": "1FAgpB56O9TSEKBMiys8RmI_wvZDjypHs", "listing": "list on demand" },
-      { "name": "Fonts", "id": "18AphcVEbGe74x3HUKMSpHAhAyUtsmjO0", "warning": "check each font's license before shipping commercial work", "listing": "list on demand" },
-      { "name": "Arrow PNGs", "id": "1JFeFBkz2JFDjTzFFq5m6SqGITrOl4yhC", "listing": "list on demand" },
-      { "name": "PNGs", "id": "1CNoXu6WTh0iCYwMpVibf5I6BXxKozdF4", "listing": "list on demand" },
-      { "name": "Glowing Icons", "id": "1sAY0OGdrw_O14C0iaYAFPSW9ySdhlSO9", "listing": "list on demand" },
-      { "name": "Animated Emojis", "id": "1XVrmf7XgTUMSpU93pbiiMJ_8BD-1_548", "listing": "list on demand" },
-      { "name": "Animated GIFs", "id": "1udB7kB877Hus0SuZtTT6kbR_PVQZw0lz", "listing": "list on demand" },
-      { "name": "GIFs", "id": "1NRBTRdh9gKVuoqpfSKPKjMQgwwrj4is1", "listing": "list on demand" }
+      {
+        "name": "Background Music",
+        "id": "1HDtfwjNPqVneyK0feUIsqOb5IAFoHMCR",
+        "files": 30,
+        "listing": "cached below in background_music"
+      },
+      {
+        "name": "Music & Sound",
+        "id": "1AaZi9gt5d5GcViPXdbWQuomE5gxxbc-H",
+        "files": null,
+        "listing": "list on demand"
+      },
+      {
+        "name": "SFX",
+        "id": "1mRNbUvcSBa3x75QMuCzRsJuDVKzteyDk",
+        "files": null,
+        "listing": "list on demand; has subfolder 1jkDJjhXmqudm3xTDoghVuVAoq8SVYcw9",
+        "seen": [
+          {
+            "name": "Bass Beats.wav",
+            "id": "1RVGdcmmpcPqU_L5JorpTlmbEZblvQWnK",
+            "bytes": 980476
+          },
+          {
+            "name": "Alarm sound effect(MP3_160K).mp3",
+            "id": "10p3Duk2cBJxQU8Scn_tjkZF7Nzpew01k",
+            "bytes": 131039
+          }
+        ]
+      },
+      {
+        "name": "FILM Burns",
+        "id": "1TZ7gMYlgIjGCU551NvH86jM8anwV_ZmK",
+        "use": "fx.sh overlay --blend screen",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Overlays and Textures",
+        "id": "1tw_TDw1cWDGsm-yRSTxrTXMtCC9devbD",
+        "use": "fx.sh overlay",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Textures",
+        "id": "1TpYSk4D9xkVW8bx7cwc9pc0B13T149PV",
+        "use": "fx.sh overlay --blend softlight",
+        "listing": "list on demand"
+      },
+      {
+        "name": "INK Transition",
+        "id": "1xUpVs08jSow63usIENDcBXgX7e6ewlTp",
+        "use": "fx.sh overlay for ink wipes",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Paper Crumple Assets",
+        "id": "1mlYlqb0wqWk5YKI-rq9OvelJ9MXOh48E",
+        "use": "stop-motion / paper transition",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Motion Backgrounds",
+        "id": "16fnv1_J0MDkwdqBStvl6yGWou2FBEwCb",
+        "use": "bg plates; also skill motion-background",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Background Videos",
+        "id": "121Joh20jZk847EmvbuzuQY3JkhRwnRse",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Background Images",
+        "id": "1FAgpB56O9TSEKBMiys8RmI_wvZDjypHs",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Fonts",
+        "id": "18AphcVEbGe74x3HUKMSpHAhAyUtsmjO0",
+        "warning": "check each font's license before shipping commercial work",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Arrow PNGs",
+        "id": "1JFeFBkz2JFDjTzFFq5m6SqGITrOl4yhC",
+        "listing": "list on demand"
+      },
+      {
+        "name": "PNGs",
+        "id": "1CNoXu6WTh0iCYwMpVibf5I6BXxKozdF4",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Glowing Icons",
+        "id": "1sAY0OGdrw_O14C0iaYAFPSW9ySdhlSO9",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Animated Emojis",
+        "id": "1XVrmf7XgTUMSpU93pbiiMJ_8BD-1_548",
+        "listing": "list on demand"
+      },
+      {
+        "name": "Animated GIFs",
+        "id": "1udB7kB877Hus0SuZtTT6kbR_PVQZw0lz",
+        "listing": "list on demand"
+      },
+      {
+        "name": "GIFs",
+        "id": "1NRBTRdh9gKVuoqpfSKPKjMQgwwrj4is1",
+        "listing": "list on demand"
+      }
     ]
   },
   "plugins_folder": {
     "id": "16J74MtKzWIp-Ry-_ko84dr3ZAGqZ0D8P",
     "name": "the folder the user shared as 'important plugins'",
     "contents": [
-      { "name": "Boris FX Continuum 2024 v17.0.5.650 [FileCR].zip", "target_id": "1xEFq8tSd7Z6ZCnn8osUvEPoPnmhR70QS", "why_no": "cracked paid Windows/macOS installer" },
-      { "name": "Boris FX Sapphire for After Effects 2024.5 [FileCR].zip", "target_id": "1XLo_vTViDVONIJdE9WrYgsitD2XnnGTy", "why_no": "cracked" },
-      { "name": "Red Giant Magic Bullet Suite 2023.2.zip", "target_id": "1lAS71BjA9bZym6yVCIZm1S25OstdzBkr", "why_no": "cracked" },
-      { "name": "Red Giant Shooter Suite 13.1.15 [FileCR].zip", "target_id": "1DQAUk2nFfBd6EoDznrlth3tIOqHmiUaN", "why_no": "cracked" },
-      { "name": "Red Giant VFX Suite 2024.0 [FileCR].zip", "target_id": "1sRZyxq7owdQ7GXwymwt1mFV0fNxMd8zL", "why_no": "cracked" },
-      { "name": "Aescripts Deep Glow v1.5.4.zip", "target_id": "1UXspvTeFpHJjREAOZFQ2rHIoiBPLoaw1", "why_no": "cracked" },
-      { "name": "Flow 1.4.2_DownloadPirate.com.zip", "target_id": "1KU7N6DRH0Au9LXh824S_hm0BANWms5bT", "why_no": "cracked" },
-      { "name": "Glitchify.zip", "target_id": "1nON-sPkLKwjwms6OwIvAZn31rD40mtRP", "why_no": "cracked" },
-      { "name": "TWXITORWin.zip", "target_id": "1QKP2dWwr1Y_EBiRh2f7BKs5t_SHNdz11", "why_no": "cracked Resolve title pack, Windows only" },
-      { "name": "21495883-element-3d-toolkit-ShareAE.com.zip", "target_id": "1rl5GBBBIXlsXK44RSiI-LKOGaikQFQsk", "why_no": "leaked AE asset pack" },
-      { "name": "200$ Free Editing Resources (folder shortcut)", "target_id": "1dI5fFfs7whgG6E8W3aWpq2GTk7p9XHXQ", "contents": "one promo PDF only" }
+      {
+        "name": "Boris FX Continuum 2024 v17.0.5.650 [FileCR].zip",
+        "target_id": "1xEFq8tSd7Z6ZCnn8osUvEPoPnmhR70QS",
+        "why_no": "cracked paid Windows/macOS installer"
+      },
+      {
+        "name": "Boris FX Sapphire for After Effects 2024.5 [FileCR].zip",
+        "target_id": "1XLo_vTViDVONIJdE9WrYgsitD2XnnGTy",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Red Giant Magic Bullet Suite 2023.2.zip",
+        "target_id": "1lAS71BjA9bZym6yVCIZm1S25OstdzBkr",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Red Giant Shooter Suite 13.1.15 [FileCR].zip",
+        "target_id": "1DQAUk2nFfBd6EoDznrlth3tIOqHmiUaN",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Red Giant VFX Suite 2024.0 [FileCR].zip",
+        "target_id": "1sRZyxq7owdQ7GXwymwt1mFV0fNxMd8zL",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Aescripts Deep Glow v1.5.4.zip",
+        "target_id": "1UXspvTeFpHJjREAOZFQ2rHIoiBPLoaw1",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Flow 1.4.2_DownloadPirate.com.zip",
+        "target_id": "1KU7N6DRH0Au9LXh824S_hm0BANWms5bT",
+        "why_no": "cracked"
+      },
+      {
+        "name": "Glitchify.zip",
+        "target_id": "1nON-sPkLKwjwms6OwIvAZn31rD40mtRP",
+        "why_no": "cracked"
+      },
+      {
+        "name": "TWXITORWin.zip",
+        "target_id": "1QKP2dWwr1Y_EBiRh2f7BKs5t_SHNdz11",
+        "why_no": "cracked Resolve title pack, Windows only"
+      },
+      {
+        "name": "21495883-element-3d-toolkit-ShareAE.com.zip",
+        "target_id": "1rl5GBBBIXlsXK44RSiI-LKOGaikQFQsk",
+        "why_no": "leaked AE asset pack"
+      },
+      {
+        "name": "200$ Free Editing Resources (folder shortcut)",
+        "target_id": "1dI5fFfs7whgG6E8W3aWpq2GTk7p9XHXQ",
+        "contents": "one promo PDF only"
+      }
     ],
     "local_equivalent": "skills/plugin-fx"
   },
@@ -56,42 +203,462 @@
     "count": 30,
     "tag_source": "genre/mood tags are inferred from artist + filename only; durations and BPM were NOT measured because the audio could not be downloaded. Verify by ear or measure after fetching.",
     "tracks": [
-      { "file": "Deep Horrors - Kevin MacLeod.mp3", "id": "1osrdEp1UAo72q2HhJj_NNfMzh-pP4Wml", "bytes": 7077303, "mood": "dark, dread, drone", "use": "horror/mystery intro, true-crime bed", "license": "CC-BY 4.0 (incompetech) — credit required" },
-      { "file": "The Itch (Instrumental) - NEFFEX.mp3", "id": "1QfWAV7mJsAJ4onEsm2zCtRNiln9dpttc", "bytes": 6644543, "mood": "driving, swagger, electro-rock", "use": "fast-cut montage, gym, product hype", "license": "NEFFEX free" },
-      { "file": "Champ - Gunnar Olsen.mp3", "id": "1ADiPCpdJHexsQu66yPPdEi8xZtbOUMgj", "bytes": 5392919, "mood": "triumphant, sports", "use": "win/highlight reveal, outro", "license": "check source" },
-      { "file": "Alpha Mission - Jimena Contreras.mp3", "id": "1tqPUjqhyLjcRET0qUuOMCjcDPOvspKAv", "bytes": 7462698, "mood": "synthwave, retro-action", "use": "tech/gadget, night-drive b-roll", "license": "check source" },
-      { "file": "Dirtyxan - Pain.mp3", "id": "19p6k4vGBtLuoWL_ikKIu-4Mx0QSbttPH", "bytes": 4660269, "mood": "melancholic trap", "use": "sad/reflective beat, slow-mo", "license": "RISK: likely a released track, not free" },
-      { "file": "Mission Start - The Brothers Records.mp3", "id": "1hQq1s3SFeXAQm_UPbO4lNa60iH6POLF7", "bytes": 4892249, "mood": "spy funk, playful tension", "use": "how-to, heist-style transitions", "license": "check source (FMA-style)" },
-      { "file": "The Battle of 1066 - Patrick Patrikios.mp3", "id": "1brWfDptkIMClY92aooG6Y_7OduTqICVt", "bytes": 4910012, "mood": "epic percussion, trailer", "use": "history, rivalry, sports breakdown", "license": "check source (Patrikios = free-tier artist)" },
-      { "file": "mixkit-driving-ambition-32.mp3", "id": "1HtFY-1sa5O2uaCp2cH9iEjkgz165YLuw", "bytes": 3270947, "mood": "corporate, motivational", "use": "brand/ad, explainer bed", "license": "Mixkit free, no attribution" },
-      { "file": "Crazy.mp3", "id": "1FNCKdKlSaadBK2j7LGYXmkbCCXhhV4wW", "bytes": 2164665, "mood": "unknown — audition before use", "use": "-", "license": "UNKNOWN" },
-      { "file": "Algrow Background Music (ravi).mp3", "id": "1iH5Tg_1y_Zsqr-Dlp2LZAbsyPicy4Gnc", "bytes": 5050731, "mood": "soft inspirational bed", "use": "Hinglish talking head / explainer", "license": "creator-supplied (own bed)" },
-      { "file": "Free Me (Instrumental) - NEFFEX.mp3", "id": "1WaT2k_BdcsF6QxCO2ZG9E9ba6yPZXEci", "bytes": 5508739, "mood": "uplifting, open", "use": "reveal, journey, CTA", "license": "NEFFEX free" },
-      { "file": "LONDON VIEW REMIX BASS BOOSTED NCS .mp3", "id": "1hEfPHD1jk4ww0SFHdfjCQOR9MdS_dK5K", "bytes": 4911405, "mood": "drum & bass, high energy", "use": "gaming, sports, hype reel", "license": "NCS = free with credit" },
-      { "file": "mixkit-zay-zay-309.mp3", "id": "1eFCxz8cHvK8Ztlxv4Suf5J5Te2pMX6Lm", "bytes": 3107988, "mood": "hip-hop beat", "use": "streetwear, unboxing, vlog", "license": "Mixkit free" },
-      { "file": "Two Face - Causmic.mp3", "id": "1AH5tmqg4r5QXQrAP8iV48EpMDF0OkYMj", "bytes": 8162780, "mood": "cinematic dark hybrid", "use": "trailer, villain/competition arc", "license": "check source" },
-      { "file": "mixkit-we-own-the-night-roll-out-320.mp3", "id": "1XXb_VB1bM9QACoDTDeufydbVIgY1c24k", "bytes": 3688951, "mood": "energetic pop-EDM", "use": "night drive, event recap", "license": "Mixkit free" },
-      { "file": "A Fool_s Theme - Brian Bolger.mp3", "id": "17yTqc3nIXlrNlWb351uRiyVtQPJHOZ-o", "bytes": 6435563, "mood": "quirky, comedic", "use": "fail/sketch, light humour", "license": "incompetech CC-BY — credit required" },
-      { "file": "mixkit-lil-haiti-beat-298.mp3", "id": "17A4hgXpGh-O6EbPNr-Mt_wkAHQK2z7T0", "bytes": 3146440, "mood": "tropical/dancehall", "use": "food, travel, fun CTA", "license": "Mixkit free" },
-      { "file": "Cutting It Close - DJ Freedem.mp3", "id": "1JNpTuqTzCSAtlLcwROimd9fns5vN7eF9", "bytes": 6220314, "mood": "tense thriller pulse", "use": "suspense, stakes, countdown", "license": "check source (incompetech artist)" },
-      { "file": "mixkit-purple-js-453.mp3", "id": "1wJWg2sSRuUS-8yW3t3Ab-22gBBWQDCAE", "bytes": 3018545, "mood": "chillhop / lo-fi", "use": "study, screen-record, calm VO bed", "license": "Mixkit free" },
-      { "file": "Forever(MP3_320K).mp3", "id": "1XMJR1SsTL9-Ufl7NNUnhentcnBaF-bCF", "bytes": 5847904, "mood": "unknown (rip-style filename)", "use": "-", "license": "RISK: (MP3_320K) naming = file-rip site, treat as unlicensed" },
-      { "file": "mixkit-21-445.mp3", "id": "1jvG6onKXHGjOTWLpi4PB2vXwOjmTmm1n", "bytes": 3188236, "mood": "unknown mixkit track", "use": "audition", "license": "Mixkit free" },
-      { "file": "ROYALTY NCS MUSIC.mp3", "id": "1F56n1-SJh1QIh42AdeR1onQeq8JLS1wT", "bytes": 3136557, "mood": "EDM", "use": "generic hype bed", "license": "label unknown — audition" },
-      { "file": "Like That(MP3_320K).mp3", "id": "1dBIHoAOEnHIdSxBn4C_z2Nz3-9SrFpF3", "bytes": 7429032, "mood": "unknown (rip-style filename)", "use": "-", "license": "RISK: treat as unlicensed" },
-      { "file": "Blue Dream(MP3_320K).mp3", "id": "16HNl6uZem-rPa5n-5jkbdDSN2uWpkugc", "bytes": 6621676, "mood": "unknown (rip-style filename)", "use": "-", "license": "RISK: treat as unlicensed" },
-      { "file": "Trap Unboxing(MP3_160K).mp3", "id": "1yLEjgqGY_-H_gSTxigCaE4rmskCniDk_", "bytes": 2127847, "mood": "trap, product", "use": "unboxing/gadget reveal", "license": "check source" },
-      { "file": "Liquid Time(MP3_320K).mp3", "id": "1zu9sxqjhLVMUw9rFG9ZxMfSOYCe2r2tT", "bytes": 6942229, "mood": "ambient electronic", "use": "time-lapse, b-roll, meditative", "license": "check source" },
-      { "file": "Audio Hertz - World War Outerspace(MP3_128K).mp3", "id": "1IHePRdT4q3qINu78q8UB7BeLcxw-uwQM", "bytes": 3638891, "mood": "epic cinematic", "use": "reveal, battle, space/sci-fi", "license": "Audio Hertz = free-tier artist; credit anyway" },
-      { "file": "Cheel _ Violet Vape(MP3_128K).mp3", "id": "1cNQPFmLaC0NNiSGzE2e8lPglNdLO-Yha", "bytes": 2955837, "mood": "desi phonk / drill", "use": "attitude reel, gym PR", "license": "RISK: likely released track" },
-      { "file": "T-Rexed.mp3", "id": "1zSyJr42tsCrESLs_ttF6ujeCwhaQzqUU", "bytes": 2414031, "mood": "aggressive rock/trap", "use": "impact, sport, horror-comedy", "license": "check source" },
-      { "file": "(Algrow Backround Music)Flute_Trap_Beat_.mp3", "id": "18mrXp1BbYF5pVHm3uzwpMQz8WCXopKQC", "bytes": 2881130, "mood": "desi flute trap", "use": "Indian reels, streetwear, food", "license": "creator-supplied (own bed)" }
+      {
+        "file": "Deep Horrors - Kevin MacLeod.mp3",
+        "id": "1osrdEp1UAo72q2HhJj_NNfMzh-pP4Wml",
+        "bytes": 7077303,
+        "mood": "dark, dread, drone",
+        "use": "horror/mystery intro, true-crime bed",
+        "license": "CC-BY 4.0 (incompetech) — credit required"
+      },
+      {
+        "file": "The Itch (Instrumental) - NEFFEX.mp3",
+        "id": "1QfWAV7mJsAJ4onEsm2zCtRNiln9dpttc",
+        "bytes": 6644543,
+        "mood": "driving, swagger, electro-rock",
+        "use": "fast-cut montage, gym, product hype",
+        "license": "NEFFEX free"
+      },
+      {
+        "file": "Champ - Gunnar Olsen.mp3",
+        "id": "1ADiPCpdJHexsQu66yPPdEi8xZtbOUMgj",
+        "bytes": 5392919,
+        "mood": "triumphant, sports",
+        "use": "win/highlight reveal, outro",
+        "license": "check source"
+      },
+      {
+        "file": "Alpha Mission - Jimena Contreras.mp3",
+        "id": "1tqPUjqhyLjcRET0qUuOMCjcDPOvspKAv",
+        "bytes": 7462698,
+        "mood": "synthwave, retro-action",
+        "use": "tech/gadget, night-drive b-roll",
+        "license": "check source"
+      },
+      {
+        "file": "Dirtyxan - Pain.mp3",
+        "id": "19p6k4vGBtLuoWL_ikKIu-4Mx0QSbttPH",
+        "bytes": 4660269,
+        "mood": "melancholic trap",
+        "use": "sad/reflective beat, slow-mo",
+        "license": "RISK: likely a released track, not free"
+      },
+      {
+        "file": "Mission Start - The Brothers Records.mp3",
+        "id": "1hQq1s3SFeXAQm_UPbO4lNa60iH6POLF7",
+        "bytes": 4892249,
+        "mood": "spy funk, playful tension",
+        "use": "how-to, heist-style transitions",
+        "license": "check source (FMA-style)"
+      },
+      {
+        "file": "The Battle of 1066 - Patrick Patrikios.mp3",
+        "id": "1brWfDptkIMClY92aooG6Y_7OduTqICVt",
+        "bytes": 4910012,
+        "mood": "epic percussion, trailer",
+        "use": "history, rivalry, sports breakdown",
+        "license": "check source (Patrikios = free-tier artist)"
+      },
+      {
+        "file": "mixkit-driving-ambition-32.mp3",
+        "id": "1HtFY-1sa5O2uaCp2cH9iEjkgz165YLuw",
+        "bytes": 3270947,
+        "mood": "corporate, motivational",
+        "use": "brand/ad, explainer bed",
+        "license": "Mixkit free, no attribution"
+      },
+      {
+        "file": "Crazy.mp3",
+        "id": "1FNCKdKlSaadBK2j7LGYXmkbCCXhhV4wW",
+        "bytes": 2164665,
+        "mood": "unknown — audition before use",
+        "use": "-",
+        "license": "UNKNOWN"
+      },
+      {
+        "file": "Algrow Background Music (ravi).mp3",
+        "id": "1iH5Tg_1y_Zsqr-Dlp2LZAbsyPicy4Gnc",
+        "bytes": 5050731,
+        "mood": "soft inspirational bed",
+        "use": "Hinglish talking head / explainer",
+        "license": "creator-supplied (own bed)"
+      },
+      {
+        "file": "Free Me (Instrumental) - NEFFEX.mp3",
+        "id": "1WaT2k_BdcsF6QxCO2ZG9E9ba6yPZXEci",
+        "bytes": 5508739,
+        "mood": "uplifting, open",
+        "use": "reveal, journey, CTA",
+        "license": "NEFFEX free"
+      },
+      {
+        "file": "LONDON VIEW REMIX BASS BOOSTED NCS .mp3",
+        "id": "1hEfPHD1jk4ww0SFHdfjCQOR9MdS_dK5K",
+        "bytes": 4911405,
+        "mood": "drum & bass, high energy",
+        "use": "gaming, sports, hype reel",
+        "license": "NCS = free with credit"
+      },
+      {
+        "file": "mixkit-zay-zay-309.mp3",
+        "id": "1eFCxz8cHvK8Ztlxv4Suf5J5Te2pMX6Lm",
+        "bytes": 3107988,
+        "mood": "hip-hop beat",
+        "use": "streetwear, unboxing, vlog",
+        "license": "Mixkit free"
+      },
+      {
+        "file": "Two Face - Causmic.mp3",
+        "id": "1AH5tmqg4r5QXQrAP8iV48EpMDF0OkYMj",
+        "bytes": 8162780,
+        "mood": "cinematic dark hybrid",
+        "use": "trailer, villain/competition arc",
+        "license": "check source"
+      },
+      {
+        "file": "mixkit-we-own-the-night-roll-out-320.mp3",
+        "id": "1XXb_VB1bM9QACoDTDeufydbVIgY1c24k",
+        "bytes": 3688951,
+        "mood": "energetic pop-EDM",
+        "use": "night drive, event recap",
+        "license": "Mixkit free"
+      },
+      {
+        "file": "A Fool_s Theme - Brian Bolger.mp3",
+        "id": "17yTqc3nIXlrNlWb351uRiyVtQPJHOZ-o",
+        "bytes": 6435563,
+        "mood": "quirky, comedic",
+        "use": "fail/sketch, light humour",
+        "license": "incompetech CC-BY — credit required"
+      },
+      {
+        "file": "mixkit-lil-haiti-beat-298.mp3",
+        "id": "17A4hgXpGh-O6EbPNr-Mt_wkAHQK2z7T0",
+        "bytes": 3146440,
+        "mood": "tropical/dancehall",
+        "use": "food, travel, fun CTA",
+        "license": "Mixkit free"
+      },
+      {
+        "file": "Cutting It Close - DJ Freedem.mp3",
+        "id": "1JNpTuqTzCSAtlLcwROimd9fns5vN7eF9",
+        "bytes": 6220314,
+        "mood": "tense thriller pulse",
+        "use": "suspense, stakes, countdown",
+        "license": "check source (incompetech artist)"
+      },
+      {
+        "file": "mixkit-purple-js-453.mp3",
+        "id": "1wJWg2sSRuUS-8yW3t3Ab-22gBBWQDCAE",
+        "bytes": 3018545,
+        "mood": "chillhop / lo-fi",
+        "use": "study, screen-record, calm VO bed",
+        "license": "Mixkit free"
+      },
+      {
+        "file": "Forever(MP3_320K).mp3",
+        "id": "1XMJR1SsTL9-Ufl7NNUnhentcnBaF-bCF",
+        "bytes": 5847904,
+        "mood": "unknown (rip-style filename)",
+        "use": "-",
+        "license": "RISK: (MP3_320K) naming = file-rip site, treat as unlicensed"
+      },
+      {
+        "file": "mixkit-21-445.mp3",
+        "id": "1jvG6onKXHGjOTWLpi4PB2vXwOjmTmm1n",
+        "bytes": 3188236,
+        "mood": "unknown mixkit track",
+        "use": "audition",
+        "license": "Mixkit free"
+      },
+      {
+        "file": "ROYALTY NCS MUSIC.mp3",
+        "id": "1F56n1-SJh1QIh42AdeR1onQeq8JLS1wT",
+        "bytes": 3136557,
+        "mood": "EDM",
+        "use": "generic hype bed",
+        "license": "label unknown — audition"
+      },
+      {
+        "file": "Like That(MP3_320K).mp3",
+        "id": "1dBIHoAOEnHIdSxBn4C_z2Nz3-9SrFpF3",
+        "bytes": 7429032,
+        "mood": "unknown (rip-style filename)",
+        "use": "-",
+        "license": "RISK: treat as unlicensed"
+      },
+      {
+        "file": "Blue Dream(MP3_320K).mp3",
+        "id": "16HNl6uZem-rPa5n-5jkbdDSN2uWpkugc",
+        "bytes": 6621676,
+        "mood": "unknown (rip-style filename)",
+        "use": "-",
+        "license": "RISK: treat as unlicensed"
+      },
+      {
+        "file": "Trap Unboxing(MP3_160K).mp3",
+        "id": "1yLEjgqGY_-H_gSTxigCaE4rmskCniDk_",
+        "bytes": 2127847,
+        "mood": "trap, product",
+        "use": "unboxing/gadget reveal",
+        "license": "check source"
+      },
+      {
+        "file": "Liquid Time(MP3_320K).mp3",
+        "id": "1zu9sxqjhLVMUw9rFG9ZxMfSOYCe2r2tT",
+        "bytes": 6942229,
+        "mood": "ambient electronic",
+        "use": "time-lapse, b-roll, meditative",
+        "license": "check source"
+      },
+      {
+        "file": "Audio Hertz - World War Outerspace(MP3_128K).mp3",
+        "id": "1IHePRdT4q3qINu78q8UB7BeLcxw-uwQM",
+        "bytes": 3638891,
+        "mood": "epic cinematic",
+        "use": "reveal, battle, space/sci-fi",
+        "license": "Audio Hertz = free-tier artist; credit anyway"
+      },
+      {
+        "file": "Cheel _ Violet Vape(MP3_128K).mp3",
+        "id": "1cNQPFmLaC0NNiSGzE2e8lPglNdLO-Yha",
+        "bytes": 2955837,
+        "mood": "desi phonk / drill",
+        "use": "attitude reel, gym PR",
+        "license": "RISK: likely released track"
+      },
+      {
+        "file": "T-Rexed.mp3",
+        "id": "1zSyJr42tsCrESLs_ttF6ujeCwhaQzqUU",
+        "bytes": 2414031,
+        "mood": "aggressive rock/trap",
+        "use": "impact, sport, horror-comedy",
+        "license": "check source"
+      },
+      {
+        "file": "(Algrow Backround Music)Flute_Trap_Beat_.mp3",
+        "id": "18mrXp1BbYF5pVHm3uzwpMQz8WCXopKQC",
+        "bytes": 2881130,
+        "mood": "desi flute trap",
+        "use": "Indian reels, streetwear, food",
+        "license": "creator-supplied (own bed)"
+      }
     ]
   },
   "other_audio_seen": [
-    { "file": "AI Voiceover.mp3", "id": "1cGTauDK_5xnqNjZJTZIJ_uyeN_vjlQLr", "bytes": 801253 },
-    { "file": "3D_Box_Ease_Out.mp3", "id": "1-JSna36x3HLXJ3tcHpd_uMGxi7MUS2DB", "bytes": 30947, "folder": "1Zc7CpclTsNNWtj6t6BmiaTCkWd4DyFsG", "note": "SFX/whoosh for 3D box transitions" },
-    { "file": "2WEI - Toxic (Official Britney Spears Epic Cover).mp3", "id": "1NPL8i7b4Gz4R2ZF9OFXkzdimNlrcuGac", "bytes": 3939835, "license": "RISK: 2WEI covers are licensed to them, not to you" },
-    { "file": "1928_808_INSTRUMENTAL_HIP_HOP_RAP_BEAT_DAGABEATMAKER.mp3", "id": "1XvMdlob-zGcZ9JRRKOt-uEcoPhQ-THh9", "bytes": 6015737 }
-  ]
+    {
+      "file": "AI Voiceover.mp3",
+      "id": "1cGTauDK_5xnqNjZJTZIJ_uyeN_vjlQLr",
+      "bytes": 801253
+    },
+    {
+      "file": "3D_Box_Ease_Out.mp3",
+      "id": "1-JSna36x3HLXJ3tcHpd_uMGxi7MUS2DB",
+      "bytes": 30947,
+      "folder": "1Zc7CpclTsNNWtj6t6BmiaTCkWd4DyFsG",
+      "note": "SFX/whoosh for 3D box transitions"
+    },
+    {
+      "file": "2WEI - Toxic (Official Britney Spears Epic Cover).mp3",
+      "id": "1NPL8i7b4Gz4R2ZF9OFXkzdimNlrcuGac",
+      "bytes": 3939835,
+      "license": "RISK: 2WEI covers are licensed to them, not to you"
+    },
+    {
+      "file": "1928_808_INSTRUMENTAL_HIP_HOP_RAP_BEAT_DAGABEATMAKER.mp3",
+      "id": "1XvMdlob-zGcZ9JRRKOt-uEcoPhQ-THh9",
+      "bytes": 6015737
+    }
+  ],
+  "music_sfx_folder": {
+    "folder_id": "1Q1fKMjxoMu0h2a0Jm5_OZZb0EFCr1f3s",
+    "folder_name": "music SFX",
+    "shared_by_user_as": "\"ye best background musics hai\"",
+    "captured": "2026-12-29",
+    "count": 19,
+    "total_bytes": 128116775,
+    "ignored": [
+      {
+        "name": ".DS_Store",
+        "id": "1nmkbNO6b-zR6B5EA68_uxENvL5wPMhML",
+        "bytes": 10244,
+        "why": "macOS metadata, not media"
+      }
+    ],
+    "warning": "Most of this folder is commercial copyrighted music or YouTube rips, not a royalty-free library. 10 of 19 are flagged RISK. Use the tier field to gate choices: never auto-pick a RISK track for monetised or client work.",
+    "tag_source": "name/artist inference only — durations, BPM and loudness were NOT measured (audio cannot be downloaded in this sandbox)",
+    "tracks": [
+      {
+        "file": "Wave Saver - Humbot (Royalty Free Music).mp3",
+        "id": "1HnSg0jAVpOyYHqddshh0OXLvM6Oh-8y2",
+        "bytes": 12382177,
+        "mood": "chillwave, dreamy, glossy",
+        "use": "travel, montage, aesthetic b-roll, outro",
+        "tier": "clean",
+        "licence_note": "says Royalty Free on the filename — save the licence page, credit if the source asks"
+      },
+      {
+        "file": "Concerto Grosso.mp3",
+        "id": "14eoerWAFC-LQNaiWgnxdGqw3P6ELDjKQ",
+        "bytes": 9131500,
+        "mood": "orchestral, classical, dramatic",
+        "use": "luxury, history, cinematic intro, education",
+        "tier": "unknown",
+        "licence_note": "provenance unclear; audition + find the licence before client work"
+      },
+      {
+        "file": "Beyond the Earth.mp3",
+        "id": "1fZKACyVYIljLV2Le1MEdDYO1IgzzY-Ci",
+        "bytes": 7001998,
+        "mood": "space, ambient cinematic",
+        "use": "documentary, tech reveal, drone shots",
+        "tier": "unknown",
+        "licence_note": "name matches free-CC-style cinematic tracks; verify author + licence"
+      },
+      {
+        "file": "Tys Music - As Time Flies - Special Version.mp3",
+        "id": "1q46upS_yZ34011tQlfZ8GVE-y_uWcQA6",
+        "bytes": 2475500,
+        "mood": "nostalgic, emotional piano",
+        "use": "memory, flashback, tribute, wedding",
+        "tier": "unknown",
+        "licence_note": "check Tys Music's licence terms"
+      },
+      {
+        "file": "Future - Young Metro ft. The Weeknd (Official Instrumental).mp3",
+        "id": "13xK0AgZ9Jo2tw7Cpk35S6DgpDuS-bjoS",
+        "bytes": 7892251,
+        "mood": "dark trap, hard 808s",
+        "use": "(do not ship) hype/gym vibe match",
+        "tier": "RISK-COMmercial",
+        "licence_note": "major-label instrumental (Freebandz/Epic). Content ID WILL claim; publishing = derivative of a commercial work"
+      },
+      {
+        "file": "Back to Black (Originally Performed By Amy Winehouse) (Karaoke Backing Track).mp3",
+        "id": "1AzRZ18AEPjtBxiJe9Ce4CMEUKjpu2Vsx",
+        "bytes": 9738586,
+        "mood": "sad soul, slow, intimate",
+        "use": "(do not ship) heartbreak/edit",
+        "tier": "RISK",
+        "licence_note": "karaoke re-recording still licences the underlying composition (Universal/MCA); backing-track sellers rarely grant sync rights"
+      },
+      {
+        "file": "Fearless Motivation - Stand Up Again - Song Mix (Epic Music).mp3",
+        "id": "1jURm3CjpYY6ogbQAnvJdsnfzZfqgbGmf",
+        "bytes": 11438008,
+        "mood": "epic motivational, hybrid orchestra",
+        "use": "sports, gym PR, brand film, comeback arc",
+        "tier": "clean-with-credit",
+        "licence_note": "Fearless Motivation is royalty-free but credit/attribution is expected; check their current licence tier"
+      },
+      {
+        "file": "Eden Avery - Melting Glass (Royalty Free Music).mp3",
+        "id": "1kJyMZtnBrf_mB_wcRY5CE0UjpeUp1l6q",
+        "bytes": 7470112,
+        "mood": "electronic, textured, moody",
+        "use": "fashion, product, night-drive, timelapse",
+        "tier": "clean",
+        "licence_note": "labelled Royalty Free; keep the download receipt"
+      },
+      {
+        "file": "Emile Mosseri - Jacob and the Stone  Minari (Original Motion Picture Soundtrack).mp3",
+        "id": "1kDV33OdDu3xxBGVAxneJ5z-0n_1CHBQj",
+        "bytes": 4071714,
+        "mood": "tender strings, film score",
+        "use": "family, emotional documentary",
+        "tier": "RISK",
+        "licence_note": "A24 film soundtrack — no sync licence for your use"
+      },
+      {
+        "file": "The Beginning.mp3",
+        "id": "1fo5969CeiSJlqMHqYpwlElxDIWr4DKPB",
+        "bytes": 7099454,
+        "mood": "uplifting cinematic",
+        "use": "intro, brand, explainer",
+        "tier": "unknown",
+        "licence_note": "verify author/licence"
+      },
+      {
+        "file": "Flawed Mangoes - Dramamine (Visualizer).mp3",
+        "id": "1IBfmqJS6CxcQN8KCLzuHVeakfPSUvmXH",
+        "bytes": 8257528,
+        "mood": "indie-pop, bouncy, quirky",
+        "use": "comedy, travel vlog, casual brand",
+        "tier": "RISK",
+        "licence_note": "commercial release (Flawed Mangoes); filename indicates a YouTube visualizer rip"
+      },
+      {
+        "file": "Tame Impala - The Less I Know The Better (Original Instrumental).mp3",
+        "id": "108NXe_6jpluLh3dlvJv9crrMh9rjkgiH",
+        "bytes": 8803402,
+        "mood": "psychedelic groove, retro",
+        "use": "(do not ship) fashion/car edit",
+        "tier": "RISK",
+        "licence_note": "major-label song (Modular/Universal). Instrumental does not avoid the claim"
+      },
+      {
+        "file": "Kopia av 71338458.mp3",
+        "id": "1loBTa-6iFdL3j4NdTwH2UKxiNWspuCS5",
+        "bytes": 2652430,
+        "mood": "unknown — 'Copy of <stock-id>'",
+        "use": "audition only",
+        "tier": "unknown",
+        "licence_note": "Swedish 'Kopia av' + numeric id = a downloaded stock/DM file; no licence record — treat as unlicensed"
+      },
+      {
+        "file": "[FREE] Frank Ocean X Piano Ballad Type Beat - for the first time.mp3",
+        "id": "16QaGf63U9353KY55vYOcT4hIArr29myS",
+        "bytes": 7854873,
+        "mood": "piano ballad, emotional hip-hop",
+        "use": "emotional reel, spoken word, tribute",
+        "tier": "conditional",
+        "licence_note": "'free' type beats are usually non-exclusive + require producer credit and often forbid Content-ID-monetised use; read the beat's terms"
+      },
+      {
+        "file": "“Echo Sax End” by Caleb Arredondo.mp3",
+        "id": "15Q_oIbZ61HhZHESvUEcob5ZU8eu35_UI",
+        "bytes": 3152129,
+        "mood": "sax, short tail, stinger",
+        "use": "transition/outro hit, joke button",
+        "tier": "unknown",
+        "licence_note": "looks like an item from a paid sfx pack; verify"
+      },
+      {
+        "file": "Y2meta.app - Death of A Bluebird (320 kbps).mp3",
+        "id": "1oFVTyWnFKB6Lz1ZcCJ4x1XQDMJnbDc6t",
+        "bytes": 6724058,
+        "mood": "melodic, wistful",
+        "use": "(do not ship) emotional edit",
+        "tier": "RISK",
+        "licence_note": "filename proves it was ripped with y2meta.app; underlying song is a third party's"
+      },
+      {
+        "file": "Gone gone thank you ending, but better.mp3",
+        "id": "17YpXj_qhWk3X4TEfH8rHgL2RsJHwKqcP",
+        "bytes": 4578640,
+        "mood": "slowed/reverb-ish ending feel",
+        "use": "(do not ship)",
+        "tier": "RISK",
+        "licence_note": "an edit of someone else's recording ('but better') = derivative; no rights"
+      },
+      {
+        "file": "Scheming - You Lost ｜ Lamborghini LP1000  [4K].mp3",
+        "id": "17_OhG4NxKWFFtpkFANENvsof_knw7eXo",
+        "bytes": 2892414,
+        "mood": "phonk, aggressive, car energy",
+        "use": "car/gym attitude (only if licence found)",
+        "tier": "RISK",
+        "licence_note": "ripped from a YouTube 4K video; both the track and possibly the video are third-party"
+      },
+      {
+        "file": "golden hour (piano instrumental).mp3",
+        "id": "1w-xxWGByyVtDJ029GdnrNRu9VESjPzO3",
+        "bytes": 4500001,
+        "mood": "warm piano, romantic, short",
+        "use": "wedding, aesthetic, sunset montage",
+        "tier": "RISK",
+        "licence_note": "instrumental of JVKE's 'golden hour' (SME/Columbia) — composition rights still required"
+      }
+    ]
+  }
 }
