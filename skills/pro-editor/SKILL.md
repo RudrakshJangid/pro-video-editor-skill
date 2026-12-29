@@ -55,6 +55,14 @@ Be curious before you cut. What is this person really saying? Which line would m
 - **Hold the last frame** of the payoff at least 1 s.
 - **Reading time:** at least 0.3 s per word on screen, never under 1 s.
 - **One pairing for the whole video,** one accent colour. Consistency reads as quality.
+- **Whole frames, then re-measure.** Cut lengths in frames, never seconds, and rebuild the timeline
+  from the durations of the rendered clips before timing any graphic. Fractional lengths drift and
+  captions arrive late — the clearest tell of a machine cut (`references/one-pass-render.md`).
+- **Nothing on screen that the footage did not say.** No invented number, date or stat. When a
+  device needs data the take doesn't contain, swap it for a non-numeric one that does the same job.
+- **Verify the finished file, not the plan,** and probe with a tolerance: a graded reel reports zero
+  scene cuts, a flash sits a frame before its cut. Print durations, boundaries, loudness and one
+  sheet of every shot, then read it.
 - The person's edits are intentional. Build on them.
 
 ## Pacing check
@@ -82,3 +90,4 @@ Be curious before you cut. What is this person really saying? Which line would m
 | Art direction: an idea, a look, and what reads as generated | `../taste/SKILL.md` |
 | Cloning a style | `references/style.md` |
 | Taking a reference video apart and rebuilding it | `references/reverse.md` |
+| Rendering once and proving it: frame-exact clock, one caption line, QA that survives the grade, delivery encode | `references/one-pass-render.md` |

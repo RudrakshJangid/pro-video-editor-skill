@@ -9,3 +9,13 @@ __pycache__/
 # Drive audio dumps (regenerable from library.json drive ids via the google_drive connector)
 google_drive/
 /music/
+
+# per-project render output — the recipe is tracked, the pixels are not
+work/**/*.mp4
+work/**/*.m4a
+work/**/*.wav
+work/**/*.mp3
+work/**/*.png
+work/**/*.jpg
+work/**/*.txt
+work/**/*.json.gz
