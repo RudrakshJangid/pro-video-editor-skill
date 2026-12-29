@@ -3,7 +3,7 @@
 Every function takes `p` (the project dict) so the dashboard can change anything
 and re-render.  No globals are edited at runtime except small image caches.
 """
-import hashlib, json, math, os, random, re, subprocess, sys
+import hashlib, io, json, math, os, random, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -376,7 +376,19 @@ def screen_timing(p):
     return out
 
 # ------------------------------------------------------------------ cards
+_card_bg_cache = {}
+
+
 def card_bg(p, kind):
+    key = (kind, p["w"], p["h"])
+    if key not in _card_bg_cache:
+        _card_bg_cache[key] = _card_bg_build(p, kind)
+        if len(_card_bg_cache) > 8:
+            _card_bg_cache.pop(next(iter(_card_bg_cache)))
+    return _card_bg_cache[key]
+
+
+def _card_bg_build(p, kind):
     W, H = p["w"], p["h"]
     red = PALETTE["red"]
     if kind == "red":
@@ -716,6 +728,37 @@ def seg_filter(p, s, W, H, fps, numeric=False):
     return (f"scale={W2}:{H2}:flags=lanczos{flip},crop={W}:{H}:x='{xe}':y='{ye}',setsar=1"
             + LOOKS.get(s.get("look", "normal"), "")), W2, H2
 
+_proxy_lock = __import__("threading").Lock()
+PROXY_H = 960
+
+
+def proxy_path(path, force=False):
+    """960p h264 proxy (no audio) so scrubbing/playback does not decode 4K sources."""
+    if not path or not os.path.isfile(path):
+        return None
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    key = hashlib.sha1(f"{path}|{st.st_mtime_ns}|{st.st_size}|{PROXY_H}".encode()).hexdigest()[:16]
+    out = os.path.join(HERE, ".cache", "proxy", key + ".mp4")
+    if os.path.isfile(out) and not force:
+        return out
+    with _proxy_lock:
+        if os.path.isfile(out):
+            return out
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tmp = out + ".tmp.mp4"
+        r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-an",
+                            "-vf", f"scale=-2:{PROXY_H}", "-c:v", "libx264", "-preset", "ultrafast",
+                            "-crf", "26", "-g", "8", "-keyint_min", "8", "-sc_threshold", "0", "-pix_fmt", "yuv420p",
+                            "-movflags", "+faststart", tmp], capture_output=True)
+        if r.returncode != 0 or not os.path.isfile(tmp):
+            return path          # fall back to the original file
+        os.replace(tmp, out)
+        return out
+
+
 def write_wav(path, bus, sr=48000):
     """write a float32 numpy bus to WAV through ffmpeg (no soundfile dependency)."""
     x = np.ascontiguousarray(bus, dtype=np.float32)
@@ -779,6 +822,45 @@ def base_frame(p, t, size):
     if not out:
         return Image.new("RGB", size, (0, 0, 0))
     return Image.open(io.BytesIO(out)).convert("RGB")
+
+def fast_frame(p, t, width=540, with_overlay=True, quality=82):
+    """JPEG-ready frame for the dashboard: proxy decode + grade at output size."""
+    W, H = p["w"], p["h"]
+    width = int(width or 540)
+    height = int(round(width * H / W / 2) * 2)
+    seg, src_t = segment_at(p, t)
+    if seg is None:
+        im = Image.new("RGB", (width, height), (0, 0, 0))
+    else:
+        src = proxy_path(src_path(p, seg.get("src", 0)))
+        if not src:
+            im = Image.new("RGB", (width, height), (0, 0, 0))
+        else:
+            s = dict(seg); s["_tt"] = src_t - seg["i"]
+            chain, _, _ = seg_filter(p, s, width, height, p["fps"], numeric=True)
+            cmd = ["ffmpeg", "-v", "error", "-ss", f"{max(0, src_t):.3f}", "-i", src,
+                   "-frames:v", "1", "-vf", f"{chain},{grade_chain(p)}",
+                   "-f", "image2pipe", "-vcodec", "png", "-"]
+            out = subprocess.run(cmd, capture_output=True).stdout
+            if out:
+                im = Image.open(io.BytesIO(out)).convert("RGB")
+                if im.size != (width, height):
+                    im = im.resize((width, height), Image.BILINEAR)
+            else:
+                im = Image.new("RGB", (width, height), (0, 0, 0))
+    if with_overlay and has_overlay(p):
+        ov = overlay_frame(p, t)
+        if ov.getbbox():
+            im = im.convert("RGBA")
+            im.alpha_composite(ov.resize((width, height), Image.BILINEAR))
+            im = im.convert("RGB")
+    return im
+
+
+def has_overlay(p):
+    return bool(p.get("screens") or p.get("cards") or p.get("graphics") or p.get("flashes")
+                or (p.get("brand", {}) or {}).get("handle"))
+
 
 def preview_frame(p, t, width=None, with_overlay=True):
     W, H = p["w"], p["h"]
@@ -1099,6 +1181,84 @@ def build_video(p, out_path, overlay_dir, audio_path=None, with_overlay=True,
     return out_path
 
 # ------------------------------------------------------------------ subtitles / clean plate
+def stream_cmd(p, t_start, width=540, fps=12):
+    """ffmpeg command that emits consecutive JPEG frames of the timeline from t_start.
+
+    Frames arrive in timeline order (frame k = t_start + k/fps), so the dashboard can
+    play the real edit without rendering a file first.
+    """
+    W, H = p["w"], p["h"]
+    width = int(width or 540)
+    height = int(round(width * H / W / 2) * 2)
+    wins = [(w0, w1, s) for (w0, w1, s) in seg_windows(p) if w1 > t_start + 1e-4]
+    if not wins:
+        return None, height
+    # trim the first segment so playback starts exactly at t_start
+    srcs = sources(p)
+    used = {}
+    segs = []
+    for k, (w0, w1, s) in enumerate(wins):
+        si = int(s.get("src", 0))
+        i = float(s["i"]) + (max(0.0, t_start - w0) if k == 0 else 0.0)
+        o = float(s["o"])
+        if o - i < 0.02:
+            continue
+        used.setdefault(si, []).append(i)
+        segs.append((si, i, o, s))
+    if not segs:
+        return None, height
+    offs = {si: max(0.0, min(v) - 0.02) for si, v in used.items()}
+    cmd = ["ffmpeg", "-v", "error", "-nostdin"]
+    order = sorted(offs)
+    for si in order:
+        path = proxy_path(src_path(p, si))
+        if not path:
+            return None, height
+        cmd += ["-ss", f"{offs[si]:.3f}", "-i", path]
+    fc, names = [], []
+    for n, (si, i, o, s) in enumerate(segs):
+        ch, _, _ = seg_filter(p, s, width, height, fps)
+        fc.append(f"[{order.index(si)}:v]trim=start={max(0, i-offs[si]):.3f}:"
+                  f"end={max(0.05, o-offs[si]):.3f},setpts=PTS-STARTPTS,"
+                  f"fps={fps},{ch},format=yuv420p[v{n}]")
+        names.append(f"[v{n}]")
+    fc.append("".join(names) + f"concat=n={len(names)}:v=1:a=0[cat]")
+    fc.append(f"[cat]{grade_chain(p)}[g]")
+    cmd += ["-filter_complex", ";".join(fc), "-map", "[g]", "-an",
+            "-f", "image2pipe", "-vcodec", "mjpeg", "-q:v", "6", "-"]
+    return cmd, height
+
+
+class JpegReader:
+    """incremental MJPEG reader over an ffmpeg stdout pipe"""
+
+    def __init__(self, stream):
+        self.s = stream
+        self.buf = b""
+        self.eof = False
+
+    def next(self, timeout=6.0):
+        import time as _t
+        deadline = _t.time() + timeout
+        while True:
+            a = self.buf.find(b"\xff\xd8")
+            if a >= 0:
+                b = self.buf.find(b"\xff\xd9", a + 2)
+                if b >= 0:
+                    data = self.buf[a:b + 2]
+                    self.buf = self.buf[b + 2:]
+                    return data
+            if self.eof:
+                return None
+            if _t.time() > deadline:
+                return None
+            chunk = self.s.read(65536)
+            if not chunk:
+                self.eof = True
+                return None
+            self.buf += chunk
+
+
 def export_ass(p, out_path):
     """CapCut / Premiere friendly subtitles: one event per caption screen, line breaks kept,
     red emphasis + Caveat script words preserved with inline overrides."""

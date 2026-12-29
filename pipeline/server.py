@@ -8,6 +8,7 @@ imported as a clip-based project (see /api/projects/create).
 import argparse, hashlib, io, json, os, queue, shutil, subprocess, sys, threading, time, traceback
 from concurrent.futures import ProcessPoolExecutor
 
+from PIL import Image
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response
 
@@ -223,7 +224,87 @@ def render_overlay(p, out, progress=None, workers=2):
     return n
 
 
+# ------------------------------------------------------------------ player (live preview)
+class Player:
+    """Continuous silent playback of the timeline (real-time, drops frames when busy)."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.proc = None
+        self.rd = None
+        self.key = None
+        self.t_next = 0.0
+        self.fps = 12
+
+    def start(self, p, t, width, fps):
+        with self.lock:
+            self.stop_locked()
+            cmd, h = E.stream_cmd(p, t, width, fps)
+            if not cmd:
+                return False
+            self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0,
+                                         stderr=subprocess.DEVNULL)
+            self.rd = E.JpegReader(self.proc.stdout)
+            self.key = (round(t, 3), int(width), int(fps), active_path())
+            self.t_next = round(t, 3)
+            self.fps = max(1, int(fps))
+            return True
+
+    def frame(self, p, t, width, fps):
+        with self.lock:
+            if self.rd is None:
+                return None, None
+            step = 1.0 / self.fps
+            # let the stream catch up / drop what the client already passed
+            guard = 0
+            while self.t_next < t - 0.75 * step and guard < 48:
+                if not self.rd.next(timeout=3.0):
+                    self.stop_locked()
+                    return None, None
+                self.t_next += step
+                guard += 1
+            data = self.rd.next()
+            if not data:
+                self.stop_locked()
+                return None, None
+            at = self.t_next
+            self.t_next += step
+        try:
+            im = Image.open(io.BytesIO(data)).convert("RGB")
+        except Exception:
+            return None, None
+        if E.has_overlay(p):
+            ov = E.overlay_frame(p, at)
+            if ov.getbbox():
+                im = im.convert("RGBA")
+                im.alpha_composite(ov.resize(im.size, Image.BILINEAR))
+                im = im.convert("RGB")
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=78)
+        return buf.getvalue(), at
+
+    def stop_locked(self):
+        if self.proc:
+            try:
+                self.proc.kill()
+                self.proc.wait(timeout=2)
+            except Exception:
+                pass
+        self.proc = self.rd = self.key = None
+
+    def stop(self):
+        with self.lock:
+            self.stop_locked()
+
+
+PLAYER = Player()
+
+
 # ------------------------------------------------------------------ jobs
+def clamp_f(v, a, b):
+    return a if v < a else (b if v > b else v)
+
+
 def _set(**kw):
     with _lock:
         JOBS.update(kw)
@@ -483,10 +564,47 @@ async def frame(request: Request):
     p = load_project()
     t = float(body.get("t", 0))
     width = int(body.get("width", 540))
-    im = E.preview_frame(p, t, width, with_overlay=bool(body.get("overlay", True)))
+    fast = bool(body.get("fast", True))
+    if fast:
+        im = E.fast_frame(p, t, width, with_overlay=bool(body.get("overlay", True)))
+    else:
+        im = E.preview_frame(p, t, width, with_overlay=bool(body.get("overlay", True)))
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=88)
     return Response(content=buf.getvalue(), media_type="image/jpeg")
+
+
+@app.post("/api/play/start")
+async def play_start(request: Request):
+    body = await request.json() if await request.body() else {}
+    p = load_project()
+    t = clamp_f(float(body.get("t", 0)), 0, max(0.0, E.total_duration(p) - 0.05))
+    width = int(body.get("width", 480))
+    fps = int(body.get("fps", 12))
+    ok = PLAYER.start(p, t, width, fps)
+    return {"ok": ok, "t": t, "fps": fps, "width": width,
+            "duration": E.total_duration(p)}
+
+
+@app.get("/api/play/frame")
+def play_frame(t: float = 0.0, w: int = 480, fps: int = 12):
+    p = load_project()
+    data, at = PLAYER.frame(p, t, w, fps)
+    if data is None:
+        try:
+            im = E.fast_frame(p, t, w)
+            buf = io.BytesIO(); im.save(buf, "JPEG", quality=78)
+            data, at = buf.getvalue(), t
+        except Exception:
+            raise HTTPException(503, "no frame")
+    return Response(content=data, media_type="image/jpeg",
+                    headers={"Cache-Control": "no-store", "X-Time": f"{at:.3f}"})
+
+
+@app.post("/api/play/stop")
+def play_stop():
+    PLAYER.stop()
+    return {"ok": True}
 
 
 @app.post("/api/job")
@@ -551,6 +669,19 @@ def files(name: str):
     if not os.path.isfile(path):
         raise HTTPException(404)
     return FileResponse(path, filename=os.path.basename(name))
+
+
+def _prewarm():
+    """build 960p proxies for the active project's sources in the background"""
+    try:
+        p = load_project()
+        for i in range(len(E.sources(p))):
+            E.proxy_path(E.src_path(p, i))
+    except Exception:
+        pass
+
+
+threading.Thread(target=_prewarm, daemon=True).start()
 
 
 def _baseline():

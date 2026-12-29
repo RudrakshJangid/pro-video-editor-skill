@@ -58,6 +58,11 @@ Top bar: project switcher (multi-project) + `＋` new/import, format + media chi
 `⟲ ⟳` undo/redo (Ctrl+Z / Ctrl+Shift+Z), `versions` (rolling history, restore), help,
 `▶ preview` (540p), `● render HD`.
 
+**Playback** — viewer me `▶` (ya `space`) dabao: timeline real-time chalta hai (silent, ~10–14 fps,
+frame-driven stream jo har edit turant reflect karta hai). `🔊` button 540p render banata hai
+(audio ke saath) aur wahi viewer me chal jaata hai — tab timeline video ke saath sync rehta hai.
+Edit karte hi wapas live frames par aa jaata hai (`← live view`).
+
 Timeline: video track (clip blocks with thumbnails), text track (captions), cards track,
 red playhead. Click = seek, drag = scrub, clip click = select. Keyboard: `←`/`→` frame
 (`shift` = 15 frames), `[`/`]` previous/next cut, `s` split at playhead, `r` refresh frame.
@@ -102,10 +107,22 @@ Sandbox me source already `google_drive/lv_0_20231223114159.mp4` + music
 `google_drive/` me daal do (ya `pipeline/media/`), dashboard ke header pill
 `source ok / music ok` confirm kar denge.
 
+## Playback kaise kaam karta hai
+
+- Har source ka 960p **proxy** background me banta hai (`pipeline/.cache/proxy/`), isliye scrub
+  aur playback me 1080p/4K decode nahi hota.
+- `POST /api/play/start` ek hi ffmpeg graph chalata hai jo baaki timeline (saare cuts, zoom,
+  look, grade) ko sequentially decode karta hai → `GET /api/play/frame` next JPEG deta hai,
+  server upar se overlay (captions/cards) composite karta hai. Frame-locked nahi, wall-clock
+  par chalta hai, isliye speed real rehti hai (busy frames drop hote hain).
+- Rendered preview (jam ke 540p, sound ke saath) `<video>` me chalta hai aur scrubber/playhead
+  uske `currentTime` se sync hota hai.
+
 ## Known limits
 
 - Sirf ye sandbox URL session ke saath zinda hai; permanent cheez code + project.json hai —
   locally `bash pipeline/serve.sh` se wahi dashboard chalta hai.
-- 2 CPU cores: HD render ≈ 180 s, 540p preview ≈ 80 s, single preview frame ≈ 0.8 s.
+- 2 CPU cores: HD render ≈ 180 s, 540p preview ≈ 60–80 s, live playback ≈ 10–14 fps (silent),
+  single scrub frame ≈ 0.2–0.4 s.
 - 4:5 / 1:1 export 9:16 design ka centre crop hai — captions kinaron se kat sakte hain
   (us case me caption size kam karo ya anchor badlo).

@@ -40,7 +40,9 @@ script / line breaks / anchor / ±timing) plus free text captions at any time; 8
 36 shots (trim, zoom, centre, drift, look, flip/shake/split); 9 grade sliders + presets;
 audio modes (voice+music+SFX or clip audio as-is); `@handle` + end-card CTA; output
 size/quality. Fast 540 p preview ≈ 60–80 s, HD render ≈ 180 s, clean plate + `.ass`.
-Auto-save + undo/redo + rolling versions, multi-project switcher.
+Auto-save + undo/redo + rolling versions, multi-project switcher. The viewer **plays**:
+`▶`/space streams the timeline in real time (silent, cached 960p proxies), `🔊` renders a 540p
+preview with audio and plays it in sync with the timeline.
 
 State lives in `pipeline/projects/stocks_reel/project.json` (single source of truth, read by
 `pipeline/engine.py`). Full docs: `pipeline/README.md`.

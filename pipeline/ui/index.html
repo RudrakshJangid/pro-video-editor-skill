@@ -72,8 +72,11 @@
   .viewer{flex:1 1 auto;min-height:0}
   .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 40%,#141418,#070708 70%);padding:10px;position:relative;overflow:hidden}
-  .stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;
+  .stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;
     box-shadow:0 10px 40px #000a;display:block}
+  .stage video{background:#000}
+  @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+  #playbadge{animation:pulse 1.4s ease-in-out infinite;color:#ff8f84}
   .safe{position:absolute;inset:10px;pointer-events:none;border:1px dashed #ffffff22}
   .safe:after{content:"";position:absolute;inset:7%;border:1px dashed #ffffff14}
   .stage .badge{position:absolute;left:14px;top:14px;font-size:10px;letter-spacing:.12em;
@@ -246,13 +249,17 @@
       </div>
       <div class="stage" id="stage">
         <img id="frame" alt="preview">
+        <video id="player" controls playsinline style="display:none"></video>
         <div class="safe" id="safe" style="display:none"></div>
         <div class="badge" id="stagebadge">—</div>
+        <button id="liveback" onclick="backToLive()" style="display:none;position:absolute;right:12px;bottom:12px">← live view</button>
+        <div class="badge" id="playbadge" style="left:auto;right:14px;display:none">● playing · silent</div>
       </div>
       <div class="transport">
         <button class="icon sm" onclick="seekCut(-1)" title="Previous cut ([)">|◀</button>
         <button class="icon sm" onclick="stepFrame(-1)" title="Prev frame (←)">◀</button>
-        <button class="icon sm" onclick="startJob('preview')" title="Render preview & play">▶</button>
+        <button class="icon sm" id="playbtn" onclick="togglePlay()" title="Play / pause (space)">▶</button>
+        <button class="icon sm" onclick="soundPreview()" title="Render 540p with sound (≈1 min) then play">🔊</button>
         <button class="icon sm" onclick="stepFrame(1)" title="Next frame (→)">▶</button>
         <button class="icon sm" onclick="seekCut(1)" title="Next cut (])">▶|</button>
         <span class="tc"><b id="tcur">0.00</b> / <span id="ttot">0.00</span> s</span>
@@ -366,6 +373,7 @@ function redo(){
   render(); renderTimeline(); save(); refreshFrame();
 }
 function touch(opt){
+  if($("#player") && $("#player").style.display !== "none") showVideo(false);
   setSavePill("saving…", "var(--warn)");
   clearTimeout(saveTimer); saveTimer = setTimeout(save, 450);
   clearTimeout(frameSeq.timer); frameSeq.timer = setTimeout(()=>refreshFrame(), 420);
@@ -442,6 +450,84 @@ function cardBlocks(){
   }));
 }
 
+/* ============================================================ playback */
+let PLAY = {on:false, t0:0, frames:0, fps:12, busy:false, token:0, startWall:0};
+async function togglePlay(){
+  const v = $("#player");
+  if(v && v.style.display !== "none" && v.src){
+    v.paused ? v.play().catch(()=>{}) : v.pause();
+    return;
+  }
+  PLAY.on ? stopPlay() : startPlay();
+}
+
+async function startPlay(){
+  if(PLAY.on) return;
+  const w = Math.min(720, Math.max(360, Math.round(($("#foldstage")?.clientWidth) || $("#frame").clientWidth || 480)));
+  if(CUR >= totalDur() - 0.05) CUR = 0;
+  showVideo(false);
+  const r = await jpost("/api/play/start", {t: CUR, width: w, fps: PLAY.fps});
+  if(!r.ok){ toast("playback start nahi hua"); return; }
+  PLAY.on = true; PLAY.t0 = r.t; PLAY.frames = 0; PLAY.busy = false;
+  PLAY.startWall = performance.now(); PLAY.token++;
+  $("#playbtn").textContent = "❚❚";
+  $("#playbtn").classList.add("on");
+  $("#playbadge").style.display = "";
+  const my = PLAY.token;
+  pump(my);
+}
+async function pump(my){
+  const fps = PLAY.fps;
+  const grab = async (t) => {
+    const res = await fetch(`/api/play/frame?t=${t.toFixed(3)}&w=${Math.round($("#frame").clientWidth||480)}&fps=${fps}`);
+    if(!res.ok) throw new Error("frame");
+    const at = parseFloat(res.headers.get("X-Time") || t);
+    return {at, blob: await res.blob()};
+  };
+  let inflight = grab(PLAY.t0);
+  while(PLAY.on && my === PLAY.token){
+    const tick = performance.now();
+    let item;
+    try{ item = await inflight; } catch(e){ if(my===PLAY.token) stopPlay(); break; }
+    if(!PLAY.on || my !== PLAY.token) break;
+    const url = URL.createObjectURL(item.blob);
+    const im = new Image();
+    await new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = url; });
+    if(!PLAY.on || my !== PLAY.token){ URL.revokeObjectURL(url); break; }
+    const old = $("#frame").src;
+    $("#frame").src = url;
+    if(old && old.startsWith("blob:")) setTimeout(()=>URL.revokeObjectURL(old), 900);
+    PLAY.frames++;
+    CUR = item.at;
+    const sEl = $("#scrub"); if(sEl) sEl.value = CUR;
+    $("#tcur").textContent = f2(CUR);
+    const ph = $("#ph"); if(ph) ph.style.left = (pps()*CUR)+"px";
+    // queue the next frame straight away (wall-clock target), then pace
+    const tNext = PLAY.t0 + (performance.now() - PLAY.startWall) / 1000;
+    if(tNext >= totalDur() - 0.03){ stopPlay(); setTime(totalDur()); break; }
+    inflight = grab(tNext);
+    const rest = 1000 / fps - (performance.now() - tick);
+    if(rest > 2) await sleep(rest);
+  }
+}
+function stopPlay(){
+  if(!PLAY.on) return;
+  PLAY.on = false; PLAY.token++;
+  $("#playbtn").textContent = "▶";
+  $("#playbtn").classList.remove("on");
+  $("#playbadge").style.display = "none";
+  fetch("/api/play/stop", {method:"POST"}).catch(()=>{});
+  refreshFrame();
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* sound preview: render 540p (with audio) then play it in the viewer */
+async function soundPreview(){
+  stopPlay();
+  await startJob("preview");
+  toast("540p render chalu — ready hone par khud play hoga");
+}
+
 /* ============================================================ preview frame */
 async function refreshFrame(force){
   const seq = ++frameSeq;
@@ -470,6 +556,8 @@ function updateCtx(){
 }
 function stepFrame(d){ setTime(CUR + d * (1/(P.fps||30))); }
 function setTime(t){
+  if(PLAY.on) stopPlay();
+  showVideo(false);
   CUR = clamp(t, 0, totalDur());
   const s = $("#scrub"); if(s) s.value = CUR;
   $("#tcur").textContent = f2(CUR);
@@ -1247,11 +1335,38 @@ async function pollJob(){
       lastDone = j.outputs[0].name;
       const m = await api("/api/meta"); META.outputs = m.outputs;
       showOutputs();
-      toast("render ready — Export tab me link");
+      const vid = (j.outputs||[]).find(o => o.kind === "video");
+      if(vid && j.mode === "preview"){ showVideo(true, "/files/" + encodeURIComponent(vid.name)); }
+      toast(j.mode === "preview" ? "preview ready — viewer me play ho raha hai" : "render ready");
     }
   }catch(e){}
   setTimeout(pollJob, 1300);
 }
+function showVideo(show, src){
+  const v = $("#player"), img = $("#frame");
+  if(show && src){
+    v.src = src; v.style.display = "";
+    img.style.display = "none";
+    v.ontimeupdate = () => {
+      CUR = v.currentTime;
+      const sEl = $("#scrub"); if(sEl) sEl.value = CUR;
+      $("#tcur").textContent = f2(CUR);
+      const ph = $("#ph"); if(ph) ph.style.left = (pps()*CUR)+"px";
+    };
+    v.onended = () => { $("#playbtn").textContent = "▶"; };
+    v.onplay = () => { $("#playbtn").textContent = "❚❚"; };
+    v.onpause = () => { $("#playbtn").textContent = "▶"; };
+    v.play().catch(()=>{});
+    $("#playbtn").textContent = "▶";
+    $("#stagebadge").textContent = "rendered preview · sound on";
+    const lb = $("#liveback"); if(lb) lb.style.display = "";
+  } else {
+    v.pause?.(); v.removeAttribute("src"); v.load?.();
+    v.style.display = "none"; img.style.display = "";
+    const lb = $("#liveback"); if(lb) lb.style.display = "none";
+  }
+}
+function backToLive(){ showVideo(false); refreshFrame(); }
 function showOutputs(){
   const o = (META?.outputs || []).slice(0, 10);
   const el = $("#outs");
@@ -1332,6 +1447,7 @@ document.addEventListener("keydown", e => {
   else if(e.key === "]") seekCut(1);
   else if(e.key.toLowerCase() === "s") splitAtPlayhead();
   else if(e.key.toLowerCase() === "r") refreshFrame(true);
+  else if(e.key === " "){ e.preventDefault(); togglePlay(); }
 });
 window.addEventListener("resize", () => renderTimeline());
 
@@ -1341,6 +1457,9 @@ window.pickTab = pickTab; window.getP = () => P; window.setP = v => { P = v; };
 window.windows = windows; window.totalDur = totalDur; window.captionBlocks = captionBlocks;
 window.insertClip = insertClip; window.splitAtPlayhead = splitAtPlayhead;
 window.setTime = setTime;
+window.startPlay = startPlay; window.stopPlay = stopPlay; window.togglePlay = togglePlay;
+window.getPLAY = () => PLAY; window.getCUR = () => CUR;
+window.showVideo = showVideo; window.addCaptionAtPlayhead = addCaptionAtPlayhead;
 
 boot();
 </script>
