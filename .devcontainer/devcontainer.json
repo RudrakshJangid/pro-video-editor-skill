@@ -1,0 +1,20 @@
+{
+  "name": "Reel Studio (pro-video-editor-skill)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.11",
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q -r pipeline/requirements.txt",
+  "postStartCommand": "nohup bash pipeline/serve.sh > /tmp/studio.log 2>&1 &",
+  "forwardPorts": [7860],
+  "portsAttributes": {
+    "7860": {
+      "label": "Reel Studio dashboard",
+      "onAutoForward": "openBrowser",
+      "visibility": "public"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python"]
+    }
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" }
+}

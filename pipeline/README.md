@@ -186,3 +186,19 @@ Zaroorat: `python3` (3.10+), `ffmpeg`. Pehli baar me serve.sh khud `requirements
 timeline hide/show · `Z` zoom (fit → 130% → 170%) · `space` play/pause · `Ctrl+Z` undo.
 
 Rendered files `output/` me girte hain (repo me pehle se couple of HD exports hain).
+
+## Bina kuch install kiye browser me (GitHub Codespace)
+
+Repo me devcontainer ready hai — laptop pe kuch install karne ki zaroorat nahi:
+
+1. GitHub pe repo kholo → **Code ▾ → Codespaces → Create codespace on
+   `arena/d71342bc-pro-video-editor-skill`**.
+2. Codespace banne par ffmpeg + Python deps khud install ho jaate hain aur studio **apne aap** start ho jata
+   hai (port 7860 auto-forward + browser me khul jata hai). Na khule to terminal me: `bash pipeline/serve.sh`.
+3. Left file-tree me `pipeline/media/` banao aur raw clip drag-drop karo
+   (`lv_0_20231223114159.mp4`), phir page refresh.
+4. **PORTS** tab → 7860 → globe icon = public URL. Wahi URL normal browser tab me kholo aur `F` / `⤢` se
+   fullscreen le lo.
+
+Note: `localhost:7860` sirf usi machine par chalta hai jahan server chal raha hai — apne laptop ke browser me
+kholne se pehle wahan `bash pipeline/serve.sh` chalana zaroori hai (ya Codespace/Arena preview use karo).
