@@ -202,3 +202,29 @@ Repo me devcontainer ready hai — laptop pe kuch install karne ki zaroorat nahi
 
 Note: `localhost:7860` sirf usi machine par chalta hai jahan server chal raha hai — apne laptop ke browser me
 kholne se pehle wahan `bash pipeline/serve.sh` chalana zaroori hai (ya Codespace/Arena preview use karo).
+
+## Windows par chalana (PowerShell)
+
+Windows pe `&&`, `mkdir -p`, `cp` aur `bash serve.sh` chalane ki zaroorat nahi — alag script hai:
+
+```powershell
+cd $HOME\Documents
+git clone https://github.com/RudrakshJangid/pro-video-editor-skill
+cd pro-video-editor-skill
+git checkout arena/d71342bc-pro-video-editor-skill
+
+winget install --id Gyan.FFmpeg -e          # ek baar; phir terminal band karke dobara kholo
+# Python na ho to: winget install --id Python.Python.3.12 -e
+
+mkdir pipeline\media
+copy "$HOME\Downloads\lv_0_20231223114159.mp4" pipeline\media\
+
+powershell -ExecutionPolicy Bypass -File pipeline\serve.ps1
+# → http://localhost:7860   (khud deps install karta hai, ffmpeg/python check karta hai)
+```
+
+Server band karne ke liye `Ctrl+C`. Sirf script ki jagah manual: `py -m pip install -r
+pipeline\requirements.txt` phir `py pipeline\server.py --port 7860`.
+
+**Dhyan:** `C:\Windows\System32` me git clone mat karo (permission denied) — Documents/Desktop me karo, aur
+Windows PowerShell purana `&&` support nahi karta, isliye har command alag line me.
