@@ -4,8 +4,8 @@
  "w": 1080,
  "h": 1920,
  "fps": 30,
- "preroll": 0.0,
- "endcard": 0.0,
+ "preroll": 0,
+ "endcard": 0,
  "media": {
   "sources": [
    "REEL_2_STOCKS_SOLD_musicA.mp4",
@@ -34,10 +34,10 @@
   "enabled": false,
   "contrast": 1.2,
   "brightness": -0.038,
-  "saturation": 1.0,
-  "gamma": 1.0,
-  "temp": 1.0,
-  "crush": 1.0,
+  "saturation": 1,
+  "gamma": 1,
+  "temp": 1,
+  "crush": 1,
   "grain": 4,
   "vignette": 4.7,
   "sharpen": 0.55
@@ -45,17 +45,17 @@
  "audio": {
   "mode": "clip",
   "music": "",
-  "music_start": 0.0,
-  "music_gain_db": -60.0,
-  "master_gain_db": 0.0,
+  "music_start": 0,
+  "music_gain_db": -60,
+  "master_gain_db": 0,
   "use_drop": false,
-  "drop_at": 0.0,
-  "drop_src": 0.0,
-  "duck_db": 12.0,
-  "vo_gain_db": 0.0,
+  "drop_at": 0,
+  "drop_src": 0,
+  "duck_db": 12,
+  "vo_gain_db": 0,
   "presence": 2.8,
   "comp": 3.2,
-  "sfx_gain_db": 0.0,
+  "sfx_gain_db": 0,
   "pops": false
  },
  "brand": {
@@ -77,9 +77,9 @@
  "segments": [
   {
    "src": 0,
-   "i": 0.0,
+   "i": 0,
    "o": 51.433,
-   "z": 1.0,
+   "z": 1,
    "cx": 0.5,
    "cy": 0.5,
    "dx": 0,
@@ -88,9 +88,9 @@
   },
   {
    "src": 1,
-   "i": 0.0,
-   "o": 6.0,
-   "z": 1.0,
+   "i": 0,
+   "o": 6,
+   "z": 1,
    "cx": 0.5,
    "cy": 0.5,
    "dx": 0,
@@ -100,8 +100,8 @@
  ],
  "screens": [
   {
-   "t0": 2.0,
-   "t1": 5.0,
+   "t0": 2,
+   "t1": 5,
    "text": "OLD REEL, NEW EDIT",
    "anchor": "upper",
    "lines": [

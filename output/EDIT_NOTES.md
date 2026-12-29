@@ -54,3 +54,19 @@ State lives in `pipeline/projects/stocks_reel/project.json` (single source of tr
 - Older working copies (`plan.py` / `render_overlay.py` / `build.py` / `audio.py`) are kept for
   reference; `engine.py` + `project.json` reproduce the approved reel frame-for-frame
   (verified: mean |Δ| ≈ 1/255 vs the delivered MP4, same −13.8 LUFS, same 51.53 s).
+
+## v2.1 — smooth playback + on-video editing
+
+- Playback ka naya tareeka: 540p "playback copy" (picture + audio, bina text) background me banta
+  hai aur browser ke `<video>` me chalta hai — isliye 30 fps, koi stutter nahi, sound bhi saath.
+  Base/audio alag cache hote hain, to text edit karne par kuch re-render nahi hota.
+- Text (captions, cards, @handle) ab DOM layer me render hota hai, boxes `/api/layout` se aate hain
+  (renderer ki asli measurements). Isi layer par **video ke andar hi** edit hota hai:
+  click = select, drag = move, double-click = text, toolbar = size/colour/font/anchor/animation/
+  timing/copy/delete. `⚡ text` ⇄ `👁 exact` se rasterized frame bhi dekh sakte hain.
+- Naya API: `/api/layout`, `/api/play/movie` (GET status / POST build), `/play/{name}`,
+  `/fonts/{name}`, `/ovl.js`; `/api/frame` me `overlay:false` aur `graphics_only:true`.
+- Fix: voice-mode audio ka `KeyError: 'w'` (free-text screen par pops) — text screens skip hote hain.
+- Browser me verify kiya (Chromium + Playwright): 29/29 checks — 30 fps playback, audio decode,
+  on-video select/drag/text/undo/anim/colour/delete, tabs, add-clip, split, project switch,
+  exact mode, save-to-disk.

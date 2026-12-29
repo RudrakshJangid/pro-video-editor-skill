@@ -7,3 +7,4 @@ pipeline/projects/*/out/
 __pycache__/
 *.pyc
 pipeline/projects/*/versions/
+.claude/

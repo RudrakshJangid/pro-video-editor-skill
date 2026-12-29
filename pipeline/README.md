@@ -109,20 +109,33 @@ Sandbox me source already `google_drive/lv_0_20231223114159.mp4` + music
 
 ## Playback kaise kaam karta hai
 
-- Har source ka 960p **proxy** background me banta hai (`pipeline/.cache/proxy/`), isliye scrub
-  aur playback me 1080p/4K decode nahi hota.
-- `POST /api/play/start` ek hi ffmpeg graph chalata hai jo baaki timeline (saare cuts, zoom,
-  look, grade) ko sequentially decode karta hai → `GET /api/play/frame` next JPEG deta hai,
-  server upar se overlay (captions/cards) composite karta hai. Frame-locked nahi, wall-clock
-  par chalta hai, isliye speed real rehti hai (busy frames drop hote hain).
-- Rendered preview (jam ke 540p, sound ke saath) `<video>` me chalta hai aur scrubber/playhead
-  uske `currentTime` se sync hota hai.
+Teen layers hain — teeno real timeline se aate hain:
+
+1. **Smooth playback copy (default).** `Pipeline` ek chhoti copy (540p) banata hai jisme picture +
+   audio hota hai par **text nahi** (`Movie` builder, `pipeline/.cache/play/`). Base video aur
+   audio alag-alag cache hote hain (hash se), isliye clip/look badalne par video dobara banta hai
+   (~30–40 s) aur sirf music/voice badalne par sirf 3 s ka re-mux hota hai. Ye file `<video>` me
+   chalti hai → **30 fps + sound, real-time, zero drop**; dashboard ka text layer uspar HTML me
+   hota hai.
+2. **Text layer (DOM).** `/api/layout?t=` renderer ki *actual* layout deta hai (har word ka box,
+   size, colour, tracking, appear-time, card ka geometry). Dashboard usi se HTML text banata hai,
+   `scaleX` se renderer ki width par fit karta hai — isliye positions asli render se match karte
+   hain. Isi wajah se **video ke upar seedha edit** hota hai: click = select, drag = move
+   (screen ka `off`), double-click = text badlo, floating toolbar = size / red / script / anchor /
+   animation / ±0.1 s / copy / delete. Edits turant dikhte hain, re-render ki zaroorat nahi.
+3. **Live frames (fallback).** Jab tak smooth copy ban raha hai, `POST /api/play/start` +
+   `GET /api/play/frame` se frames stream hote hain (bare picture, text DOM se). Copy ready hote hi
+   player khud usi playhead position par `<video>` par switch ho jata hai.
+
+`⚡ text` / `👁 exact` button: text layer (editing mode) ya poora rasterized frame (jo final render
+me aayega). Graphics (chart/arrow/ticker) raster hote hain — pause karte hi wo bhi dikh jate hain.
 
 ## Known limits
 
 - Sirf ye sandbox URL session ke saath zinda hai; permanent cheez code + project.json hai —
   locally `bash pipeline/serve.sh` se wahi dashboard chalta hai.
-- 2 CPU cores: HD render ≈ 180 s, 540p preview ≈ 60–80 s, live playback ≈ 10–13 fps (silent,
-  real-time — frames drop instead of slowing down), single scrub frame ≈ 0.15–0.4 s.
+- 2 CPU cores: HD render ≈ 180–195 s, 540p preview render ≈ 60–80 s, playback copy (540p + audio)
+  ≈ 25–45 s **ek baar** (phir cache se instant), live fallback frames ≈ 10–13 fps (silent),
+  single scrub frame ≈ 0.15–0.4 s. Smooth playback khud 30 fps / 0 dropped frames deta hai.
 - 4:5 / 1:1 export 9:16 design ka centre crop hai — captions kinaron se kat sakte hain
   (us case me caption size kam karo ya anchor badlo).

@@ -72,9 +72,59 @@
   .viewer{flex:1 1 auto;min-height:0}
   .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at 50% 40%,#141418,#070708 70%);padding:10px;position:relative;overflow:hidden}
-  .stage img,.stage video{max-width:100%;max-height:100%;object-fit:contain;border-radius:3px;
+  .stage img,.stage video{position:absolute;left:8px;top:8px;right:8px;bottom:8px;
+    width:calc(100% - 16px);height:calc(100% - 16px);margin:auto;object-fit:contain;border-radius:3px;
     box-shadow:0 10px 40px #000a;display:block}
   .stage video{background:#000}
+  .stage img{transition:opacity .18s ease}
+
+  /* ---- on-video text layer ---- */
+  #ovl{position:absolute;pointer-events:none;z-index:3;overflow:visible}
+  #ovltext{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;
+    will-change:transform}
+  #ovltext .ovbrand{position:absolute;font-family:ovMono,monospace;font-size:28px;letter-spacing:4px;
+    color:#fff;text-shadow:0 2px 6px #000a}
+  #ovltext .ovblock{position:absolute;inset:0;pointer-events:none}
+  #ovltext .ovblock .ow,#ovltext .ovcard{pointer-events:auto}
+  #ovltext .ovscrim{position:absolute;inset:0;pointer-events:none}
+  #ovlgfx{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
+    display:none;z-index:1}
+  #ovltext .ow{position:absolute;transform:translate(-50%,-50%);white-space:pre;line-height:1;
+    font-family:ovDisplay,sans-serif;cursor:grab;user-select:none;text-shadow:0 3px 10px #000b;
+    will-change:transform,opacity}
+  #ovltext .ow.script{font-family:ovScript,cursive;font-weight:700}
+  #ovltext .ow i{font-style:normal}
+  #ovltext .ow:hover{outline:1px dashed #ffffff55;outline-offset:4px}
+  #ovltext .ovcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;cursor:move;user-select:none}
+  #ovltext .ovcard .ckick{position:absolute;top:11.5%;font-family:ovMono,monospace;
+    font-size:30px;letter-spacing:7px;color:#fff;opacity:.9}
+  #ovltext .ovcard .cfoot{position:absolute;bottom:13.5%;font-family:ovMono,monospace;
+    font-size:25px;letter-spacing:5px;color:#fff;opacity:.65}
+  #ovltext .ovcard .ccta{position:absolute;bottom:22%;font-family:ovCond,sans-serif;font-size:54px;
+    letter-spacing:6px;color:#c81814}
+  #ovltext .ovcard .clines{display:flex;flex-direction:column;align-items:center;gap:2px}
+  #ovltext .ovcard .cline{display:flex;gap:14px;align-items:baseline;will-change:transform,opacity}
+  #ovltext .ovcard .cline span{font-family:ovDisplay,sans-serif;font-size:var(--s);line-height:.98;
+    color:#f2eee7;text-shadow:0 4px 16px #000d}
+  #ovltext .ovcard .cline span.ce{color:#c81814}
+  #ovltext .ovcard .cline span.cs{font-family:ovScript,cursive;font-size:calc(var(--s)*.62);
+    color:#fff;font-weight:700}
+  #ovltext .ovcard.k-red{background:radial-gradient(circle at 50% 40%,#bc1b14,#6e0907 70%)}
+  #ovltext .ovcard.k-end{background:radial-gradient(circle at 50% 38%,#8a1a12 0%,#0a0a0b 62%)}
+  #ovltext .ovcard.k-dark{background:radial-gradient(circle at 50% 85%,#3a0a08,#0a0a0b 65%)}
+  #ovsel{position:absolute;display:none;border:1.5px solid #5b9cff;border-radius:4px;
+    box-shadow:0 0 0 3px #4c8dff22;pointer-events:none;z-index:5}
+  #ovsel:after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;
+    background:#5b9cff;border-radius:2px}
+  #ovtool{position:absolute;display:none;z-index:7;gap:2px;padding:3px;border-radius:9px;
+    background:#15151b;border:1px solid #33333d;box-shadow:0 10px 30px #000b;flex-wrap:nowrap}
+  #ovtool button{font-size:11px;padding:3px 6px;border-radius:6px;background:#22222a;border:1px solid #33333d;
+    color:#e9e8e4;cursor:pointer}
+  #ovtool button:hover{background:#2f2f3a}
+  #ovtool button.warn:hover{background:#5a1713;border-color:#8c2a22}
+  #movbadge{left:auto;right:14px;top:auto;bottom:12px;font-size:10px}
+  #modebtn.on{background:#1d2b46;border-color:#3b5c92;color:#bcd4ff}
   @keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
   #playbadge{animation:pulse 1.4s ease-in-out infinite;color:#ff8f84}
   .safe{position:absolute;inset:10px;pointer-events:none;border:1px dashed #ffffff22}
@@ -244,12 +294,17 @@
         <h3>Composition</h3>
         <span class="chip" id="shotchip" style="padding:1px 6px">—</span>
         <div class="grow"></div>
+        <button class="sm ghost" id="modebtn" onclick="ovToggleMode()" title="Text layer (on-video edit) ⇄ exact render">⚡ text</button>
         <button class="sm ghost" id="safebtn" onclick="toggleSafe()" title="Safe margins">⊞ safe</button>
         <button class="sm ghost" onclick="refreshFrame(true)" title="Frame refresh (r)">⟳</button>
       </div>
       <div class="stage" id="stage">
         <img id="frame" alt="preview">
         <video id="player" controls playsinline style="display:none"></video>
+        <div id="ovl"><img id="ovlgfx" alt=""><div id="ovltext"></div></div>
+        <div id="ovsel"></div>
+        <div id="ovtool"></div>
+        <div class="badge" id="movbadge" style="display:none">smooth preview ban raha hai…</div>
         <div class="safe" id="safe" style="display:none"></div>
         <div class="badge" id="stagebadge">—</div>
         <button id="liveback" onclick="backToLive()" style="display:none;position:absolute;right:12px;bottom:12px">← live view</button>
@@ -259,7 +314,7 @@
         <button class="icon sm" onclick="seekCut(-1)" title="Previous cut ([)">|◀</button>
         <button class="icon sm" onclick="stepFrame(-1)" title="Prev frame (←)">◀</button>
         <button class="icon sm" id="playbtn" onclick="togglePlay()" title="Play / pause (space)">▶</button>
-        <button class="icon sm" onclick="soundPreview()" title="Render 540p with sound (≈1 min) then play">🔊</button>
+        <button class="icon sm" onclick="soundPreview()" title="Smooth playback with sound">🔊</button>
         <button class="icon sm" onclick="stepFrame(1)" title="Next frame (→)">▶</button>
         <button class="icon sm" onclick="seekCut(1)" title="Next cut (])">▶|</button>
         <span class="tc"><b id="tcur">0.00</b> / <span id="ttot">0.00</span> s</span>
@@ -297,6 +352,7 @@
   </aside>
 </div>
 
+<script src="/ovl.js"></script>
 <script>
 /* ============================================================ state */
 let P = null, META = null, PROJECTS = [], MEDIA = null;
@@ -328,6 +384,10 @@ async function boot(){
   await refreshMetaChips();
   render(); renderTimeline(); refreshFrame();
   pollJob();
+  if(typeof ovFonts === "function"){
+    ovFonts(); ovBindStage(); ovLayoutBox(); ovDraw(0);
+    ovEnsureMovie(); ovPoll();
+  }
 }
 function buildProjectSelect(){
   const sel = $("#projsel");
@@ -354,6 +414,8 @@ async function openProjectPath(path){
   CUR = 0; SEL = {clip:0, cap:-1};
   await refreshMetaChips();
   render(); renderTimeline(); refreshFrame(); showOutputs();
+  if(typeof ovInvalidate === "function"){ ovInvalidate(); OV.sel = null; OV.url = null;
+    OV.movieState = "idle"; ovEnsureMovie(); }
   toast("project opened");
 }
 
@@ -373,10 +435,14 @@ function redo(){
   render(); renderTimeline(); save(); refreshFrame();
 }
 function touch(opt){
-  if($("#player") && $("#player").style.display !== "none") showVideo(false);
+  const videoOn = $("#player") && $("#player").style.display !== "none";
+  if(videoOn && !(typeof OV !== "undefined" && OV.on && OV.url)) showVideo(false);
+  if(typeof ovInvalidate === "function") ovInvalidate();
+  if(typeof ovMarkDirty === "function") ovMarkDirty();
   setSavePill("saving…", "var(--warn)");
   clearTimeout(saveTimer); saveTimer = setTimeout(save, 450);
-  clearTimeout(frameSeq.timer); frameSeq.timer = setTimeout(()=>refreshFrame(), 420);
+  clearTimeout(frameSeq.timer);
+  if(!ovVideoOn()) frameSeq.timer = setTimeout(()=>refreshFrame(), 420);
   renderTimeline();
 }
 async function save(){
@@ -453,21 +519,37 @@ function cardBlocks(){
 /* ============================================================ playback */
 let PLAY = {on:false, t0:0, frames:0, fps:12, busy:false, token:0, startWall:0};
 async function togglePlay(){
-  const v = $("#player");
-  if(v && v.style.display !== "none" && v.src){
-    try{ v.paused ? (v.play && v.play().catch(()=>{})) : (v.pause && v.pause()); }catch(e){}
+  if(typeof ovPlayPause === "function" && await ovPlayPause()) return;
+  if(PLAY.on){ stopPlay(); return; }
+  // smooth copy with sound if we have one, else live frames while it renders
+  const st = await ovMovie();
+  if(st && st.state === "ready" && OV.url){ await playMovie(CUR); return; }
+  const started = await startPlay();
+  if(!started){
+    toast("yahan playback preview ban nahi paya — clips check karo");
     return;
   }
-  PLAY.on ? stopPlay() : startPlay();
+  toast("smooth + sound ban raha hai… abhi live frames chal rahe hain");
+  ovEnsureMovie();
+  const watch = setInterval(async () => {
+    const s2 = await ovMovie();
+    if(s2.state === "ready" && OV.url && (PLAY.on || !ovVideoOn())){
+      clearInterval(watch);
+      const t = CUR;
+      stopPlay(); await playMovie(t);
+      toast("smooth playback ready — sound on");
+    }
+    if(s2.state === "error") clearInterval(watch);
+  }, 3000);
 }
 
 async function startPlay(){
-  if(PLAY.on) return;
+  if(PLAY.on) return true;
   const w = Math.min(720, Math.max(360, Math.round(($("#foldstage")?.clientWidth) || $("#frame").clientWidth || 480)));
   if(CUR >= totalDur() - 0.05) CUR = 0;
   showVideo(false);
-  const r = await jpost("/api/play/start", {t: CUR, width: w, fps: PLAY.fps});
-  if(!r.ok){ toast("playback start nahi hua"); return; }
+  const r = await jpost("/api/play/start", {t: CUR, width: w, fps: PLAY.fps}).catch(() => ({ok:false}));
+  if(!r.ok){ return false; }
   PLAY.on = true; PLAY.t0 = r.t; PLAY.frames = 0; PLAY.busy = false;
   PLAY.startWall = performance.now(); PLAY.token++;
   $("#playbtn").textContent = "❚❚";
@@ -475,6 +557,7 @@ async function startPlay(){
   $("#playbadge").style.display = "";
   const my = PLAY.token;
   pump(my);
+  return true;
 }
 async function pump(my){
   const fps = PLAY.fps;
@@ -485,10 +568,18 @@ async function pump(my){
     return {at, blob: await res.blob()};
   };
   let inflight = grab(PLAY.t0);
+  let fails = 0;
   while(PLAY.on && my === PLAY.token){
     const tick = performance.now();
     let item;
-    try{ item = await inflight; } catch(e){ if(my===PLAY.token) stopPlay(); break; }
+    try{ item = await inflight; fails = 0; }
+    catch(e){
+      // the server can be busy (background render) — keep trying instead of giving up
+      if(++fails > 10 || my !== PLAY.token){ if(my===PLAY.token) stopPlay(); break; }
+      await sleep(300);
+      inflight = grab(PLAY.t0 + (performance.now() - PLAY.startWall) / 1000);
+      continue;
+    }
     if(!PLAY.on || my !== PLAY.token) break;
     const url = URL.createObjectURL(item.blob);
     const im = new Image();
@@ -524,8 +615,15 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* sound preview: render 540p (with audio) then play it in the viewer */
 async function soundPreview(){
   stopPlay();
-  await startJob("preview");
-  toast("540p render chalu — ready hone par khud play hoga");
+  const st = await ovMovie();
+  if(st.state === "ready" && OV.url){ await playMovie(CUR); toast("sound on · smooth playback"); return; }
+  await ovEnsureMovie();
+  toast("smooth + sound preview ban raha hai — ready hote hi play hoga");
+  const watch = setInterval(async () => {
+    const s2 = await ovMovie();
+    if(s2.state === "ready" && OV.url && !ovVideoOn()){ clearInterval(watch); await playMovie(CUR); }
+    if(s2.state === "error"){ clearInterval(watch); toast("movie fail: " + (s2.message || "")); }
+  }, 2500);
 }
 
 /* ============================================================ preview frame */
@@ -535,13 +633,14 @@ async function refreshFrame(force){
   const wpx = Math.min(900, Math.max(360, Math.round($("#frame").clientWidth || 540)));
   try{
     const r = await fetch("/api/frame", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({t:CUR, width:wpx})});
+      body:JSON.stringify({t:CUR, width:wpx, overlay: !OV.on})});
     const blob = await r.blob();
     if(seq !== frameSeq) return;
     const old = $("#frame").src;
     $("#frame").src = URL.createObjectURL(blob);
     if(old && old.startsWith("blob:")) setTimeout(()=>URL.revokeObjectURL(old), 1500);
     updateCtx();
+    if(typeof ovDraw === "function") ovDraw(CUR);
   }catch(e){}
 }
 function updateCtx(){
@@ -557,11 +656,13 @@ function updateCtx(){
 function stepFrame(d){ setTime(CUR + d * (1/(P.fps||30))); }
 function setTime(t){
   if(PLAY.on) stopPlay();
+  if(typeof ovVideoOn === "function" && ovVideoOn()) ovStopVideo();
   showVideo(false);
   CUR = clamp(t, 0, totalDur());
   const s = $("#scrub"); if(s) s.value = CUR;
   $("#tcur").textContent = f2(CUR);
   clearTimeout(frameSeq.deb); frameSeq.deb = setTimeout(()=>refreshFrame(), 70);
+  if(typeof ovDraw === "function") ovDraw(CUR);
   updateCtx();
 }
 function seekCut(dir){
@@ -1460,6 +1561,10 @@ window.setTime = setTime;
 window.startPlay = startPlay; window.stopPlay = stopPlay; window.togglePlay = togglePlay;
 window.getPLAY = () => PLAY; window.getCUR = () => CUR;
 window.showVideo = showVideo; window.addCaptionAtPlayhead = addCaptionAtPlayhead;
+window.OV = OV; window.ovDraw = ovDraw; window.ovAct = ovAct; window.ovMovie = ovMovie;
+window.playMovie = playMovie; window.ovToggleMode = ovToggleMode; window.ovLayout = ovLayout;
+window.ovSelect = (i, w) => { OV.sel = {kind:"screen", i, word:w}; ovSelBox(); };
+window.ovStopVideo = ovStopVideo; window.ovVideoOn = ovVideoOn; window.ovRect = ovRect;
 
 boot();
 </script>

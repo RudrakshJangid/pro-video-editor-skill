@@ -277,3 +277,18 @@ certainly local/private skills from your own Hermes install:
 
 `OpenMontage/.agents/skills/` (93 bundled skills) also covers `hyperframes`, `hyperframes-cli`,
 `hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes`.
+
+## 1d. Code-quality / UI skills added for the dashboard round (2026-12-29)
+
+Found with the `find-skills` workflow (the skills.sh registry API is not reachable from this
+sandbox, so the search ran against GitHub: `anthropics/skills` and `vercel-labs/agent-skills`),
+installed with `npx skills add <owner/repo> --skill <name> --agent '*' -y`:
+
+| Skill | Source | Why |
+|---|---|---|
+| `skills/webapp-testing` | [anthropics/skills](https://github.com/anthropics/skills) → `webapp-testing` | Playwright-based browser testing: real end-to-end checks, screenshots, console-log capture. Used to verify the dashboard (playback fps, on-video editing, tabs, imports). |
+| `skills/web-design-guidelines` | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) → `web-design-guidelines` | Vercel Web Interface Guidelines snapshot for reviewing UI code (a11y, focus, motion, forms). |
+
+Note: this sandbox has no download path for a Playwright browser bundle, so the tests drive the
+Chromium that ships inside the npm package `@sparticuz/chromium` (extracted to `/tmp/chrom`),
+launched through `playwright` with `executable_path`.

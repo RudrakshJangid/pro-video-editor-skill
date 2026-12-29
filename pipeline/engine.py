@@ -241,6 +241,29 @@ def clean_word(txt):
     punct = t[len(body):] if t.startswith(body) else ""
     return body, punct
 
+def S(p, v=1.0):
+    """Scale an absolute pixel constant by the render scale of this project copy."""
+    return v * p.get("_scale", 1.0)
+
+
+def scaled(p, factor):
+    """A cheap copy of the project rendered at `factor` resolution (used for fast proxies).
+
+    Text sizes are absolute px, so they must shrink with the canvas; everything else in the
+    overlay code is already expressed as a fraction of W/H.  `_scale` covers the leftovers.
+    """
+    ps = json.loads(json.dumps(p, default=str))
+    ps["w"] = int(round(p["w"] * factor / 2) * 2)
+    ps["h"] = int(round(p["h"] * factor / 2) * 2)
+    ps["_scale"] = factor
+    st = ps.setdefault("style", {})
+    st["caption_size"] = max(18, int(round(p.get("style", {}).get("caption_size", 196) * factor)))
+    st["word_gap"] = max(4, int(round(p.get("style", {}).get("word_gap", 34) * factor)))
+    st["caption_offset"] = [int(round(v * factor)) for v in p.get("style", {}).get("caption_offset", [0, 0])]
+    ps["output"] = dict(p.get("output", {}))
+    return ps
+
+
 def screen_tokens(p, sc):
     """words either come from the transcript (w range) or from a free-text screen."""
     if "w" in sc:
@@ -293,7 +316,7 @@ def screen_layout(p, sc):
     return out
 
 
-def layout_block(p, lines, anchor):
+def layout_block(p, lines, anchor, sc=None):
     W, H = p["w"], p["h"]
     gapw = p.get("style", {}).get("word_gap", 34)
     rows = []
@@ -320,7 +343,10 @@ def layout_block(p, lines, anchor):
         r["y"] = y + lh / 2
         r["x0"] = W / 2 - r["total"] / 2
         y += lh
-    off = p.get("style", {}).get("caption_offset", [0, 0])
+    off = list(p.get("style", {}).get("caption_offset", [0, 0]))
+    if sc:
+        o2 = sc.get("off") or [0, 0]
+        off = [off[0] + o2[0], off[1] + o2[1]]
     for r in rows:
         r["x0"] += off[0]; r["y"] += off[1]
     return rows
@@ -366,7 +392,7 @@ def screen_timing(p):
                 t1 = min(t1, tl(p, words[nxt["w"][0]]["s"], iseg, speech_end) - 0.06)
                 break
         t1 = max(t1, t0 + 0.42)
-        rows = layout_block(p, screen_layout(p, sc), sc.get("anchor", "center"))
+        rows = layout_block(p, screen_layout(p, sc), sc.get("anchor", "center"), sc)
         for r in rows:
             for wd, tw in r["items"]:
                 wd["_appear"] = appears.get(wd["i"], t0)
@@ -423,6 +449,7 @@ def _card_bg_build(p, kind):
 
 def render_card(p, cd, t, t0, t1):
     W, H = p["w"], p["h"]
+    k = p.get("_scale", 1.0)
     kind = cd.get("kind", "red")
     dur = max(0.1, t1 - t0)
     prog = clamp((t - t0) / dur, 0, 1)
@@ -434,15 +461,15 @@ def render_card(p, cd, t, t0, t1):
     else:
         a = 1.0
     a = ease_out_cubic(a)
-    slide = int(-60 * (1 - ease_out_cubic(min(1, prog / .18))))
+    slide = int(-60 * k * (1 - ease_out_cubic(min(1, prog / .18))))
     d = ImageDraw.Draw(img)
     if cd.get("kick"):
-        k = tile(p, cd["kick"], "mono", 30, (255, 255, 255, 235), tracking=7.5, shadow=False)
-        img.alpha_composite(k["img"], (int(W / 2 - k["img"].width / 2),
-                                       int(H * .125) + slide + int(-30 * (1 - ease_out_cubic(min(1, prog / .25))))))
+        kt = tile(p, cd["kick"], "mono", max(8, int(30 * k)), (255, 255, 255, 235), tracking=7.5 * k, shadow=False)
+        img.alpha_composite(kt["img"], (int(W / 2 - kt["img"].width / 2),
+                                        int(H * .125) + slide + int(-30 * k * (1 - ease_out_cubic(min(1, prog / .25))))))
     lines = cd.get("lines") or []
     script = set(cd.get("script", []))
-    sizes = 250 if len(lines) <= 2 else 210
+    sizes = int((250 if len(lines) <= 2 else 210) * k)
     ycur = H * .5 - (len(lines) * sizes * 1.02) / 2
     for li, ln in enumerate(lines):
         items, tws = [], []
@@ -454,7 +481,7 @@ def render_card(p, cd, t, t0, t1):
             it = tile(p, txt, kf, sz, PALETTE["cream"] if not is_s else PALETTE["white"],
                       tracking=0 if is_s else -sz * .05, stroke=0, wght=700 if is_s else None)
             items.append(it); tws.append(it["img"].width)
-        gap = 14
+        gap = max(2, int(14 * k))
         total = sum(tws) + gap * (len(items) - 1)
         sc_ = min(1.0, (W * .88) / total)
         x = W / 2 - total * sc_ / 2
@@ -468,20 +495,22 @@ def render_card(p, cd, t, t0, t1):
                 if al < 250:
                     au = im.split()[3].point(lambda v: int(v * al / 255))
                     im = im.copy(); im.putalpha(au)
-                oy = int((1 - ease_out_cubic(lp)) * 34)
+                oy = int((1 - ease_out_cubic(lp)) * 34 * k)
                 img.alpha_composite(im, (int(x - it["pad"] * sc_), int(ycur + oy)))
             x += it["img"].width * sc_ + gap * sc_
         ycur += sizes * 1.02
     if cd.get("footer"):
-        ft = tile(p, cd["footer"], "mono", 25, (255, 255, 255, 170), tracking=5.0, shadow=False)
+        ft = tile(p, cd["footer"], "mono", max(7, int(25 * k)), (255, 255, 255, 170), tracking=5.0 * k, shadow=False)
         img.alpha_composite(ft["img"], (int(W / 2 - ft["img"].width / 2), int(H * .845)))
-    lw = int(150 * ease_out_cubic(min(1, prog / .3)))
+    lw = int(150 * k * ease_out_cubic(min(1, prog / .3)))
+    lwd = max(1, int(2 * k)); ins = int(40 * k)
     if lw > 4:
-        d.line([W / 2 - lw, H * .80, W / 2 - 40, H * .80], fill=(255, 255, 255, 120), width=2)
-        d.line([W / 2 + 40, H * .80, W / 2 + lw, H * .80], fill=(255, 255, 255, 120), width=2)
-    for (mx, my) in ((56, 56), (W - 56, 56), (56, H - 56), (W - 56, H - 56)):
-        d.line([mx - 9, my, mx + 9, my], fill=(255, 255, 255, 110), width=2)
-        d.line([mx, my - 9, mx, my + 9], fill=(255, 255, 255, 110), width=2)
+        d.line([W / 2 - lw, H * .80, W / 2 - ins, H * .80], fill=(255, 255, 255, 120), width=lwd)
+        d.line([W / 2 + ins, H * .80, W / 2 + lw, H * .80], fill=(255, 255, 255, 120), width=lwd)
+    m = int(56 * k); cr = int(9 * k)
+    for (mx, my) in ((m, m), (W - m, m), (m, H - m), (W - m, H - m)):
+        d.line([mx - cr, my, mx + cr, my], fill=(255, 255, 255, 110), width=lwd)
+        d.line([mx, my - cr, mx, my + cr], fill=(255, 255, 255, 110), width=lwd)
     if kind == "end":
         for s_i, s_txt in enumerate(cd.get("script", [])):
             sp = clamp((prog - 0.30 - s_i * .08) / .18, 0, 1)
@@ -514,11 +543,12 @@ def gfx_chart_down(p, t, dur):
                     y0 + (y1 - y0) * (u ** 1.15) + math.sin(u * 17 + 1.2) * 10 + rnd.uniform(-7, 7) * (1 - u)))
     cut = int(len(pts) * prog)
     if cut > 1:
-        d.line(pts[:cut], fill=(255, 60, 50, 210), width=7, joint="curve")
-        d.ellipse([pts[cut - 1][0] - 9, pts[cut - 1][1] - 9, pts[cut - 1][0] + 9, pts[cut - 1][1] + 9],
+        d.line(pts[:cut], fill=(255, 60, 50, 210), width=max(1, int(7 * p.get("_scale", 1.0))), joint="curve")
+        d.ellipse([pts[cut - 1][0] - S(p, 9), pts[cut - 1][1] - S(p, 9), pts[cut - 1][0] + S(p, 9), pts[cut - 1][1] + S(p, 9)],
                   fill=(255, 240, 235, 240))
-    for xx in range(x0, x1, 26):
-        d.line([xx, y0 - 26, xx + 12, y0 - 26], fill=(255, 255, 255, 60), width=2)
+    for xx in range(x0, x1, max(4, int(26 * p.get("_scale", 1.0)))):
+        d.line([xx, y0 - S(p, 26), xx + S(p, 12), y0 - S(p, 26)], fill=(255, 255, 255, 60),
+               width=max(1, int(2 * p.get("_scale", 1.0))))
     return layer
 
 def gfx_chart_swap(p, t, dur):
@@ -643,8 +673,17 @@ def overlay_frame(p, t, with_brand=True):
                               stroke=2 if (wd["kind"] == "display" and not p.get("_cheap")) else 0,
                               wght=700 if wd["kind"] == "script" else None)
                     img = it["img"]
-                    s = (0.86 + 0.14 * ease_out_back(age / 0.17)) * r["scale"]
-                    al = clamp(age / 0.07, 0, 1) * clamp((t1 - t) / 0.12, 0, 1)
+                    anim = sc.get("anim", "pop")
+                    if anim == "none":
+                        s = 1.0
+                    elif anim == "fade":
+                        s = 1.0
+                    elif anim == "slide":
+                        s = 1.0
+                    else:
+                        s = 0.86 + 0.14 * ease_out_back(age / 0.17)
+                    s *= r["scale"]
+                    al = clamp(age / (0.22 if anim == "fade" else 0.07), 0, 1) * clamp((t1 - t) / 0.12, 0, 1)
                     if al <= 0.01:
                         x += adv
                         continue
@@ -654,7 +693,8 @@ def overlay_frame(p, t, with_brand=True):
                     if al < .995:
                         img = img.copy()
                         img.putalpha(img.split()[3].point(lambda v: int(v * al)))
-                    drift = -8 * clamp(age / 0.9, 0, 1)
+                    drift = -8 * clamp(age / 0.9, 0, 1) + (34 * (1 - ease_out_cubic(clamp(age / 0.28, 0, 1)))
+                                                           if sc.get("anim") == "slide" else 0)
                     frame.alpha_composite(img, (int(x + (tw - img.width) / 2),
                                                 int(r["y"] - img.height / 2 + drift)))
                     x += adv
@@ -1075,6 +1115,168 @@ def render_overlay_range(p, out_dir, lo, hi, progress=None):
         if progress and f % 50 == 0:
             progress((f - f0) / max(1, f1 - f0))
     return n
+
+def overlay_graphics(p, t, width=None):
+    """Only the motion graphics / flashes of a frame, transparent elsewhere.
+
+    The dashboard draws captions as DOM text; graphics stay raster, so it overlays this
+    PNG while paused to show charts, arrows and the ticker exactly as they render.
+    """
+    W, H = p["w"], p["h"]
+    iseg, speech_end = tl_map(p)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for g in p.get("graphics", []):
+        g0, g1 = tl(p, g["t0"], iseg, speech_end), tl(p, g["t1"], iseg, speech_end)
+        if g0 <= t < g1 and g.get("type") in GFX:
+            layer.alpha_composite(GFX[g["type"]](p, t - g0, g1 - g0))
+    for fl in p.get("flashes", []):
+        ft = tl(p, fl["t"], iseg, speech_end)
+        if ft <= t < ft + fl.get("dur", .08):
+            a = int(fl.get("a", 190) * ((1 - (t - ft) / fl["dur"]) ** .7))
+            layer.alpha_composite(Image.new("RGBA", (W, H), tuple(fl.get("color", [255, 255, 255])) + (a,)))
+    if width and width < W:
+        layer = layer.resize((int(width), int(round(width * H / W))), Image.BILINEAR)
+    return layer
+
+
+def card_boxes(p, cd):
+    """Line boxes of a card, normalised — mirrors the maths in render_card()."""
+    W, H = p["w"], p["h"]
+    lines = cd.get("lines") or []
+    script = set(cd.get("script", []))
+    kind = cd.get("kind", "red")
+    sizes = 250 if len(lines) <= 2 else 210
+    ycur = H * .5 - (len(lines) * sizes * 1.02) / 2
+    out = []
+    for li, ln in enumerate(lines):
+        tws = []
+        for word in ln:
+            is_s = (word in script) or (" ".join(ln) in script) or (kind == "end" and li > 0)
+            txt = word.lower() if is_s else word.upper()
+            sz = int(sizes * (.62 if is_s else 1.0))
+            f = font(p, "script" if is_s else "display", sz, 700 if is_s else None)
+            tws.append(f.getlength(txt))
+        gap = 14
+        total = sum(tws) + gap * (len(tws) - 1)
+        scale = min(1.0, (W * .88) / total)
+        out.append(dict(line=li, x=(W / 2 - total * scale / 2) / W, y=ycur / H,
+                        w=total * scale / W, h=sizes * 1.02 / H, scale=scale))
+        ycur += sizes * 1.02
+    return out
+
+
+def layout_at(p, t):
+    """What is on screen at time t: caption word boxes, card, brand, graphics."""
+    W, H = p["w"], p["h"]
+    iseg, speech_end = tl_map(p)
+    res = {"t": t, "w": W, "h": H, "duration": total_duration(p),
+           "screen": None, "card": None, "brand": None, "graphics": []}
+    for g in p.get("graphics", []):
+        g0, g1 = tl(p, g["t0"], iseg, speech_end), tl(p, g["t1"], iseg, speech_end)
+        res["graphics"].append(dict(type=g.get("type"), t0=g0, t1=g1, on=(g0 <= t < g1)))
+    cards = [(tl(p, c["t0"], iseg, speech_end), tl(p, c["t1"], iseg, speech_end), c)
+             for c in p.get("cards", [])]
+    card_on = None
+    for (c0, c1, cd) in cards:
+        if c0 <= t < c1:
+            card_on = (c0, c1, cd)
+    if card_on:
+        c0, c1, cd = card_on
+        res["card"] = dict(idx=p.get("cards", []).index(cd), t0=c0, t1=c1, cfg=cd,
+                           boxes=card_boxes(p, cd))
+    else:
+        for si, (t0, t1, sc, rows) in enumerate(screen_timing(p)):
+            if not (t0 <= t < t1):
+                continue
+            gapw = p.get("style", {}).get("word_gap", 34)
+            words = []
+            for ri, r in enumerate(rows):
+                x = r["x0"]
+                for wd, tw in r["items"]:
+                    adv = (tw + gapw) * r["scale"]
+                    words.append(dict(i=wd["i"], text=wd["text"], suffix=wd.get("suffix", ""),
+                                      kind=wd["kind"], size=wd["size"], color=list(wd["color"]),
+                                      tracking=wd["tracking"], appear=wd.get("_appear", t0),
+                                      x=x / W, y=r["y"] / H, w=tw * r["scale"] / W,
+                                      adv=adv / W, h=wd["size"] * r["scale"] / H, line=ri))
+                    x += adv
+            res["screen"] = dict(idx=si, t0=t0, t1=t1, rows=len(rows), words=words,
+                                 cfg={k: v for k, v in sc.items() if k in
+                                      ("anchor", "scale", "small", "anim", "off", "emph", "script",
+                                       "big", "lines", "w", "text", "t0", "t1", "hold", "shift")})
+            break
+    b = p.get("brand", {})
+    if b.get("handle"):
+        res["brand"] = dict(text=b["handle"], position=b.get("position", "tr"),
+                            opacity=b.get("opacity", .75))
+    return res
+
+
+# ------------------------------------------------------------------ parallel overlay render
+_OV = {}
+
+
+def _ov_init(path):
+    with open(path) as f:
+        _OV["p"] = json.load(f)
+
+
+def _ov_chunk(args):
+    f0, f1, out_dir = args
+    p = _OV["p"]; fps = p["fps"]
+    for f in range(f0, f1):
+        overlay_frame(p, f / fps).save(os.path.join(out_dir, "%05d.png" % f), compress_level=1)
+    return f1 - f0
+
+
+def render_overlay_par(p, out, progress=None, workers=2):
+    from concurrent.futures import ProcessPoolExecutor
+    os.makedirs(out, exist_ok=True)
+    fps = p["fps"]
+    n = int(round(total_duration(p) * fps))
+    if n <= 0:
+        return 0
+    step = max(24, n // (workers * 4))
+    chunks = [(f0, min(n, f0 + step), out) for f0 in range(0, n, step)]
+    tmp = os.path.join(out, "_project.json")
+    with open(tmp, "w") as f:
+        json.dump(p, f, default=str)
+    done = 0
+    with ProcessPoolExecutor(max_workers=workers, initializer=_ov_init, initargs=(tmp,)) as ex:
+        for _ in ex.map(_ov_chunk, chunks):
+            done += 1
+            if progress:
+                progress(done / len(chunks))
+    return n
+
+
+def build_playback(p, out_path, width=480, progress=None, workers=2):
+    """Render a small, fast, *with audio* copy of the timeline for smooth playback.
+
+    Renders the overlay at playback resolution (no 1080 intermediate), mixes the full audio
+    bed, and encodes with ultrafast/CRF24 — the result plays at full frame rate in the browser.
+    """
+    import tempfile, shutil
+    factor = float(width) / p["w"]
+    ps = scaled(p, factor)
+    ovdir = tempfile.mkdtemp(prefix="playov_")
+    try:
+        render_overlay_par(ps, ovdir, progress=(lambda f: progress and progress(0.06 + .52 * f)),
+                           workers=workers)
+        wav = os.path.join(ovdir, "mix.wav")
+        if (p.get("audio") or {}).get("mode") == "clip":
+            build_audio_clip(p, wav)
+        else:
+            build_audio(p, wav)
+        if progress:
+            progress(.62)
+        build_video(ps, out_path, ovdir, wav, with_overlay=True,
+                    size=(ps["w"], ps["h"]), crf=24, preset="ultrafast", fast=True,
+                    progress=(lambda f: progress and progress(.63 + .37 * f)))
+    finally:
+        shutil.rmtree(ovdir, ignore_errors=True)
+    return out_path
+
 
 # ------------------------------------------------------------------ final video
 def build_video(p, out_path, overlay_dir, audio_path=None, with_overlay=True,

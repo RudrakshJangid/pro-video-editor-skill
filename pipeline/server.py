@@ -224,6 +224,182 @@ def render_overlay(p, out, progress=None, workers=2):
     return n
 
 
+
+# ------------------------------------------------------------------ smooth playback movie
+# A small copy of the timeline *without* the text overlay (video + audio only).  The dashboard
+# draws captions/cards on top in the browser, so playback is a normal 30 fps <video> with sound
+# and text edits never need a re-render.  Cached by (picture key, audio key).
+PLAY_DIR = os.path.join(CACHE_DIR, "play")
+PLAY_W = 540
+
+
+def _base_key(p):
+    h = hashlib.sha1()
+    h.update(json.dumps([p.get(k) for k in ("segments", "grade", "preroll", "endcard", "fps", "w", "h")],
+                        sort_keys=True, default=str).encode())
+    for sp in [E.src_path(p, i) for i in range(len(E.sources(p)))]:
+        try:
+            st = os.stat(sp)
+            h.update(f"{sp}:{st.st_size}:{int(st.st_mtime)}".encode())
+        except OSError:
+            h.update(sp.encode())
+    return h.hexdigest()[:16]
+
+
+def _audio_key(p):
+    q = dict(audio=p.get("audio"), sfx=p.get("sfx"), pop_files=p.get("pop_files"),
+             words=[[w["s"], w["e"]] for w in p.get("words", [])],
+             screens=[{k: s.get(k) for k in ("w", "emph", "t0", "t1", "shift", "hold")}
+                      for s in p.get("screens", [])],
+             segments=[{k: s.get(k) for k in ("i", "o", "src")} for s in p.get("segments", [])],
+             cards=[{k: c.get(k) for k in ("t0", "t1", "kind", "id")} for c in p.get("cards", [])],
+             brand=p.get("brand"), preroll=p.get("preroll"), endcard=p.get("endcard"))
+    return hashlib.sha1(json.dumps(q, sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+
+class Movie:
+    """Background builder for the smooth playback copy."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.state = {"state": "idle", "progress": 0.0, "url": None, "key": None,
+                      "message": "", "width": PLAY_W, "pkey": None, "akey": None}
+        self.thread = None
+        self.gen = 0
+
+    def status(self):
+        with self.lock:
+            return dict(self.state)
+
+    def ensure(self, p, width=PLAY_W):
+        """Return current status; kick off a build when the cache is stale."""
+        os.makedirs(PLAY_DIR, exist_ok=True)
+        bk, ak = _base_key(p), _audio_key(p)
+        key = f"{bk}_{ak}"
+        out = os.path.join(PLAY_DIR, f"play_{key}.mp4")
+        with self.lock:
+            self.state["pkey"], self.state["akey"] = bk, ak
+            if os.path.exists(out) and os.path.getsize(out) > 10000:
+                self.state.update(state="ready", progress=1.0, url=f"/play/{os.path.basename(out)}",
+                                  key=key, message="ready")
+                return dict(self.state)
+            if self.state.get("key") == key and self.state.get("state") in ("rendering", "queued"):
+                return dict(self.state)
+            self.state.update(key=key, state="queued", progress=0.0, message="queued", url=None)
+            self.gen += 1
+            gen = self.gen
+        snap = json.loads(json.dumps(p, default=str))
+        t = threading.Thread(target=self._build, args=(snap, bk, ak, key, gen, width), daemon=True)
+        t.start()
+        with self.lock:
+            self.thread = t
+            return dict(self.state)
+
+    def _set(self, **kw):
+        with self.lock:
+            self.state.update(kw)
+
+    def _build(self, p, bk, ak, key, gen, width):
+        try:
+            os.makedirs(PLAY_DIR, exist_ok=True)
+            base = os.path.join(PLAY_DIR, f"base_{bk}_{width}.mp4")
+            wav = os.path.join(PLAY_DIR, f"aud_{ak}.wav")
+            out = os.path.join(PLAY_DIR, f"play_{key}.mp4")
+            self._set(state="rendering", progress=0.02, message="picture")
+            alive = lambda: gen == self.gen
+            if not (os.path.exists(base) and os.path.getsize(base) > 10000):
+                ps = E.scaled(p, width / p["w"])
+                tmp = base + ".tmp.mp4"
+                E.build_video(ps, tmp, None, None, with_overlay=False, size=(ps["w"], ps["h"]),
+                              crf=26, preset="ultrafast", fast=True,
+                              progress=lambda f: alive() and self._set(progress=0.02 + 0.68 * f))
+                os.replace(tmp, base)
+            if not alive():
+                return
+            self._set(progress=0.72, message="audio")
+            if not (os.path.exists(wav) and os.path.getsize(wav) > 10000):
+                tmpw = wav + ".tmp.wav"
+                if (p.get("audio") or {}).get("mode") == "clip":
+                    E.build_audio_clip(p, tmpw)
+                else:
+                    E.build_audio(p, tmpw)
+                os.replace(tmpw, wav)
+            if not alive():
+                return
+            self._set(progress=0.9, message="muxing")
+            tmpm = out + ".tmp.mp4"
+            gain = (p.get("audio") or {}).get("master_gain_db", 4.2)
+            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", base, "-i", wav,
+                            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                            "-af", f"volume={gain}dB,alimiter=limit=0.97",
+                            "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+                            "-movflags", "+faststart", "-shortest", tmpm], check=True)
+            os.replace(tmpm, out)
+            # keep the cache small
+            keep = {os.path.basename(out), os.path.basename(base), os.path.basename(wav)}
+            for f in os.listdir(PLAY_DIR):
+                fp = os.path.join(PLAY_DIR, f)
+                if f not in keep and (f.startswith("play_") or f.startswith("base_") or f.startswith("aud_")):
+                    try:
+                        if time.time() - os.path.getmtime(fp) > 900:
+                            os.remove(fp)
+                    except OSError:
+                        pass
+            self._set(state="ready", progress=1.0, url=f"/play/{os.path.basename(out)}",
+                      message="ready")
+        except Exception as e:
+            self._set(state="error", progress=0.0, message=str(e)[:300])
+            traceback.print_exc()
+
+
+MOVIE = Movie()
+
+
+@app.post("/api/play/movie")
+async def play_movie(request: Request):
+    body = await request.json() if await request.body() else {}
+    p = load_project()
+    return MOVIE.ensure(p, int(body.get("width", PLAY_W)))
+
+
+@app.get("/api/play/movie")
+def play_movie_status():
+    p = load_project()
+    st = MOVIE.status()
+    if st.get("pkey") is None and st.get("state") == "idle":
+        st = MOVIE.ensure(p)
+    return st
+
+
+@app.post("/api/layout")
+async def layout(request: Request):
+    body = await request.json() if await request.body() else {}
+    p = load_project()
+    return E.layout_at(p, float(body.get("t", 0)))
+
+
+@app.get("/play/{name}")
+def get_play(name: str):
+    path = os.path.join(PLAY_DIR, os.path.basename(name))
+    if not os.path.isfile(path):
+        raise HTTPException(404, "no such movie")
+    return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/ovl.js")
+def get_ovl():
+    return FileResponse(os.path.join(HERE, "ui", "ovl.js"), media_type="application/javascript",
+                        headers={"Cache-Control": "no-store"})
+
+
+@app.get("/fonts/{name}")
+def get_font(name: str):
+    path = os.path.join(HERE, "assets", "fonts", os.path.basename(name))
+    if not os.path.isfile(path):
+        raise HTTPException(404, "no font")
+    return FileResponse(path, media_type="font/ttf", headers={"Cache-Control": "max-age=86400"})
+
+
 # ------------------------------------------------------------------ player (live preview)
 class Player:
     """Continuous silent playback of the timeline (real-time, drops frames when busy)."""
@@ -566,8 +742,13 @@ async def frame(request: Request):
     t = float(body.get("t", 0))
     width = int(body.get("width", 540))
     fast = bool(body.get("fast", True))
+    kids = body.get("overlay", True)                       # False -> bare video frame
+    if body.get("graphics_only"):
+        im = E.overlay_graphics(p, t, width)
+        buf = io.BytesIO(); im.save(buf, "PNG")
+        return Response(content=buf.getvalue(), media_type="image/png")
     if fast:
-        im = E.fast_frame(p, t, width, with_overlay=bool(body.get("overlay", True)))
+        im = E.fast_frame(p, t, width, with_overlay=bool(kids))
     else:
         im = E.preview_frame(p, t, width, with_overlay=bool(body.get("overlay", True)))
     buf = io.BytesIO()
