@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 157 skills.**
+**Total: 165 skills.**
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -294,3 +294,11 @@ local Whisper, or OpenAI).
 - Runtime needs on PATH: `ffmpeg`, `ffprobe`, and `yt-dlp` (YouTube URLs only).
   Audio backend: set `GEMINI_API_KEY` / `OPENAI_API_KEY`, or install whisper.cpp for local.
 - Tests: `npx vitest run` in `mcp-server/` — 179/179 pass.
+
+## 1f. GSAP AI skills (2026-12-29)
+
+Source: [greensock/gsap-skills](https://github.com/greensock/gsap-skills) (MIT, commit `aed9cfd`).
+Eight skills vendored as `skills/gsap-<name>/SKILL.md`: `gsap-core`, `gsap-timeline`,
+`gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`, `gsap-performance`,
+`gsap-frameworks`. The upstream MIT license is kept in `skills/gsap-core/LICENSE-gsap-skills`.
+The upstream `llms.txt` index and `examples/` are not copied.
