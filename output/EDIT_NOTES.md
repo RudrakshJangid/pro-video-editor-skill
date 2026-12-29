@@ -1,0 +1,39 @@
+# "2 STOCKS SOLD" — kinetic reel (BARSOL-style)
+
+**Raw clip:** `lv_0_20231223114159.mp4` (1080x1920, 30 fps, 53.6 s, English talking head)
+**Reference:** `Reference.mp4` (@BARSOLMEDIA reel — beat-cut interview, stacked kinetic type,
+red/black cards, film grain grade, SFX-driven transitions)
+**Output:** 1080x1920 · 30 fps · 51.4 s · H.264 CRF 19 · AAC 192 k · -13.8 LUFS · ~5.3 Mbps
+
+| File | Music |
+|---|---|
+| `REEL_2_STOCKS_SOLD_musicA.mp4` | *Cutting It Close* – DJ Freedem (dark, half-time — the pick) |
+| `REEL_2_STOCKS_SOLD_musicB.mp4` | *The Itch (Instrumental)* – NEFFEX (driving) |
+
+## What was done (reference-matched)
+
+1. **Transcript + word timings** — Whisper (small, int8) on the raw audio, 184 words,
+   verified against the finished mix (median caption offset 0.02 s).
+2. **Cut** — 36 shots, silence trimmed (53.6 s → 48.2 s of speech), every cut on a phrase
+   boundary, cold-open title card + end card added (51.4 s total).
+3. **Reframe** — per-shot punch-ins 1.0x → 1.98x, slow drift, mirror flips, 2-frame
+   shake on the hammer lines, one split-screen beat ("MARKET DOESN'T CARE").
+4. **Looks** — cinematic teal/warm grade (crushed blacks, vignette, grain) + per-shot
+   variants: mono, red duotone, punch, RGB-glitch.
+5. **Kinetic type** — Anton (condensed 0.86, tight tracking) + Caveat marker script +
+   Space Mono micro-labels; word-by-word pops, 33 caption screens, 8 full-frame cards,
+   hand-built ticker / falling-chart / "You bought here" / split-divider graphics.
+6. **Sound** — voiceover chain (HPF, EQ, compressor, de-esser, limiter), music ducked
+   -13 dB under speech with 8 ms attack / 320 ms release, music "drop" at 43.3 s,
+   **your SFX kit** placed on every cut (whooshes, impacts, subs, risers, word clicks).
+
+## Swap music / re-render
+
+Everything is data-driven in `pipeline/` (`plan.py` = EDL, `render_overlay.py` = type layer,
+`build.py` = ffmpeg compose, `audio.py` = mix). Re-render = edit `MUSIC_CANDS` + segment list,
+then rebuild. Absolute paths in the scripts point at `/home/user/work/…` (session workspace).
+
+## Notes
+
+- Captions use the speaker's own words — no claims or numbers were invented.
+- No handle/watermark was burned in; tell me the @handle and it goes on top-right in one pass.
