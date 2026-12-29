@@ -157,3 +157,32 @@ me aayega). Graphics (chart/arrow/ticker) raster hote hain — pause karte hi wo
   Captions expose anchor, shift/hold, in/out, size ×, small, offset X/Y, animation (pop/fade/slide/none) and
   per-word red emphasis; Cards expose kind/text/script/kicker/footer/in-out; FX exposes type, timing, x/y/w;
   Audio exposes music start/gain/duck/drop, voice gain/presence/comp, and per-SFX time/gain/pan (add/delete).
+
+## Apne laptop par chalana (asli browser ke liye)
+
+Arena preview ke andar app chalta hai, lekin **apne browser tab / fullscreen** me chalane ke liye locally
+chalana sabse aasan hai — koi build step nahi, sirf Python + ffmpeg:
+
+```bash
+git clone https://github.com/RudrakshJangid/pro-video-editor-skill
+cd pro-video-editor-skill
+git checkout arena/d71342bc-pro-video-editor-skill
+
+mkdir -p pipeline/media          # raw footage yahan rakho
+cp /path/to/lv_0_20231223114159.mp4 pipeline/media/
+
+bash pipeline/serve.sh           # chahe to: PORT=8080 OPEN=1 bash pipeline/serve.sh
+# → http://localhost:7860  (same wifi pe http://<lan-ip>:7860 bhi print hota hai)
+```
+
+Zaroorat: `python3` (3.10+), `ffmpeg`. Pehli baar me serve.sh khud `requirements.txt` install kar leta hai
+(fastapi, uvicorn, pillow, numpy).
+
+**Media kahan dhoondhta hai server:** `pipeline/media/`, repo ka `output/`, `google_drive/`,
+`/home/user/work`. Raw clip nahi mila to dashboard khul jayega par preview khaali rahega — clip
+`pipeline/media/` me daal ke page refresh karo.
+
+**Browser shortcuts:** `F` focus mode (video pura window) · `Esc` wapas · `⤢` real fullscreen · `T`
+timeline hide/show · `Z` zoom (fit → 130% → 170%) · `space` play/pause · `Ctrl+Z` undo.
+
+Rendered files `output/` me girte hain (repo me pehle se couple of HD exports hain).
