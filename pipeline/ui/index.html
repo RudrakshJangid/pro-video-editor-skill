@@ -21,7 +21,7 @@
   ::-webkit-scrollbar-track{background:transparent}
 
   /* ---------- top bar ---------- */
-  .topbar{display:flex;align-items:center;gap:8px;height:46px;padding:0 10px;overflow-x:auto;
+  .topbar{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;overflow-x:auto;
     background:linear-gradient(#141418,#0f0f12);border-bottom:1px solid var(--line);position:relative;z-index:30}
   .brand{display:flex;align-items:center;gap:7px;font-weight:800;font-size:12px;letter-spacing:.17em;
     text-transform:uppercase;white-space:nowrap}
@@ -60,8 +60,27 @@
   input[type=text]{font-size:13px}
 
   /* ---------- workspace ---------- */
-  .ws{display:grid;grid-template-columns:minmax(360px,1fr) 392px;gap:1px;background:var(--line);
-    height:calc(100vh - 46px)}
+  .ws{display:grid;grid-template-columns:minmax(320px,1fr) 404px;gap:1px;background:var(--line);
+    height:calc(100vh - 44px)}
+  /* focus mode: video full window, timeline floats over the bottom edge */
+  body.focus .topbar{height:0;overflow:hidden;border:0;padding:0;opacity:0}
+  body.focus .ws{grid-template-columns:1fr;height:100vh}
+  body.focus .insp{display:none}
+  body.focus .viewer{height:100vh}
+  body.focus .tl{position:fixed;left:0;right:0;bottom:0;height:216px;z-index:40;
+    background:#0b0b0ee6;backdrop-filter:blur(6px);border-top:1px solid var(--line2);
+    transition:transform .18s ease, opacity .18s ease}
+  body.focus.tloff .tl{transform:translateY(100%);opacity:0;pointer-events:none}
+  body.focus .transport{position:fixed;left:0;right:0;bottom:216px;z-index:41;
+    background:#0d0d11e0;backdrop-filter:blur(6px);border-top:1px solid var(--line2)}
+  body.focus.tloff .transport{bottom:0}
+  body.focus .stage{padding:0}
+  body.focus .stage img,body.focus .stage video{left:0;top:0;right:0;bottom:0;
+    width:100%;height:100%;border-radius:0;box-shadow:none}
+  #zoomchip{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;color:var(--dim);
+    border:1px solid var(--line);border-radius:6px;padding:2px 7px;cursor:pointer;white-space:nowrap}
+  #zoomchip:hover{color:var(--txt);border-color:#3a3a44}
+  .stage.zoomed{overflow:auto;display:block}
   .col{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
   .panel{background:var(--panel);border:0;display:flex;flex-direction:column;min-height:0}
   .phead{display:flex;align-items:center;gap:8px;height:31px;padding:0 10px;
@@ -139,19 +158,27 @@
   .transport .tc b{color:var(--txt)}
   .scrub{flex:1}
 
-  /* ---------- timeline ---------- */
-  .tl{flex:0 0 auto;height:184px}
+  /* ---------- timeline (all tracks) ---------- */
+  .tl{flex:0 0 auto;height:216px}
   .tlscroll{flex:1 1 auto;overflow:auto;background:#0c0c0e;position:relative}
   .tlcontent{position:relative;min-width:100%}
   .ruler{height:20px;border-bottom:1px solid var(--line);position:relative;background:#0e0e11;
     font-size:9px;color:var(--dim2);font-variant-numeric:tabular-nums}
   .ruler span{position:absolute;top:4px;transform:translateX(2px);border-left:1px solid #2a2a31;padding-left:3px;height:16px}
-  .track{position:relative;height:46px;border-bottom:1px solid #1a1a1f}
-  .track.caps{height:26px}
-  .track.cards{height:22px}
-  .tlabel{position:absolute;left:4px;top:2px;font-size:8px;letter-spacing:.12em;color:#4a4d55;
-    text-transform:uppercase;z-index:2;pointer-events:none}
-  .clip{position:absolute;top:3px;height:40px;border-radius:5px;overflow:hidden;cursor:pointer;
+  .trow{position:relative;border-bottom:1px solid #17171c;display:flex;align-items:stretch}
+  .trow:hover{background:#101014}
+  .trow .tname{position:sticky;left:0;z-index:6;flex:0 0 var(--gut,54px);width:var(--gut,54px);
+    background:#0e0e11;border-right:1px solid var(--line);font-size:8.5px;letter-spacing:.06em;
+    color:#767a84;text-transform:uppercase;display:flex;align-items:center;justify-content:center;
+    white-space:nowrap;overflow:hidden;padding:0 2px}
+  .trow .tlane{position:relative;flex:1 1 auto;min-width:0}
+  .trow.h30 .tlane,.trow.h30{height:30px}
+  .trow.h46 .tlane,.trow.h46{height:46px}
+  .trow.h22 .tlane,.trow.h22{height:22px}
+  .trow.h18 .tlane,.trow.h18{height:18px}
+  .trow.h16 .tlane,.trow.h16{height:16px}
+  .trow.off .tname{color:#2f3138}
+  .clip{position:absolute;top:2px;height:40px;border-radius:5px;overflow:hidden;cursor:pointer;
     border:1px solid #33333c;background:#1b1b21}
   .clip img{width:100%;height:100%;object-fit:cover;opacity:.5;display:block;pointer-events:none}
   .clip .n{position:absolute;left:4px;top:2px;font-size:9px;font-weight:700;color:#ffffffcc;
@@ -164,11 +191,23 @@
     padding:0 4px;line-height:16px;text-overflow:ellipsis}
   .capblk.txt{background:#3d2f4e;border-color:#55406b}
   .capblk.sel{border-color:var(--red2)}
-  .cardblk{position:absolute;top:4px;height:14px;border-radius:3px;background:var(--red);
-    opacity:.72;cursor:pointer;border:1px solid #ff6a5c}
+  .cardblk{position:absolute;top:3px;height:15px;border-radius:3px;background:var(--red);
+    opacity:.72;cursor:grab;border:1px solid #ff6a5c}
+  .gfxblk{position:absolute;top:2px;height:14px;border-radius:3px;cursor:grab;
+    background:#1f3a2c;border:1px solid #2e6b4c;color:#8fe0b4;font-size:9px;padding:0 4px;
+    line-height:12px;white-space:nowrap;overflow:hidden}
+  .audbar{position:absolute;top:2px;height:12px;border-radius:3px;cursor:grab;overflow:hidden;
+    font-size:8.5px;line-height:12px;padding:0 4px;white-space:nowrap;
+    background:linear-gradient(90deg,#20344a,#274b6b);border:1px solid #35618c;color:#a9cbe8}
+  .audbar.sfx{background:#3a2a44;border-color:#5c4070;color:#d7bde8}
+  .audbar .dr{position:absolute;top:0;bottom:0;width:2px;background:#ffb84d}
+  .tlbar.dragging{opacity:.85}
   .cardblk.end{background:#555a66;border-color:#777d8c}
   .playhead{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--red2);z-index:9;
     pointer-events:none}
+  .tlpage{position:relative}
+  .tlhead{display:flex;align-items:center;gap:6px;padding:0 8px;height:31px;background:var(--panel2);
+    border-bottom:1px solid var(--line);flex:0 0 auto}
   .playhead:before{content:"";position:absolute;left:-5px;top:0;border:4px solid transparent;
     border-top-color:var(--red2)}
 
@@ -261,9 +300,12 @@
   @media(max-width:960px){
     body{overflow:auto}
     .ws{grid-template-columns:1fr;height:auto}
-    .viewer .stage{height:44vh}
-    .tl{height:170px}
+    .viewer .stage{height:52vh}
+    .tl{height:216px}
     .insp{min-height:60vh}
+  }
+  @media(min-width:1700px){
+    .ws{grid-template-columns:minmax(420px,1fr) 440px}
   }
 </style>
 </head>
@@ -295,6 +337,9 @@
         <h3>Composition</h3>
         <span class="chip" id="shotchip" style="padding:1px 6px">—</span>
         <div class="grow"></div>
+        <span id="zoomchip" onclick="cycleZoom()" title="Video zoom: fit / 130% / 170% (Z)">fit</span>
+        <button class="sm ghost" onclick="toggleFocus()" title="Focus mode — poora screen (F)">⛶ focus</button>
+        <button class="sm ghost" onclick="goFullscreen()" title="Browser fullscreen">⤢</button>
         <button class="sm ghost" id="modebtn" onclick="ovToggleMode()" title="Text layer (on-video edit) ⇄ exact render">⚡ text</button>
         <button class="sm ghost" id="safebtn" onclick="toggleSafe()" title="Safe margins">⊞ safe</button>
         <button class="sm ghost" onclick="refreshFrame(true)" title="Frame refresh (r)">⟳</button>
@@ -320,26 +365,30 @@
         <button class="icon sm" onclick="seekCut(1)" title="Next cut (])">▶|</button>
         <span class="tc"><b id="tcur">0.00</b> / <span id="ttot">0.00</span> s</span>
         <input class="scrub" type="range" id="scrub" min="0" max="50" step="0.0333" value="0">
+        <button class="icon sm ghost" onclick="toggleFocus()" title="Focus mode (F)">⛶</button>
+        <button class="icon sm ghost" onclick="toggleTimeline()" title="Timeline dikhao/chhupao (T)">▤</button>
       </div>
     </section>
 
     <section class="panel tl">
-      <div class="phead">
-        <h3>Timeline</h3>
+      <div class="tlhead">
+        <h3 style="margin:0;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)">Timeline</h3>
+        <span class="mono" id="tlinfo" style="font-size:10px;color:var(--dim2)"></span>
         <div class="grow"></div>
         <button class="sm" onclick="addClipModal()" title="Naya clip add karo (purani video bhi chalegi)">＋ clip</button>
         <button class="sm" onclick="splitAtPlayhead()" title="Playhead par clip kaato (s)">split</button>
         <button class="sm" onclick="ACTIONS.delclip(SEL.clip)" title="Selected clip delete">delete</button>
         <div class="sep"></div>
-        <button class="icon sm ghost" onclick="setZoom(-0.25)" title="Zoom out">−</button>
-        <button class="icon sm ghost" onclick="setZoom(0.25)" title="Zoom in">＋</button>
+        <button class="icon sm ghost" onclick="setZoom(-0.35)" title="Zoom out">−</button>
+        <span class="mono" id="zoomval" style="font-size:10px;color:var(--dim2);min-width:30px;text-align:center">1×</span>
+        <button class="icon sm ghost" onclick="setZoom(0.35)" title="Zoom in">＋</button>
+        <button class="sm ghost" onclick="fitTimeline()" title="Poora timeline screen me">fit</button>
+        <button class="sm ghost" onclick="toggleTracks()" title="Audio tracks dikhao/chhupao">tracks</button>
       </div>
       <div class="tlscroll" id="tlscroll">
         <div class="tlcontent" id="tlcontent">
           <div class="ruler" id="ruler"></div>
-          <div class="track" id="trackv"><span class="tlabel">video</span></div>
-          <div class="track caps" id="trackc"><span class="tlabel">text</span></div>
-          <div class="track cards" id="trackk"><span class="tlabel">cards</span></div>
+          <div id="tlrows"></div>
           <div class="playhead" id="ph" style="left:0"></div>
         </div>
       </div>
@@ -383,12 +432,18 @@ async function boot(){
   buildTabs();
   bindScrub();
   await refreshMetaChips();
-  render(); renderTimeline(); refreshFrame();
+  CUR = firstContentTime();
+  render(); renderTimeline(); applyZoom(); refreshFrame();
   pollJob();
   if(typeof ovFonts === "function"){
     ovFonts(); ovBindStage(); ovLayoutBox(); ovDraw(0);
     ovEnsureMovie(); ovPoll();
   }
+}
+function firstContentTime(){
+  const ws = (typeof windows === "function") ? windows() : [];
+  const t = ws.length ? ws[0].t0 + 0.05 : (P?.preroll || 0);
+  return +Math.min(Math.max(0, t), Math.max(0, totalDur() - 0.2)).toFixed(2);
 }
 function buildProjectSelect(){
   const sel = $("#projsel");
@@ -412,7 +467,7 @@ async function openProjectPath(path){
   const r = await jpost("/api/projects/open", {path});
   P = r.project;
   const pr = await api("/api/projects"); PROJECTS = pr.projects || []; buildProjectSelect();
-  CUR = 0; SEL = {clip:0, cap:-1};
+  CUR = firstContentTime(); SEL = {clip:0, cap:-1};
   await refreshMetaChips();
   render(); renderTimeline(); refreshFrame(); showOutputs();
   if(typeof ovInvalidate === "function"){ ovInvalidate(); OV.sel = null; OV.url = null;
@@ -685,76 +740,314 @@ function setZoom(d){
   ZOOM = clamp(ZOOM + d, 0.5, 8);
   renderTimeline();
 }
+const GUT = 54;                       // left gutter width of the track names
+let SHOW_TRACKS = true;               // audio tracks on/off
+function px2t(px){ return (px - GUT) / pps(); }
+
 function renderTimeline(){
   if(!P) return;
   const dur = Math.max(0.1, totalDur()), p = pps();
-  const content = $("#tlcontent");
-  content.style.width = Math.max($("#tlscroll").clientWidth, dur * p + 8) + "px";
-  const ruler = $("#ruler");
-  let step = 1;
-  const pxPerSec = p;
-  if(pxPerSec < 18) step = 5; else if(pxPerSec < 40) step = 2; else step = 1;
-  let rh = "";
-  for(let t = 0; t <= dur; t += step){
-    rh += `<span style="left:${(t*p).toFixed(1)}px">${t}s</span>`;
-  }
-  ruler.innerHTML = rh;
+  const content = $("#tlcontent"), scroll = $("#tlscroll");
+  content.style.width = Math.max(scroll.clientWidth - 2, GUT + dur * p + 12) + "px";
+  const zv = $("#zoomval"); if(zv) zv.textContent = ZOOM.toFixed(2).replace(/0$/,"") + "×";
 
-  const tv = $("#trackv"), tc = $("#trackc"), tk = $("#trackk");
-  tv.querySelectorAll(".clip").forEach(e=>e.remove());
+  // ruler
+  let step = 1;
+  if(p < 16) step = 10; else if(p < 26) step = 5; else if(p < 55) step = 2;
+  const minor = step <= 2 ? step : step / (step === 10 ? 5 : 2);
+  let rh = "";
+  for(let t = 0; t <= dur + 0.001; t += minor){
+    const major = Math.abs(t / step - Math.round(t / step)) < 0.0001;
+    rh += `<span style="left:${(GUT + t * p).toFixed(1)}px;${major ? "" : "border-left-color:#1c1c22;color:transparent"}">`+
+          `${major ? (t >= 60 ? Math.floor(t/60)+":"+pad(Math.round(t%60)) : t.toFixed(0)+"s") : ""}</span>`;
+  }
+  $("#ruler").innerHTML = rh;
+
+  const rows = $("#tlrows");
+  rows.innerHTML = "";
+  const addRow = (key, name, h, cls) => {
+    const d = document.createElement("div");
+    d.className = "trow h" + h;
+    d.innerHTML = `<div class="tname">${name}</div><div class="tlane" data-lane="${key}"></div>`;
+    rows.appendChild(d);
+    return d.querySelector(".tlane");
+  };
+
+  /* ---- V1 clips ---- */
+  const laneV = addRow("vid", "vid", 46);
   windows().forEach((w, i) => {
     const d = document.createElement("div");
     d.className = "clip" + (i === SEL.clip ? " sel" : "");
     d.dataset.i = i;
     d.style.left = (w.t0 * p) + "px";
     d.style.width = Math.max(10, segDur(w.seg) * p) + "px";
-    const thumbT = (w.seg.i + Math.min(1.5, segDur(w.seg)/2));
+    const thumbT = (w.seg.i + Math.min(1.5, segDur(w.seg) / 2));
     d.innerHTML = `<img loading="lazy" src="/api/thumb?src=${w.src}&t=${thumbT.toFixed(2)}&w=180">
-      <span class="n">${i+1}</span><span class="dur">${f2(segDur(w.seg))}s</span>`;
-    d.onclick = ev => { ev.stopPropagation(); SEL.clip = i; SEL.cap = -1; setTime(w.t0 + 0.02); render(); renderTimeline(); };
-    tv.appendChild(d);
+      <span class="n">${i + 1}</span><span class="dur">${f2(segDur(w.seg))}s</span>`;
+    d.onclick = ev => { ev.stopPropagation(); SEL.clip = i; SEL.cap = -1;
+      setTime(w.t0 + 0.02); render(); renderTimeline(); };
+    laneV.appendChild(d);
   });
-  tc.querySelectorAll(".capblk").forEach(e=>e.remove());
+
+  /* ---- T1 captions ---- */
+  const laneT = addRow("txt", "txt", 30);
   captionBlocks().forEach(b => {
     const d = document.createElement("div");
-    d.className = "capblk" + (b.word ? "" : " txt") + (b.i === SEL.cap ? " sel" : "");
+    d.className = "capblk tlbar" + (b.word ? "" : " txt") + (b.i === SEL.cap ? " sel" : "");
     d.style.left = (b.t0 * p) + "px";
-    d.style.width = Math.max(8, (b.t1 - b.t0) * p) + "px";
+    d.style.width = Math.max(10, (b.t1 - b.t0) * p) + "px";
+    d.style.top = "6px"; d.style.height = "18px";
     d.textContent = b.text || "(empty)";
-    d.title = b.text + "  (" + f2(b.t0) + "–" + f2(b.t1) + "s)";
-    d.onclick = ev => { ev.stopPropagation(); SEL.cap = b.i; TAB = "captions"; buildTabs(); render();
-                        setTime(b.t0 + 0.05); renderTimeline(); };
-    tc.appendChild(d);
+    d.title = b.text + "  (" + f2(b.t0) + "–" + f2(b.t1) + "s) · drag = timing";
+    d.onclick = ev => { if(d.dataset.dragged) return; ev.stopPropagation();
+      SEL.cap = b.i; TAB = "captions"; buildTabs(); render(); setTime(b.t0 + 0.05); renderTimeline(); };
+    barDrag(d, b, {kind: b.word ? "capw" : "capt", i: b.i, t0: b.t0, t1: b.t1, p});
+    laneT.appendChild(d);
   });
-  tk.querySelectorAll(".cardblk").forEach(e=>e.remove());
+
+  /* ---- C1 cards ---- */
+  const laneC = addRow("cards", "card", 22);
   cardBlocks().forEach(b => {
     const d = document.createElement("div");
-    d.className = "cardblk" + (b.c.kind === "end" ? " end" : "");
+    d.className = "cardblk tlbar" + (b.c.kind === "end" ? " end" : "");
     d.style.left = (b.t0 * p) + "px";
-    d.style.width = Math.max(6, (b.t1 - b.t0) * p) + "px";
-    d.title = "card: " + b.text;
-    d.onclick = ev => { ev.stopPropagation(); TAB = "cards"; buildTabs(); render(); setTime(b.t0 + 0.05); };
-    tk.appendChild(d);
+    d.style.width = Math.max(8, (b.t1 - b.t0) * p) + "px";
+    d.title = "card: " + b.text + " · drag = timing";
+    d.onclick = ev => { if(d.dataset.dragged) return; ev.stopPropagation();
+      TAB = "cards"; buildTabs(); render(); setTime(b.t0 + 0.05); };
+    barDrag(d, b, {kind: "card", i: b.i, t0: b.t0, t1: b.t1, p});
+    laneC.appendChild(d);
   });
-  const ph = $("#ph");
-  ph.style.left = (CUR * p) + "px";
-  // click / drag on the timeline = scrub
-  const onSeek = ev => {
-    const rect = content.getBoundingClientRect();
-    setTime((ev.clientX - rect.left) / p);
-  };
+
+  /* ---- FX graphics ---- */
+  const laneX = addRow("fx", "fx", 18);
+  (P.graphics || []).forEach((g, i) => {
+    const t0 = tlTime(g.t0), t1 = tlTime(g.t1);
+    const d = document.createElement("div");
+    d.className = "gfxblk tlbar";
+    d.style.left = (t0 * p) + "px";
+    d.style.width = Math.max(12, (t1 - t0) * p) + "px";
+    d.textContent = g.type;
+    d.title = g.type + "  " + f2(t0) + "–" + f2(t1) + "s · drag = timing";
+    d.onclick = ev => { if(d.dataset.dragged) return; ev.stopPropagation();
+      TAB = "fx"; buildTabs(); render(); setTime(t0 + 0.02); };
+    barDrag(d, {t0, t1}, {kind: "fx", i, t0, t1, p});
+    laneX.appendChild(d);
+  });
+
+  /* ---- audio lanes ---- */
+  const bodyEnd = Math.max(0.1, (META?.duration || dur) - (P.endcard || 0));
+  const a = P.audio || {};
+  if(SHOW_TRACKS){
+    const laneM = addRow("mus", "mus", 16);
+    if(a.music && a.mode !== "clip"){
+      const d = document.createElement("div");
+      d.className = "audbar";
+      d.style.left = ((P.preroll || 0) * p) + "px";
+      d.style.width = Math.max(20, (bodyEnd - (P.preroll || 0)) * p) + "px";
+      d.innerHTML = `${escapeHtml(a.music.replace(/\.[a-z0-9]+$/i, ""))} · ${a.music_gain_db ?? 0}dB` +
+        (a.use_drop && a.drop_at != null ? `<i class="dr" style="left:${((a.drop_at - (P.preroll || 0)) / Math.max(0.1, bodyEnd - (P.preroll || 0)) * 100).toFixed(2)}%"></i>` : "");
+      d.title = "music: " + a.music + " (drop at " + (a.drop_at ?? "-") + "s)";
+      d.onclick = ev => { ev.stopPropagation(); TAB = "audio"; buildTabs(); render(); };
+      laneM.appendChild(d);
+    } else if(a.mode === "clip"){
+      const d = document.createElement("div");
+      d.className = "audbar";
+      d.style.left = "0"; d.style.width = Math.max(20, dur * p) + "px";
+      d.textContent = "clip audio (jaise hai waise)";
+      d.onclick = ev => { ev.stopPropagation(); TAB = "audio"; buildTabs(); render(); };
+      laneM.appendChild(d);
+    }
+    const laneVox = addRow("vox", "vox", 16);
+    if(a.mode !== "clip"){
+      const d = document.createElement("div");
+      d.className = "audbar";
+      d.style.left = ((P.preroll || 0) * p) + "px";
+      d.style.width = Math.max(20, (bodyEnd - (P.preroll || 0)) * p) + "px";
+      d.textContent = "voice take · " + (a.vo_gain_db ?? 0) + "dB · duck " + (a.duck_db ?? 13);
+      d.onclick = ev => { ev.stopPropagation(); TAB = "audio"; buildTabs(); render(); };
+      laneVox.appendChild(d);
+    }
+    const laneS = addRow("sfx", "sfx", 16);
+    (P.sfx || []).forEach((f, i) => {
+      const t = tlTime(f.t);
+      const d = document.createElement("div");
+      d.className = "audbar sfx tlbar";
+      d.style.left = (t * p) + "px";
+      d.style.width = "56px";
+      d.textContent = f.f.split("/").pop().replace(/\.[a-z0-9]+$/i, "").slice(0, 14);
+      d.title = f.f + " @ " + f2(t) + "s · drag = timing";
+      d.onclick = ev => { if(d.dataset.dragged) return; ev.stopPropagation(); TAB = "audio"; buildTabs(); render(); };
+      barDrag(d, {t0: t, t1: t}, {kind: "sfx", i, t0: t, t1: t, p, single: true});
+      laneS.appendChild(d);
+    });
+    if(!(P.sfx || []).length){
+      const d = document.createElement("div");
+      d.className = "hint"; d.style.cssText = "position:absolute;left:6px;top:1px;font-size:9px;color:#3c3f46";
+      d.textContent = "koi sfx nahi — Audio tab se add karo";
+      laneS.appendChild(d);
+    }
+  }
+  const ti = $("#tlinfo");
+  if(ti) ti.textContent = `${windows().length} clips · ${captionBlocks().length} text · ` +
+    `${cardBlocks().length} cards · ${(P.graphics || []).length} fx · ${(P.sfx || []).length} sfx`;
+
+  $("#ph").style.left = (GUT + CUR * p) + "px";
+
+  // scrub: click / drag anywhere on the lanes (but not while dragging a bar)
   content.onmousedown = ev => {
-    onSeek(ev);
-    const mv = e2 => onSeek(e2);
+    if(ev.target.closest(".tlbar")) return;
+    const rect = content.getBoundingClientRect();
+    const seek = e2 => { if(e2.clientX - rect.left < GUT) return; setTime(px2t(e2.clientX - rect.left)); };
+    seek(ev);
+    const mv = e2 => seek(e2);
     const up = () => { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); };
     document.addEventListener("mousemove", mv);
     document.addEventListener("mouseup", up);
   };
 }
 
-/* ============================================================ tabs */
-const TABS = [["clip","Clip"],["captions","Captions"],["cards","Cards"],["look","Look"],
-              ["audio","Audio"],["brand","Brand"],["export","Export"]];
+/* drag a timeline bar: move (or resize cards/fx with the right edge) and write it back */
+function barDrag(el, block, info){
+  el.addEventListener("mousedown", ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    const p = info.p, x0 = ev.clientX;
+    const t0 = info.t0, t1 = info.t1;
+    const edge = (ev.offsetX > el.clientWidth - 8) && !info.single;
+    let moved = false, dt = 0;
+    el.classList.add("dragging");
+    el.dataset.dragged = "";
+    const mv = e2 => {
+      dt = (e2.clientX - x0) / p;
+      if(Math.abs(e2.clientX - x0) > 2) moved = true;
+      if(!moved) return;
+      if(info.kind === "capw"){
+        const sc = P.screens[info.i];
+        sc.shift = +(((sc.__shift0 ?? (sc.__shift0 = sc.shift || 0)) + dt)).toFixed(3);
+      } else if(info.kind === "capt"){
+        const sc = P.screens[info.i];
+        sc.t0 = +((t0 + dt).toFixed(3)); sc.t1 = +((t1 + dt).toFixed(3));
+      } else if(info.kind === "card"){
+        const c = P.cards[info.i];
+        if(edge){ c.t1 = +(Math.max(tlTime(c.t0) + 0.2, tlTime(c.t1) + dt)).toFixed(3); }
+        else { c.t0 = +(tlTime(c.t0) + dt).toFixed(3); c.t1 = +(tlTime(c.t1) + dt).toFixed(3); }
+        if(!P.__cardT0) P.__cardT0 = {};
+      } else if(info.kind === "fx"){
+        const g = P.graphics[info.i];
+        if(edge){ g.t1 = +(Math.max(g.t0 + 0.2, info.t1 + dt)).toFixed(3); }
+        else { g.t0 = +(info.t0 + dt).toFixed(3); g.t1 = +(info.t1 + dt).toFixed(3); }
+      } else if(info.kind === "sfx"){
+        P.sfx[info.i].t = +(info.t0 + dt).toFixed(3);
+      }
+      // live feedback without rebuilding the whole timeline
+      if(info.kind === "capw" || info.kind === "capt"){
+        const b = captionBlocks()[info.i];
+        el.style.left = (b.t0 * p) + "px";
+        el.style.width = Math.max(10, (b.t1 - b.t0) * p) + "px";
+        el.textContent = b.text || "(empty)";
+      } else if(info.kind === "card"){
+        el.style.left = (tlTime(P.cards[info.i].t0) * p) + "px";
+        el.style.width = Math.max(8, (tlTime(P.cards[info.i].t1) - tlTime(P.cards[info.i].t0)) * p) + "px";
+      } else if(info.kind === "fx"){
+        el.style.left = (tlTime(P.graphics[info.i].t0) * p) + "px";
+        el.style.width = Math.max(12, (tlTime(P.graphics[info.i].t1) - tlTime(P.graphics[info.i].t0)) * p) + "px";
+      } else if(info.kind === "sfx"){
+        el.style.left = (tlTime(P.sfx[info.i].t) * p) + "px";
+      }
+    };
+    const up = () => {
+      document.removeEventListener("mousemove", mv);
+      document.removeEventListener("mouseup", up);
+      el.classList.remove("dragging");
+      P.screens.forEach(s => { delete s.__shift0; });
+      if(moved){
+        render(); ovInvalidate(); ovMarkDirty && ovMarkDirty(); touch(); refreshFrame();
+      }
+      setTimeout(() => { delete el.dataset.dragged; }, 60);
+    };
+    document.addEventListener("mousemove", mv);
+    document.addEventListener("mouseup", up);
+  });
+}
+
+function fitTimeline(){ ZOOM = 1; renderTimeline(); }
+function toggleTracks(){ SHOW_TRACKS = !SHOW_TRACKS; renderTimeline(); toast(SHOW_TRACKS ? "audio tracks on" : "audio tracks hidden"); }
+
+/* ---- playback zoom (fit / 130% / 170%) ---- */
+let VZOOM = (localStorage.getItem("vzoom") || "fit");
+function stageFit(){
+  const st = $("#stage");
+  if(!st) return;
+  const W = st.clientWidth, H = st.clientHeight;
+  if(!W || !H) return;
+  const pad = 10;
+  const aw = Math.max(60, W - pad * 2), ah = Math.max(60, H - pad * 2);
+  const ar = (P?.w || 1080) / (P?.h || 1920);
+  let h = ah, w = h * ar;
+  if(w > aw){ w = aw; h = w / ar; }
+  const k = VZOOM === "fit" ? 1 : (parseInt(VZOOM, 10) || 100) / 100;
+  w = Math.max(50, Math.round(w * k)); h = Math.max(50, Math.round(h * k));
+  const x = Math.max(pad, Math.round((W - w) / 2));
+  const y = VZOOM === "fit" ? Math.max(pad, Math.round((H - h) / 2)) : pad;
+  [ $("#frame"), $("#player") ].forEach(el => {
+    if(!el) return;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.width = w + "px"; el.style.height = h + "px";
+    el.style.right = "auto"; el.style.bottom = "auto"; el.style.transform = "none";
+  });
+  const zoomed = VZOOM !== "fit";
+  st.classList.toggle("zoomed", zoomed);
+  st.style.overflowY = zoomed ? "auto" : "hidden";
+  const zc = $("#zoomchip");
+  if(zc) zc.textContent = zoomed ? VZOOM + "%" : "fit";
+}
+function applyZoom(){
+  stageFit();
+  if(typeof ovLayoutBox === "function") ovLayoutBox();
+  if(typeof ovDraw === "function") ovDraw(CUR);
+}
+function cycleZoom(){
+  VZOOM = VZOOM === "fit" ? "130" : VZOOM === "130" ? "170" : "fit";
+  localStorage.setItem("vzoom", VZOOM);
+  applyZoom(); toast("video zoom: " + (VZOOM === "fit" ? "fit to screen" : VZOOM + "%"));
+}
+
+/* ---- focus mode / fullscreen ---- */
+function toggleFocus(){
+  document.body.classList.toggle("focus");
+  const on = document.body.classList.contains("focus");
+  if(on) document.body.classList.remove("tloff");
+  toast(on ? "focus mode — F ya Esc se wapas" : "");
+  if(typeof ovDraw === "function") setTimeout(() => ovDraw(CUR), 60);
+}
+function exitFocus(){ if(document.body.classList.contains("focus")) toggleFocus(); }
+function toggleTimeline(){
+  if(!document.body.classList.contains("focus")){ toggleFocus(); }
+  document.body.classList.toggle("tloff");
+  setTimeout(() => { if(typeof ovDraw === "function") ovDraw(CUR); renderTimeline(); }, 120);
+}
+document.addEventListener("fullscreenchange", () => {
+  if(document.fullscreenElement){
+    if(!document.body.classList.contains("focus")) toggleFocus();
+    toast("fullscreen · video fit (F = UI wapas)");
+  } else if(document.body.classList.contains("focus")) exitFocus();
+  setTimeout(() => { if(typeof applyZoom === "function") applyZoom(); }, 140);
+});
+
+function goFullscreen(){
+  if(!document.fullscreenElement){
+    const el = document.documentElement;
+    (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => {
+      toast("fullscreen block hua — F dabao (focus mode)");
+      // fall back to focus mode
+      if(!document.body.classList.contains("focus")) toggleFocus();
+    });
+  } else document.exitFullscreen && document.exitFullscreen();
+}
+
+const TABS = [["clip","Clip"],["captions","Captions"],["cards","Cards"],["fx","FX"],
+              ["look","Look"],["audio","Audio"],["brand","Brand"],["export","Export"]];
+
 function buildTabs(){
   $("#tabs").innerHTML = TABS.map(([k,l]) =>
     `<button class="${k===TAB?"act":""}" onclick="pickTab('${k}')">${l}</button>`).join("");
@@ -762,8 +1055,9 @@ function buildTabs(){
 function pickTab(k){ TAB = k; buildTabs(); render(); }
 function render(){
   const b = $("#body");
-  b.innerHTML = ({clip:viewClip, captions:viewCaptions, cards:viewCards, look:viewLook,
-                  audio:viewAudio, brand:viewBrand, export:viewExport})[TAB]();
+  const V = {clip:viewClip, captions:viewCaptions, cards:viewCards, fx:viewFx, look:viewLook,
+             audio:viewAudio, brand:viewBrand, export:viewExport};
+  b.innerHTML = (V[TAB] || viewClip)();
   wire(b);
   if(TAB === "captions") setTimeout(wireCaptions, 0);
   if(TAB === "cards") setTimeout(wireCards, 0);
@@ -947,6 +1241,22 @@ function wordCapCard(b){
       <input type="number" step="0.05" data-k="screens.${b.i}.shift" placeholder="shift" title="timing shift (s)" data-frame="1">
       <input type="number" step="0.05" data-k="screens.${b.i}.hold" placeholder="hold" title="hold (s)" data-frame="1">
     </div>
+    <div class="row" style="margin-top:7px">
+      <label style="min-width:52px">anim</label>
+      <select data-k="screens.${b.i}.anim" data-frame="1" style="flex:1">
+        ${["pop","fade","slide","none"].map(x => `<option ${(sc.anim||"pop")===x?"selected":""}>${x}</option>`).join("")}
+      </select>
+      <label style="min-width:auto;display:flex;gap:4px;align-items:center;color:var(--dim);font-size:11px">
+        <input type="checkbox" data-k="screens.${b.i}.small" data-frame="1"> small</label>
+    </div>
+    <div class="row">
+      <label style="min-width:52px">size ×</label>
+      <input type="number" step="0.05" min="0.4" max="2.4" placeholder="1" data-k="screens.${b.i}.scale" data-frame="1" style="width:66px" title="caption size multiplier">
+      <label style="min-width:auto">x</label>
+      <input type="number" step="8" placeholder="0" data-k="screens.${b.i}.off.0" data-frame="1" style="width:64px" title="horizontal offset (px)">
+      <label style="min-width:auto">y</label>
+      <input type="number" step="8" placeholder="0" data-k="screens.${b.i}.off.1" data-frame="1" style="width:64px" title="vertical offset (px)">
+    </div>
   </div>`;
 }
 function textCapCard(b){
@@ -961,6 +1271,29 @@ function textCapCard(b){
     </div>
     <textarea data-captext="${b.i}" rows="2" style="width:100%"
       placeholder="Text likho (space = word, enter = nayi line)">${escapeHtml(sc.text||"")}</textarea>
+    <div class="row" style="margin-top:6px">
+      <label style="min-width:52px">in</label>
+      <input type="number" step="0.05" data-k="screens.${b.i}.t0" data-frame="1" style="width:72px">
+      <label style="min-width:auto">out</label>
+      <input type="number" step="0.05" data-k="screens.${b.i}.t1" data-frame="1" style="width:72px">
+    </div>
+    <div class="row" style="margin-top:7px">
+      <label style="min-width:52px">anim</label>
+      <select data-k="screens.${b.i}.anim" data-frame="1" style="flex:1">
+        ${["pop","fade","slide","none"].map(x => `<option ${(sc.anim||"pop")===x?"selected":""}>${x}</option>`).join("")}
+      </select>
+      <label style="min-width:auto;display:flex;gap:4px;align-items:center;color:var(--dim);font-size:11px">
+        <input type="checkbox" data-k="screens.${b.i}.small" data-frame="1"> small</label>
+    </div>
+    <div class="row">
+      <label style="min-width:52px">size ×</label>
+      <input type="number" step="0.05" min="0.4" max="2.4" placeholder="1" data-k="screens.${b.i}.scale" data-frame="1" style="width:66px" title="caption size multiplier">
+      <label style="min-width:auto">x</label>
+      <input type="number" step="8" placeholder="0" data-k="screens.${b.i}.off.0" data-frame="1" style="width:64px" title="horizontal offset (px)">
+      <label style="min-width:auto">y</label>
+      <input type="number" step="8" placeholder="0" data-k="screens.${b.i}.off.1" data-frame="1" style="width:64px" title="vertical offset (px)">
+    </div>
+
     <div class="grid3" style="margin-top:7px">
       <div class="row" style="margin:0"><label style="min-width:24px">in</label>
         <input type="number" step="0.05" data-k="screens.${b.i}.t0" data-frame="1"></div>
@@ -1065,6 +1398,46 @@ function wireCards(){
   });
 }
 
+/* ============================================================ FX tab */
+const GFX_TYPES = ["chart_down","chart_swap","arrow_down","ticker","chart_entry","divider"];
+function viewFx(){
+  const g = P.graphics || [], fl = P.flashes || [];
+  return `<div class="ihead"><h4>FX / graphics · ${g.length}</h4><div class="grow"></div>
+    <select id="newfx" style="max-width:112px">
+      ${GFX_TYPES.map(t => `<option>${t}</option>`).join("")}</select>
+    <button class="sm" onclick="ACTIONS.addfx(document.querySelector('#newfx').value)">＋ fx</button></div>
+  <div class="hint">Yahan se chart / arrow / ticker / divider add karo, timing drag ya number se badlo.
+    Preview me graphics pause karte hi dikhte hain (raster layer), final render me hamesha.</div>
+  ${g.length ? g.map((x, i) => `
+    <div class="card">
+      <div class="row" style="margin-bottom:6px">
+        <select data-k="graphics.${i}.type" data-frame="1" style="flex:1">
+          ${GFX_TYPES.map(t => `<option ${x.type===t?"selected":""}>${t}</option>`).join("")}</select>
+        <button class="sm ghost" data-act="pickfx" data-arg="${i}" title="playhead yahan">◎</button>
+        <button class="sm ghost" data-act="delfx" data-arg="${i}">✕</button>
+      </div>
+      <div class="grid2">
+        <div class="row" style="margin:0"><label>in</label>
+          <input type="number" step="0.05" data-k="graphics.${i}.t0" data-frame="1"></div>
+        <div class="row" style="margin:0"><label>out</label>
+          <input type="number" step="0.05" data-k="graphics.${i}.t1" data-frame="1"></div>
+      </div>
+      <div class="row"><label>x</label>
+        <input type="range" min="0" max="1" step="0.01" data-k="graphics.${i}.x" data-frame="1"><span class="val"></span></div>
+      <div class="row"><label>y</label>
+        <input type="range" min="0" max="1" step="0.01" data-k="graphics.${i}.y" data-frame="1"><span class="val"></span></div>
+      <div class="row"><label>w</label>
+        <input type="range" min="0.2" max="1" step="0.01" data-k="graphics.${i}.w" data-frame="1"><span class="val"></span></div>
+    </div>`).join("") : `<div class="hint">Abhi koi fx nahi — upar se type chuno aur ＋ fx dabao (playhead par lagega).</div>`}
+  <div class="card">
+    <h4 style="margin:0 0 7px;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase">Flashes</h4>
+    ${fl.length ? fl.map((f, i) => `<div class="row"><span class="mono" style="font-size:10.5px">${f2(tlTime(f.t))}s</span>
+        <div class="grow"></div><button class="sm ghost" onclick="ACTIONS.flashdel(${i})">✕</button></div>`).join("")
+      : `<div class="hint" style="margin:0">Koi flash nahi.</div>`}
+    <div class="row" style="margin-top:6px"><button class="sm" onclick="ACTIONS.flashadd()">＋ flash @ playhead</button></div>
+  </div>`;
+}
+
 /* ============================================================ LOOK tab */
 const PRESETS = {
   "cinematic": {enabled:true, contrast:1.20, brightness:-0.038, saturation:1.0, gamma:1.0, temp:1.0, crush:1.0, grain:4, vignette:4.7, sharpen:0.55},
@@ -1141,6 +1514,23 @@ function viewAudio(){
     <div class="row"><label>sfx dB</label>
       <input type="range" min="-12" max="8" step="0.5" data-k="audio.sfx_gain_db"><span class="val"></span></div>
     <div class="row"><label>word pops</label><input type="checkbox" data-k="audio.pops"></div>
+  </div>
+  <div class="card">
+    <h4 style="margin:0 0 7px;font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase">SFX · ${(P.sfx||[]).length}</h4>
+    <div class="row"><select id="newsfx" style="flex:1">
+        ${(META.sfx_files||[]).slice(0,80).map(f => `<option value="${f}">${f}</option>`).join("")}
+      </select>
+      <button class="sm" onclick="ACTIONS.addsfx(document.querySelector('#newsfx').value)">＋ @ playhead</button></div>
+    ${(P.sfx||[]).length ? (P.sfx||[]).map((f, i) => `
+      <div class="row" style="border-top:1px solid var(--line);padding-top:5px">
+        <span class="mono" style="font-size:10px;color:var(--dim);max-width:96px;overflow:hidden;
+          text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(f.f)}">${escapeHtml(f.f.split("/").pop())}</span>
+        <input type="number" step="0.01" data-k="sfx.${i}.t" style="width:66px" data-frame="1" title="time (s)">
+        <input type="number" step="1" data-k="sfx.${i}.g" style="width:52px" title="gain dB">
+        <input type="number" step="0.1" data-k="sfx.${i}.pan" style="width:48px" title="-1 left .. 1 right">
+        <button class="sm ghost" data-act="picksfx" data-arg="${i}">◎</button>
+        <button class="sm ghost" data-act="delsfx" data-arg="${i}">✕</button>
+      </div>`).join("") : `<div class="hint" style="margin:0">Koi sfx nahi — upar se chuno aur add karo.</div>`}
   </div>`}`;
 }
 
@@ -1227,6 +1617,27 @@ const ACTIONS = {
 };
 // card / caption extras used by data-act
 Object.assign(ACTIONS, {
+  addfx(arg){
+    const t = CUR, type = arg || "ticker";
+    P.graphics = P.graphics || [];
+    pushUndo();
+    P.graphics.push({type, t0: +(t).toFixed(2), t1: +(t + 1.6).toFixed(2)});
+    touch(); render(); renderTimeline(); refreshFrame();
+    toast("fx added: " + type);
+  },
+  delfx(arg){ pushUndo(); P.graphics.splice(+arg, 1); touch(); render(); renderTimeline(); refreshFrame(); },
+  flashadd(){ P.flashes = P.flashes || []; pushUndo();
+    P.flashes.push({t: +CUR.toFixed(2), dur: .08, a: 190, color: [255,255,255]}); touch(); render(); },
+  flashdel(arg){ pushUndo(); P.flashes.splice(+arg,1); touch(); render(); },
+  pickfx(arg){ const g = P.graphics[+arg]; if(g) setTime(tlTime(g.t0) + 0.05); },
+  addsfx(arg){
+    if(!arg) return;
+    P.sfx = P.sfx || []; pushUndo();
+    P.sfx.push({f: arg, t: +CUR.toFixed(2), g: -12, pan: 0});
+    touch(); render(); renderTimeline();
+  },
+  delsfx(arg){ pushUndo(); P.sfx.splice(+arg, 1); touch(); render(); renderTimeline(); },
+  picksfx(arg){ const f = P.sfx[+arg]; if(f) setTime(tlTime(f.t)); },
   addcard(){ addCardAtPlayhead(); },
   delcard(arg){ P.cards.splice(+arg, 1); touch(); render(); },
   pickcard(arg){ setTime(tlTime(P.cards[+arg].t0) + 0.05); },
@@ -1550,8 +1961,23 @@ document.addEventListener("keydown", e => {
   else if(e.key.toLowerCase() === "s") splitAtPlayhead();
   else if(e.key.toLowerCase() === "r") refreshFrame(true);
   else if(e.key === " "){ e.preventDefault(); togglePlay(); }
+  else if(e.key.toLowerCase() === "f"){ e.preventDefault(); toggleFocus(); }
+  else if(e.key.toLowerCase() === "z"){ e.preventDefault(); cycleZoom(); }
+  else if(e.key.toLowerCase() === "t"){ e.preventDefault(); toggleTimeline(); }
+  else if(e.key === "Escape"){
+    const m = document.querySelector(".modal");
+    if(m){ m.remove(); return; }
+    exitFocus();
+  }
 });
-window.addEventListener("resize", () => renderTimeline());
+window.addEventListener("resize", () => { renderTimeline(); if(typeof applyZoom === "function") applyZoom(); });
+window.addEventListener("load", () => { applyZoom();
+  const st = $("#stage");
+  if(st && window.ResizeObserver){
+    let raf = 0;
+    new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => applyZoom()); }).observe(st);
+  }
+});
 
 /* expose for tests / debugging */
 window.ACTIONS = ACTIONS; window.CAPACTIONS = CAPACTIONS;
@@ -1564,6 +1990,8 @@ window.getPLAY = () => PLAY; window.getCUR = () => CUR;
 window.showVideo = showVideo; window.addCaptionAtPlayhead = addCaptionAtPlayhead;
 window.OV = OV; window.ovDraw = ovDraw; window.ovAct = ovAct; window.ovMovie = ovMovie;
 window.playMovie = playMovie; window.ovToggleMode = ovToggleMode; window.ovLayout = ovLayout;
+window.applyZoom = applyZoom; window.cycleZoom = cycleZoom; window.toggleFocus = toggleFocus;
+window.fitTimeline = fitTimeline; window.renderTimeline = renderTimeline;
 window.ovSelect = (i, w) => { OV.sel = {kind:"screen", i, word:w}; ovSelBox(); };
 window.ovStopVideo = ovStopVideo; window.ovVideoOn = ovVideoOn; window.ovRect = ovRect;
 

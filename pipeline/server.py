@@ -709,6 +709,22 @@ async def put_project(request: Request):
     return {"ok": True, "duration": E.total_duration(p)}
 
 
+_SFX_CACHE = {"v": None}
+
+
+def _sfx_list():
+    if _SFX_CACHE["v"] is not None:
+        return _SFX_CACHE["v"]
+    out = []
+    base = os.path.join(HERE, "assets", "sfx")
+    for root, _dirs, files in os.walk(base):
+        for f in sorted(files):
+            if f.lower().endswith((".wav", ".mp3", ".ogg")):
+                out.append(os.path.relpath(os.path.join(root, f), base))
+    _SFX_CACHE["v"] = out[:400]
+    return _SFX_CACHE["v"]
+
+
 @app.get("/api/meta")
 def meta():
     p = load_project()
@@ -729,6 +745,7 @@ def meta():
         "music_found": bool(E.resolve_file(p.get("audio", {}).get("music", ""))) or
         p.get("audio", {}).get("mode") == "clip",
         "music_files": sorted(set(mf)),
+        "sfx_files": _sfx_list(),
         "outputs": outputs,
         "job": JOBS,
         "fonts": sorted(os.listdir(os.path.join(HERE, "assets", "fonts"))),
