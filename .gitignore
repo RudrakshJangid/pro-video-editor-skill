@@ -1,3 +1,9 @@
 OpenMontage/
 contentskills/
 google_drive/
+pipeline/.cache/
+pipeline/out/
+pipeline/projects/*/out/
+__pycache__/
+*.pyc
+pipeline/projects/*/versions/

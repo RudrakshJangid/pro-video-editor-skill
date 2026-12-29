@@ -27,13 +27,25 @@ red/black cards, film grain grade, SFX-driven transitions)
    -13 dB under speech with 8 ms attack / 320 ms release, music "drop" at 43.3 s,
    **your SFX kit** placed on every cut (whooshes, impacts, subs, risers, word clicks).
 
-## Swap music / re-render
+## Edit dashboard (permanent, full control)
 
-Everything is data-driven in `pipeline/` (`plan.py` = EDL, `render_overlay.py` = type layer,
-`build.py` = ffmpeg compose, `audio.py` = mix). Re-render = edit `MUSIC_CANDS` + segment list,
-then rebuild. Absolute paths in the scripts point at `/home/user/work/…` (session workspace).
+```
+bash pipeline/serve.sh        # → http://localhost:7860
+```
+
+Browser editor for this exact reel: 33 caption screens (per-word text / red emphasis /
+Caveat script / line breaks / anchor / ±timing), 8 cards, 36 shots (trim, zoom, centre,
+drift, look, flip/shake/split), 9 grade sliders + presets, music/SFX/voice levels + drop
+point, `@handle` + end-card CTA, output size/quality. Fast 540 p preview ≈ 80 s, HD render
+≈ 180 s, clean plate + `.ass` for CapCut. Auto-save + undo/redo + rolling versions.
+
+State lives in `pipeline/projects/stocks_reel/project.json` (single source of truth, read by
+`pipeline/engine.py`). Full docs: `pipeline/README.md`.
 
 ## Notes
 
 - Captions use the speaker's own words — no claims or numbers were invented.
-- No handle/watermark was burned in; tell me the @handle and it goes on top-right in one pass.
+- Handle/watermark is baked only if `brand.handle` is filled in the dashboard (empty by default).
+- Older working copies (`plan.py` / `render_overlay.py` / `build.py` / `audio.py`) are kept for
+  reference; `engine.py` + `project.json` reproduce the approved reel frame-for-frame
+  (verified: mean |Δ| ≈ 1/255 vs the delivered MP4, same −13.8 LUFS, same 51.53 s).
