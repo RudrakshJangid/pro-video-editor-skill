@@ -9,6 +9,16 @@ Everything needed to edit video is in this repo and is committed to git, so it s
 new chats and new sandboxes. **Read this file first**, then open the specific skill's
 `SKILL.md` before doing the work.
 
+## ⚠️ MANDATORY — permanent self-review rule (never skip)
+
+For **every video made in this workspace**, in every chat and sandbox, follow
+[`REVIEW_RULES.md`](REVIEW_RULES.md) before showing anything to the user: act as a senior
+video editor / graphic designer / motion designer; inspect frames from the whole video and
+every cut and transition against the 7-point checklist (fonts, spacing, alignment, colours,
+text, motion, timing); fix any mistake yourself, render again and re-check until clean; fix
+only mistakes — never change the user's content, style or script; ask if unsure; show only
+the final output with a short list of what you fixed and anything you could not check.
+
 ## 0. What is here
 
 | Path | What it is |
@@ -20,6 +30,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
 | `SKILL.md` | This file. |
+| `REVIEW_RULES.md` | **Permanent standing user rule**: self-review every video version before showing it (7-point QA checklist, fix-and-re-render loop, final-output-only delivery). |
 
 Rule: a skill is instructions, not a binary. **Open `skills/<name>/SKILL.md` and follow it.**
 Never claim a skill does something it does not describe.
