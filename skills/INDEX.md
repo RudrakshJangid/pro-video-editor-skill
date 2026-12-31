@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 156 skills.**
+**Total: 188 skills.** (156 installed 2026-12-28; 32 added 2026-12-31 — see section 8.)
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -258,6 +258,74 @@ certainly local/private skills from your own Hermes install:
 - `order-test`
 - `n8n-sheets-whatsapp-automation`
 - `web-open-higgsfield`
+
+## 8. Speed + quality batch (2026-12-31)
+
+You asked (Hinglish) for skills that make editing *ultra fast* without ever ruining the
+video, that push video-editing capability further, that find and fix bugs fast, and that
+give power to search out **alternative solutions**.
+
+Discovery: the official `skills find` / skills.sh search endpoint was unreachable from
+this sandbox, so candidates were discovered and vetted through the GitHub API
+(`search/repositories`, `search/code`, `git/trees?recursive=1`), downloaded as codeload
+tarballs, and each `SKILL.md` was inspected locally before vendoring. Only skills with a
+real quality gate or a concrete speed mechanism were kept — no "fast" skill that skips
+verification.
+
+32 skills added:
+
+| Skill | Purpose | Source |
+|---|---|---|
+| `fast-quality-edit` | **New orchestrator lane**: probe once → single-pass `filter_complex` → stream-copy only when keyframe-safe → CRF 18–20 + `fast` preset; mandatory gates (technical, voice cuts, reading time, banding, fps, loudness/sync, poster, sampled frames) before a done verdict | written for this workspace |
+| `video-studio` | First class of its own: `video_ops.py` (probe/trim/reframe/caption/proxy/contact-sheet/qc/overlay/concat/silence/scenes/speed/render-project) with originals preserved and stream-copy only when safe | `playlikeboy/video-studio` |
+| `render-optimisation` | Predicts render time from a short sample, budgets, benchmarks presets, flags suspicious frames; never claims an unmeasured speed-up | `cbevss/claude-render-optimisation` |
+| `banding-check` | CAMBI + libvmaf banding detection, exits non-zero above `--max 5` | `jhuse25/ai-video-quality-skills` |
+| `frame-rate-interpolation` | Frame-rate conversion quality gate | `jhuse25/ai-video-quality-skills` |
+| `poster-frame` | Picks and bakes the best poster frame (face/motion scoring, `--crf`) | `jhuse25/ai-video-quality-skills` |
+| `reading-time-gate` | Caps caption characters-per-second so on-screen text is actually readable | `jhuse25/ai-video-quality-skills` |
+| `voice-cut-check` | Rejects edits that cut mid-utterance / clip voice | `jhuse25/ai-video-quality-skills` |
+| `verification-before-completion` | Mandatory pre-delivery checklist discipline | `jhuse25/ai-video-quality-skills` |
+| `real-sfx` | Sound design from the user's own real recorded sound libraries | `jhuse25/ai-video-quality-skills` |
+| `cut-silences` | Silence/dead-air removal with a safe EDL (never destructive by default) | `realseven577/local-video-skills` |
+| `cut-mistakes` | Finds filler/mistake cut candidates, review-gated, keeps context + reason | `realseven577/local-video-skills` |
+| `edit-video` | Full edit contract: MP4 + edit decisions + retimed transcript + composition + `VERIFY.md` | `nateherkai/herk-edit-kit` |
+| `style-library` | Style/creative library for motion work | `nateherkai/herk-edit-kit` |
+| `hyperframes-video-beats` | Beat-synced HyperFrames video composition | `nateherkai/herk-edit-kit` |
+| `motion-showreel` | 10–30 s motion-design showreel generator (Opus-style chapters + HUD) | `nateherkai/herk-edit-kit` |
+| `short-form-edit` | Short-form vertical edit planner + validator | `realseven577/local-video-skills` |
+| `local-video-toolkit` | Local FFmpeg/FFprobe toolkit with safety checks | `realseven577/local-video-skills` |
+| `local-subtitle-editor` | Local subtitle edit/retime workflow | `realseven577/local-video-skills` |
+| `video-recap` | Fast recap/summary video pipeline | `zenstory-ai/video-recap-skills` |
+| `video-reference` | Reference-driven video look-matching | `zenstory-ai/video-recap-skills` |
+| `creator-meme-audio` | Meme/audio accents for creator edits | `Clipwing/skills` |
+| `video-shotcraft-pro` | 124 shot cards + workbench + JianYing export; pruned to 14 MB (media/demo assets omitted) | `Vincentwei1021/video-shotcraft` (name collision → `-pro`) |
+| `character-animation-qa` | Character animation QA checklist | `OpenMontageInc/OpenMontage` |
+| `hyperframes-to-after-effects` | HyperFrames → After Effects handoff | `nateherkai/herk-edit-kit` |
+| `debug` | Trace-first debug discipline (reproduce → diagnose → fix → regression-proof) | `ujjwal502/debugduck` |
+| `bug-solver-pro` | Quick/Standard/Critical bug-solving modes with regression proof | `Rhyru9/bug-solver-pro` |
+| `dispatching-parallel-agents` | Parallel agent dispatch for wide investigation | `obra/superpowers` |
+| `brainstorming` | Structured brainstorming before committing to an approach | `obra/superpowers` |
+| `six-hats` | 3-round White/Red/Yellow/Black/Green/Blue debate ending in a recommendation | `juanallo/six-hats-skill` |
+| `discuss` | Evidence-backed option generation, no fixed template | `ChanMo/skill-discuss` |
+
+Notes:
+
+- `skills/edit-video/herk-support/` holds herk's shared `docs/`, `scripts/*.mjs`,
+  `scripts/style-library/`, `style-library/` and `style-templates/`, because herk's skills
+  reference them from the repo root. Path references inside `edit-video`, `style-library`,
+  `cut-mistakes`, `cut-silences`, `motion-showreel`, `short-form-edit`,
+  `video-storytelling`, `creator-meme-audio` and `fast-quality-edit` were rewritten to the
+  installed layout.
+- `video-storytelling`'s external `scripts/qa-*.mjs` / `integrate.mjs` are not present in
+  this workspace; its SKILL.md now points at the installed gates plus
+  `npx hyperframes lint` and sampled-frame inspection.
+- `motion-showreel`, `real-sfx`, `product-demo-video` and `seo-agent` had unquoted YAML
+  `description` values containing colons; `skills ls` silently skipped them. All four are
+  now quoted and load cleanly (0 skips).
+- Verified: 121 new `.py` files and 52 new `.js/.mjs` files compile; `video_ops.py qc`
+  and `probe` run against a generated test clip; `__pycache__` removed.
+- Toolchain shims live at `~/.local/bin/{ffmpeg,ffprobe}` (imageio-ffmpeg 9.0.2,
+  ffprobe-static 4.0.2). Add `export PATH="$HOME/.local/bin:$PATH"` before invoking them.
 
 ## Name mapping notes
 

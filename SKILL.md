@@ -1,6 +1,6 @@
 ---
 name: pro-video-editor
-description: Complete pro video-editing workspace. 156 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
+description: Complete pro video-editing workspace. 188 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering, plus fast/quality-gated editing, render optimisation, QA gates, fast debugging and alternative-solution skills), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
 ---
 
 # Pro Video Editor — workspace entry point
@@ -13,7 +13,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **156 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
+| `skills/` | **188 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, Blotato ContentSkills' 24 skills, and the 2026-12-31 fast-editing / quality-gate / debugging / alternative-solutions batch. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
@@ -45,6 +45,24 @@ export HYPERFRAMES_BROWSER_PATH="$HOME/.local/bin/chromium"
 ## 2. Task → skill routing
 
 Open the listed skill before starting that kind of work.
+
+**Ultra-fast editing without quality loss — START HERE when speed matters**
+`fast-quality-edit` · `render-optimisation` · `video-studio` · `cut-silences` ·
+`cut-mistakes` · `edit-video` · `short-form-edit` · `local-video-toolkit` ·
+`local-subtitle-editor` · `video-recap` · `video-reference` · `creator-meme-audio`
+
+**Quality gates (never ship a bad edit)**
+`banding-check` · `frame-rate-interpolation` · `poster-frame` · `reading-time-gate` ·
+`voice-cut-check` · `verification-before-completion` · `character-animation-qa` ·
+`quality-check` · `real-sfx`
+
+**Advanced shot craft & motion**
+`video-shotcraft-pro` (124 shot cards + workbench + JianYing export) · `hyperframes-video-beats` ·
+`style-library` · `motion-showreel` · `video-storytelling` · `hyperframes-to-after-effects`
+
+**Fast bug finding & alternative solutions**
+`debug` · `bug-solver-pro` · `dispatching-parallel-agents` · `systematic-debugging` ·
+`brainstorming` · `six-hats` · `discuss` · `find-skills`
 
 **Ingest & research a video**
 `reference-style-analysis` · `reverse-any-video` · `rea-video` · `video-shotcraft` ·
@@ -120,6 +138,13 @@ Open the listed skill before starting that kind of work.
 Full list with sources: `skills/INDEX.md`.
 
 ## 3. Canonical editing workflows
+
+**Fast lane (measure → single-pass edit → quality gates)**
+Open `skills/fast-quality-edit/SKILL.md` first. Probe once, use `cut-silences` /
+`cut-mistakes` EDLs for talking-head cuts, `render-optimisation` to predict and benchmark
+slow renders, then run the mandatory gates (`voice-cut-check`, `reading-time-gate`,
+`banding-check`, `frame-rate-interpolation`, `poster-frame`, `video_ops.py qc`, sampled-frame
+inspection) before calling the edit done. Never ship a draft or an untested speed-up.
 
 **Silence / dead-air removal**
 ```bash
@@ -201,8 +226,8 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
-skills ls | head -n3          # must list 156 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 156
+skills ls | head -n3          # must list 188 project skills, no SKIP warnings
+ls -d skills/*/ | wc -l       # 188
 ```
 
 ## 7. Android / mobile fallback
