@@ -132,6 +132,7 @@ generates at runtime (upstream-gitignored), not install assets.
 | `reverse-engineer` | Reverse-engineer a liked video/image frame by frame (hook + style) | **new** |
 | `sound-design` | Sound pass for a locked long-form video: per-section music, level-shaped beds, SFX | **new** |
 | `quality-check` | Check a finished video (captions on face, safe zones…) and fix/remake until it passes | **new** |
+| `hinglish-transcribe` | Transcribe Hinglish speech → Romanized-Hinglish word-timed transcript + person matte for cutouts | **new** |
 | `generate` | AI-generated footage, image-to-video via kie.ai | **new** — needs user's own kie.ai key (paid, runs on user's machine) |
 | `brand-brief` | Capture/update a small-business owner's brand brief for the writers | **new** |
 | `content-coach` | Beginner marketer, end-to-end from "what do I post" to a scheduled post | **new** |
