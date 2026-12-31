@@ -17,6 +17,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `scripts/hermes-sync.sh` | Installs these skills into Hermes Agent (`$HERMES_HOME/skills`) so Hermes — on DeepSeek or any provider — can use all of them. |
+| `scripts/hermes-deepseek.sh` | One command to run Hermes Agent on DeepSeek: provider + model + API key + core skills. |
 | `HERMES.md` | Hermes project-context file (auto-loaded when Hermes runs in this repo): layout, sync, routing, hard rules. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -65,8 +66,18 @@ different upstream `name:` (`remotion`→`remotion-best-practices`,
 `video-editing`→`video-editing-skill`, `reference-style-analysis`→`filmcraft-reference-style-analysis`,
 `weftcut-mcp-editing`→`weftcut-mcp`) — Hermes lists those under the declared name.
 
-DeepSeek provider: `hermes model` → provider `deepseek` (alias `deepseek`), key in
-`$HERMES_HOME/.env` as `DEEPSEEK_API_KEY`, then `hermes doctor`. Skills load on demand from
+Hermes Agent on **DeepSeek** — one command does provider + key + skills:
+
+```bash
+export DEEPSEEK_API_KEY=sk-...
+./scripts/hermes-deepseek.sh          # model.provider=deepseek, model.default=deepseek-chat,
+                                      # context_length=65536, compression on, core skills linked
+./scripts/hermes-deepseek.sh --check  # report only
+hermes doctor && hermes status --full # verify
+```
+
+Manual: `hermes model` → provider `deepseek` (alias `deepseek`), key in `$HERMES_HOME/.env`
+as `DEEPSEEK_API_KEY`. Skills load on demand from
 their descriptions, so the full set is fine; on a 64k-context model prefer `--preset core`
 and `-s` preloads. Details: `HERMES.md`. Hermes setup itself: `skills/hermes-agent/SKILL.md`.
 

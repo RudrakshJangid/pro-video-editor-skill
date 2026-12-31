@@ -15,6 +15,7 @@ specific model.
 | `skills/INDEX.md` | Provenance: every skill, upstream repo, upstream path. |
 | `SKILL.md` | The full workspace router (task → skills table, ffmpeg recipes, OpenMontage, verification). Read it when the request is a real editing job. |
 | `scripts/hermes-sync.sh` | Installs these skills into Hermes' skill dir (link or copy). |
+| `scripts/hermes-deepseek.sh` | One command: Hermes Agent → DeepSeek provider + key + core skill set. |
 | `scripts/bootstrap.sh` | Fresh-sandbox toolchain: ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage. |
 | `OpenMontage/`, `contentskills/` | Gitignored runtimes cloned by bootstrap (166 tools / Blotato app). Not committed. |
 
@@ -40,6 +41,36 @@ specific model.
   `weftcut-mcp-editing` → `weftcut-mcp`). **Hermes lists them under the declared name.**
 
 After installing: `hermes skills list` (or `/reload-skills` inside a session).
+
+## 2b. Hermes Agent running on DeepSeek (one command)
+
+```bash
+export DEEPSEEK_API_KEY=...            # https://platform.deepseek.com/api_keys
+./scripts/hermes-deepseek.sh           # provider + key + core skills
+./scripts/hermes-deepseek.sh --check   # report only
+./scripts/hermes-deepseek.sh --dry-run # show the commands
+./scripts/hermes-deepseek.sh --model deepseek-reasoner --full   # other model, all 154 skills
+```
+
+It runs `hermes config set model.provider deepseek`, `model.default deepseek-chat`,
+`model.context_length 65536`, `compression.enabled true`, writes `DEEPSEEK_API_KEY` into
+`$HERMES_HOME/.env` with `chmod 600` (never echoed, never committed, never on a command
+line), then links the **core** 25 skills. Verify with `hermes doctor`, `hermes status --full`.
+
+Manual equivalent:
+
+```bash
+hermes setup                            # or: hermes model  → provider "deepseek"
+hermes config set model.provider deepseek
+hermes config set model.default deepseek-chat
+echo 'DEEPSEEK_API_KEY=...' >> ~/.hermes/.env && chmod 600 ~/.hermes/.env
+hermes doctor
+```
+
+DeepSeek is a **64k-context** window: keep `compression.enabled: true`, prefer
+`./scripts/hermes-sync.sh --preset core` (25 skills) over all 154, and preload only what a
+task needs with `hermes -s <skill>`. Skill bodies are read from disk on demand, so a big
+library does not by itself eat the window. Optional safety net: `hermes fallback add openrouter`.
 
 ## 3. Using them in a session
 

@@ -9,7 +9,9 @@ Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across
 Skills, and `./scripts/hermes-sync.sh` links them into `$HERMES_HOME/skills` (154 by
 default — `lower-thirds-tiktok` and `soundtrack-iart` declare the same frontmatter `name:`
 as their canonical twins and would shadow them; `--all` includes them anyway). See
-`HERMES.md` for the sync flags, DeepSeek provider setup and routing.
+`HERMES.md` for the sync flags, DeepSeek provider setup and routing;
+`./scripts/hermes-deepseek.sh` configures Hermes Agent on DeepSeek in one command
+(provider + model + key + core skills).
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 

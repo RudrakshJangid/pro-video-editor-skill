@@ -268,6 +268,10 @@ if [ ${#dup_report[@]} -gt 0 ] && [ "$INCLUDE_DUP" -eq 0 ]; then
   for line in "${dup_report[@]}"; do printf '    - %s\n' "$line"; done
 fi
 
+if [ "${PVE_QUIET:-0}" = "1" ]; then
+  exit 0
+fi
+
 cat <<EOF
 
   Inside Hermes:
