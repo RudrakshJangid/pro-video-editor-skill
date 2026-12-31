@@ -9,6 +9,7 @@
 #   ./scripts/bootstrap.sh --check      # verify only, install nothing
 #   ./scripts/bootstrap.sh --with-whisper   # also install faster-whisper (captions)
 #   ./scripts/bootstrap.sh --with-contentskills  # also run ContentSkills' full npm setup (≈1–2.5 GB)
+#   ./scripts/bootstrap.sh --with-hermes   # also link all skills into Hermes ($HERMES_HOME/skills)
 #
 # Idempotent: safe to re-run, skips whatever already exists.
 set -uo pipefail
@@ -20,13 +21,15 @@ LIB_DIR="$OPT_DIR/chromium-libs"
 CHECK_ONLY=0
 WITH_WHISPER=0
 WITH_CONTENTSKILLS=0
+WITH_HERMES=0
 
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
     --with-whisper) WITH_WHISPER=1 ;;
     --with-contentskills) WITH_CONTENTSKILLS=1 ;;
-    -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
+    --with-hermes) WITH_HERMES=1 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
   esac
 done
 
@@ -166,6 +169,19 @@ else
   warn "skipped (pass --with-whisper to enable auto captions)"
 fi
 
+# ---------------------------------------------------------------- Hermes Agent
+# The skills are plain SKILL.md folders, so Hermes (on DeepSeek or any provider)
+# can load them straight out of $HERMES_HOME/skills.
+step "Hermes Agent skills (optional — link this repo's skills into \$HERMES_HOME/skills)"
+if [ "$WITH_HERMES" -eq 1 ] && [ "$CHECK_ONLY" -eq 0 ]; then
+  "$REPO_DIR/scripts/hermes-sync.sh" 2>&1 | grep -E "selected|new,|visible|installed by" | sed 's/^/  /'
+  command -v hermes >/dev/null 2>&1 || warn "hermes CLI missing: curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+elif [ "$WITH_HERMES" -eq 1 ]; then
+  HERMES_HOME="${HERMES_HOME:-$HOME/.hermes}" "$REPO_DIR/scripts/hermes-sync.sh" --check 2>&1 | grep -E "selected|visible" | sed 's/^/  /'
+else
+  warn "skipped (pass --with-hermes to link skills into \$HERMES_HOME/skills)"
+fi
+
 # ---------------------------------------------------------------- summary
 step "Summary"
 printf '  ffmpeg      %s\n' "$(command -v ffmpeg || echo missing)"
@@ -173,5 +189,6 @@ printf '  ffprobe     %s\n' "$(command -v ffprobe || echo missing)"
 printf '  chromium    %s\n' "$("$BIN_DIR/chromium" --version 2>/dev/null || echo missing)"
 printf '  skills CLI  %s\n' "$(command -v skills || echo missing)"
 printf '  contentskills %s\n' "$([ -d "$REPO_DIR/contentskills/skills" ] && echo "$REPO_DIR/contentskills" || echo 'not cloned (see --with-contentskills)')"
+printf '  hermes      %s\n' "$([ -f "${HERMES_HOME:-$HOME/.hermes}/skills/.pro-video-editor-skills" ] && echo "skills linked into ${HERMES_HOME:-$HOME/.hermes}/skills" || echo 'not linked (see --with-hermes)')"
 printf '  skills dir  %s skill(s) in %s/skills\n' "$(ls -d "$REPO_DIR"/skills/*/ 2>/dev/null | wc -l)" "$REPO_DIR"
 printf '\nExport before rendering:\n  export REMOTION_BROWSER_EXECUTABLE=%s/chromium\n  export HYPERFRAMES_BROWSER_PATH=%s/chromium\n' "$BIN_DIR" "$BIN_DIR"

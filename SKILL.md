@@ -16,6 +16,8 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `skills/` | **156 agent skills**, one folder each (`SKILL.md` + assets), incl. the 10 iArt `motion-skills` core skills, all 57 skills from iArt's 19 packs, and Blotato ContentSkills' 24 skills. This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
+| `scripts/hermes-sync.sh` | Installs these skills into Hermes Agent (`$HERMES_HOME/skills`) so Hermes — on DeepSeek or any provider — can use all of them. |
+| `HERMES.md` | Hermes project-context file (auto-loaded when Hermes runs in this repo): layout, sync, routing, hard rules. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 24 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
@@ -41,6 +43,32 @@ After any render, export the browser paths (Remotion + HyperFrames need them):
 export REMOTION_BROWSER_EXECUTABLE="$HOME/.local/bin/chromium"
 export HYPERFRAMES_BROWSER_PATH="$HOME/.local/bin/chromium"
 ```
+
+## 1b. Use these skills from Hermes (any provider, incl. DeepSeek)
+
+The skills are plain Agent Skills folders, so Hermes reads them directly from this repo.
+Link them once per machine:
+
+```bash
+./scripts/hermes-sync.sh                # symlink 154 loadable skills into ~/.hermes/skills
+./scripts/hermes-sync.sh --preset core  # curated 25 video skills (good for 64k-context DeepSeek)
+./scripts/hermes-sync.sh --check        # verify only
+./scripts/hermes-sync.sh --uninstall    # clean removal
+hermes -s ffmpeg-cli,video-editing "…"  # preload specific skills for one run
+```
+
+`HERMES_HOME` is respected (per-profile installs). Symlinks follow `git pull`, so updates
+need no re-install; `--copy` for Windows/no-symlink setups. 154 of 156 link by default —
+`lower-thirds-tiktok` and `soundtrack-iart` duplicate the frontmatter `name:` of
+`lower-thirds` / `soundtrack` and are skipped (use `--all` to force). Some folders declare a
+different upstream `name:` (`remotion`→`remotion-best-practices`,
+`video-editing`→`video-editing-skill`, `reference-style-analysis`→`filmcraft-reference-style-analysis`,
+`weftcut-mcp-editing`→`weftcut-mcp`) — Hermes lists those under the declared name.
+
+DeepSeek provider: `hermes model` → provider `deepseek` (alias `deepseek`), key in
+`$HERMES_HOME/.env` as `DEEPSEEK_API_KEY`, then `hermes doctor`. Skills load on demand from
+their descriptions, so the full set is fine; on a 64k-context model prefer `--preset core`
+and `-s` preloads. Details: `HERMES.md`. Hermes setup itself: `skills/hermes-agent/SKILL.md`.
 
 ## 2. Task → skill routing
 
@@ -203,6 +231,7 @@ ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
 skills ls | head -n3          # must list 156 project skills, no SKIP warnings
 ls -d skills/*/ | wc -l       # 156
+./scripts/hermes-sync.sh --check   # optional: Hermes sees the same skills
 ```
 
 ## 7. Android / mobile fallback

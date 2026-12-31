@@ -5,6 +5,12 @@ Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across
 
 **Total: 156 skills.**
 
+**Hermes Agent (incl. DeepSeek) can use all of these:** the folders are standard Agent
+Skills, and `./scripts/hermes-sync.sh` links them into `$HERMES_HOME/skills` (154 by
+default — `lower-thirds-tiktok` and `soundtrack-iart` declare the same frontmatter `name:`
+as their canonical twins and would shadow them; `--all` includes them anyway). See
+`HERMES.md` for the sync flags, DeepSeek provider setup and routing.
+
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
 - Skill `skills/find-skills` — canonical copy of [vercel-labs/skills](https://github.com/vercel-labs/skills)
