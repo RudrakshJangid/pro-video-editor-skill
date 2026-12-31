@@ -31,6 +31,7 @@ the final output with a short list of what you fixed and anything you could not 
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
 | `SKILL.md` | This file. |
 | `REVIEW_RULES.md` | **Permanent standing user rule**: self-review every video version before showing it (7-point QA checklist, fix-and-re-render loop, final-output-only delivery). |
+| `reference_effects/` | **Permanent 10-effects library** learnt from the user's "Copy styles" reference video: teal silhouette, comic bubble, negative flash, tracking box, comic panels, newspaper, marker circle, sign behind her, neon script, whip blur. Recipes + tested scripts + fonts + demo — see `reference_effects/EFFECTS_LIBRARY.md`. Apply to the user's raw videos without changing their content/style/script. |
 
 Rule: a skill is instructions, not a binary. **Open `skills/<name>/SKILL.md` and follow it.**
 Never claim a skill does something it does not describe.
