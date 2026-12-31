@@ -212,6 +212,22 @@ Blotato account and connected platform accounts. Upstream-root paths the skills 
 (`pipeline/…`, `library/…`) live in that clone; `settings/user.json` and `style/profile.json`
 are generated per user by the app, not install assets.
 
+## 4c. Permanent skill registry (discovery from anywhere)
+
+`scripts/sync-skills.sh` registers all 188 skills in `~/.config/skills/registry.json`
+(name + absolute path + description), so they stay discoverable from any directory and
+across restarts. It is idempotent and runs automatically at the end of
+`scripts/bootstrap.sh`.
+
+```bash
+scripts/sync-skills.sh            # register now
+scripts/sync-skills.sh --verify   # check only
+python3 -c 'import json;print(json.load(open("/home/user/.config/skills/registry.json"))["count"])'
+```
+
+The skills are committed to git, so on any other machine: clone the repo, then run
+`./scripts/bootstrap.sh` — tools + registry + OpenMontage all restored.
+
 ## 5. Remotion / HyperFrames renders
 
 ```bash
@@ -228,6 +244,7 @@ ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
 skills ls | head -n3          # must list 188 project skills, no SKIP warnings
 ls -d skills/*/ | wc -l       # 188
+scripts/sync-skills.sh --verify
 ```
 
 ## 7. Android / mobile fallback

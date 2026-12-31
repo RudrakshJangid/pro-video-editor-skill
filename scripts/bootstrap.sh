@@ -70,6 +70,13 @@ else
   warn "skills CLI missing"
 fi
 
+# Register the installed skill set for permanent, directory-independent discovery.
+if [ -x "$REPO_DIR/scripts/sync-skills.sh" ]; then
+  bash "$REPO_DIR/scripts/sync-skills.sh" >/dev/null 2>&1 \
+    && ok "skill registry updated ($(ls -d "$REPO_DIR"/skills/*/ | wc -l) skills)" \
+    || warn "skill registry update failed"
+fi
+
 # ---------------------------------------------------------------- Chromium
 # Remotion + HyperFrames both need Chrome; their auto-download hosts are blocked,
 # so extract Chromium from the @sparticuz/chromium npm tarball and add the NSS
