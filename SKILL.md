@@ -20,7 +20,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **139 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 1 added — §5.) This is the main asset. |
+| `skills/` | **140 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 2 added — §5, §6.) This is the main asset. |
 | `RULES.md` | **The user's locked rules** — read before any video job. Gates and the definition of done live here. |
 | `PROMPT.txt` | The short prompt to paste into a fresh chat; it carries every standing rule. |
 | `assets/sfx/` | The user's own SFX/BGM library (wins over the bundled one). Never the reference's audio. |
@@ -28,6 +28,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
 | `workflows/b-roll-match/` | The generated-b-roll workflow: `broll-brief` template + the de-AI ffmpeg pass, so an insert survives sitting next to real footage. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
+| `scripts/install-raea.sh` | Installs `raea` (Render Anything) from its GitHub release into `~/.local/bin`; `--check` reports what is present. The 16-file agent skill behind it is vendored at `skills/raea/`. |
 | `scripts/install-media-tools.sh` | Rootless fallback: ffmpeg + ffprobe from the npm registry into `~/.local/bin`; `--with-python` adds the venv (pillow, opencv) that draws the graphic effect layers and tracks subjects. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 19 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -78,6 +79,12 @@ Open the listed skill before starting that kind of work.
 per job, machine gates. Effects: `workflows/reference-match/EFFECTS.md` (10 mandatory). Caption band:
 `scripts/caption_placement.py`. Sound: `assets/sfx/` + `scripts/cue_sync.py`. Do not improvise the
 order and do not skip a gate.
+
+**Motion graphics, 3D scene, kinetic type — drawn in code**
+`skills/raea/SKILL.md` (Render Anything: one `.tsx` scene → video, frame-deterministic) + its pages
+`workflow.md`, `generate.md` and, for word-cut footage, `cut`. Install the engine with
+`scripts/install-raea.sh`; if the release host is blocked, the skill still documents every command.
+A raea render is an insert like any other: de-AI pass before it sits next to real footage.
 
 **Generate a b-roll insert for MY raw footage (must not look AI-made)**
 `workflows/b-roll-match/README.md` — brief from the raw footage, prompt with `ai-ad-prompt-guide`,
