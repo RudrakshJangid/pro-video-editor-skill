@@ -1,0 +1,129 @@
+{
+  "_comment": "STYLE SPEC — fill this from the reference video BEFORE cutting anything. It is the contract between analysis (Phase 1) and the edit (Phases 3-6). Every field must come from a measurement or a named frame, never a guess; write null and add a line to open_questions when unsure. Numbers here are also what `reference_match.py check --spec` uses for the QC gate.",
+  "meta": {
+    "created": "2027-01-01T00:00:00Z",
+    "reference": "ref/reference.mp4",
+    "raw_footage": ["raw/IMG_0001.MOV"],
+    "reference_scan": "ref/reference.scan.json",
+    "target_platform": "reels | tiktok | shorts | youtube | broadcast | other",
+    "goal": "same-to-same re-edit of the raw footage in the reference's form (keep form, replace content)",
+    "analyst_skills_used": ["reverse-engineer", "shot-composition", "beat-sync-editing"]
+  },
+
+  "clock": {
+    "_source": "reference_match.py scan + npx hyperframes measure cuts; never eyeballed",
+    "duration_s": null,
+    "fps": null,
+    "width": null,
+    "height": null,
+    "aspect": null,
+    "shot_count": null,
+    "mean_shot_s": null,
+    "median_shot_s": null,
+    "bpm_of_bgm": null,
+    "cut_on_beat": null,
+    "shots": [
+      {
+        "n": 1,
+        "start_s": null,
+        "end_s": null,
+        "len_s": null,
+        "role": "hook | setup | proof | turn | payoff | cta",
+        "framing": "extreme close | close | medium | wide | insert | screen capture | pure graphic",
+        "camera_move": "static | push in | pull out | pan | whip | handheld | orbit | parallax",
+        "subject_action": "",
+        "on_screen_text": "",
+        "transition_in": "hard cut | jump cut | match cut | J-cut | L-cut | whip | dissolve | wipe | flash",
+        "speed": 1.0,
+        "sound_event": ""
+      }
+    ]
+  },
+
+  "grade": {
+    "_source": "reverse-engineer report + sampled frames; verify with ffmpeg signalstats",
+    "look": "natural | teal-orange | japanese-airy | film | dark-moody | bw | neon | none",
+    "contrast": null,
+    "saturation": null,
+    "lifted_blacks": null,
+    "temperature": "neutral | warm | cool",
+    "highlights": "",
+    "shadows": "",
+    "grain": "none | light | heavy",
+    "vignette": "none | light | heavy",
+    "lut": null,
+    "reference_still_frames": ["ref/frames/grade_01.png"],
+    "notes": ""
+  },
+
+  "typography": {
+    "_source": "measured ink boxes, not by eye — see reverse-any-video/references/match.md",
+    "families_in_order_of_confidence": ["", "", ""],
+    "substitute_font": null,
+    "weight": null,
+    "size_px_at_reference_resolution": null,
+    "tracking": null,
+    "case": "upper | lower | sentence",
+    "fill": "solid | gradient | glass | outline | knockout",
+    "stroke_px": null,
+    "shadow": null,
+    "position": { "x": null, "y": null, "anchor": "top-left", "safe_area_ok": null },
+    "in_animation": "hard on | pop | scale | fade | type-on | word by word | wipe",
+    "out_animation": "hard off | fade | slide",
+    "screen_texts": [
+      { "shot": 1, "text": "", "role": "title | lower third | caption | kinetic | sticker | number" }
+    ]
+  },
+
+  "captions": {
+    "present": null,
+    "style": "word-by-word | phrase | sentence | karaoke highlight | none",
+    "max_words_per_line": null,
+    "max_lines": null,
+    "highlight_colour": null,
+    "background": "none | box | pill | shadow",
+    "position_y": null,
+    "safe_area_ok": null,
+    "language": "hi | en | other",
+    "source": "burned into reference | separate SRT | transcribed"
+  },
+
+  "motion": {
+    "graphics_density": "none | light | medium | heavy",
+    "signature_moves": ["", ""],
+    "easing": "linear | ease-out | spring | snap",
+    "sticker_or_emoji_use": "",
+    "zoom_punch": null,
+    "notes": ""
+  },
+
+  "sound": {
+    "voice": "raw footage audio | TTS | VO | none",
+    "bgm": { "present": null, "genre": "", "bpm": null, "mood": "", "source": "library | AI | code-synthesised" },
+    "sfx_cues": [
+      { "t_s": null, "event": "text pop | whoosh | impact | riser | click | none", "type": "" }
+    ],
+    "loudness_target_lufs": -14.0,
+    "true_peak_ceiling_db": -1.0,
+    "silence_policy": "keep natural | remove dead air over 0.4s"
+  },
+
+  "tolerances": {
+    "_comment": "override the match gate here; defaults live in reference_match.py",
+    "duration_pct": 3.0,
+    "cut_count_delta": 1,
+    "mean_shot_pct": 10.0,
+    "rhythm_score_min": 0.8,
+    "loudness_lu": 1.5,
+    "fps_delta": 0.01
+  },
+
+  "legal": {
+    "rights_to_reference": null,
+    "do_not_copy": ["reference footage", "its music", "its logo", "its words"],
+    "keep_form_replace_content": true
+  },
+
+  "open_questions": [],
+  "approximations": []
+}

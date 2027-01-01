@@ -14,7 +14,8 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | Path | What it is |
 |---|---|
 | `skills/` | **138 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; each had a better kept alternative.) This is the main asset. |
-| `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path. |
+| `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path, plus the prune record (§4). |
+| `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 19 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -46,8 +47,12 @@ export HYPERFRAMES_BROWSER_PATH="$HOME/.local/bin/chromium"
 
 Open the listed skill before starting that kind of work.
 
+**Reference video → edit MY footage the same way** (the most requested job)
+`workflows/reference-match/README.md` — the fixed 9-phase pipeline, one best skill per job,
+machine gates. Read it first, then only the skills it names. Do not improvise the order.
+
 **Ingest & research a video**
-`reverse-any-video` · `rea-video` · `video-shotcraft` ·
+`reverse-any-video` · `reverse-engineer` · `rea-video` · `video-shotcraft` ·
 `style-sampling` · `shot-composition` · `youtube-content` · `clipper` · `taste`
 
 **Cut / assemble / edit**
@@ -151,6 +156,35 @@ Bold=1,Outline=1,Shadow=0,MarginV=60'" -c:v libx264 -preset fast -crf 20 -c:a co
 
 **Export spec for this workspace** — 1080×1920 (or 1920×1080), 30 fps, `libx264 -preset fast`,
 CRF 18–22, AAC 128–192 kbps, `-movflags +faststart`.
+
+## 3b. Reference video → same-to-same edit (the standard pipeline)
+
+When the person hands over a **reference video** plus **their own raw footage** and wants the raw
+footage cut like the reference, follow `workflows/reference-match/README.md` — not free-form
+editing. Six gates, one best skill per job:
+
+| Phase | Job | Skill / tool | Gate |
+|---|---|---|---|
+| 0 | setup, 3 questions, rights | `scripts/bootstrap.sh --with-whisper` | G0 |
+| 1 | measure the reference | `reference_match.py scan` + `npx hyperframes measure cuts` | G1 |
+| 2 | read it: shots, grade, type, sound | `reverse-engineer` + `shot-composition` → `style-spec.json` | G2 |
+| 3 | conform raw + word timestamps | `ffmpeg-master` + `video-editing` | G3 |
+| 4 | map ref shots onto raw spans | `beat-sync-editing` + `pro-editor` → `edl.json` | G4 `lint-edl` |
+| 5 | assemble | `ffmpeg-master` (`filter_complex`) | G5 `check` |
+| 6 | look | `color-motion` + `taste` + `media-use` LUTs | G6 |
+| 7 | type, captions, graphics | `kinetic-typography` / `lower-thirds` / `remotion-captions` / `hyperframes` | G7 |
+| 8 | music, SFX, loudness | `soundtrack-iart` + `sound-design` | G8 |
+| 9 | QC + deliver | `reference_match.py check` + `visual_qa` + `video-delivery-specs` | G9 |
+
+```bash
+python3 workflows/reference-match/reference_match.py scan reference.mp4 -o ref/reference.scan.json
+python3 workflows/reference-match/reference_match.py lint-edl edl.json --ref ref/reference.scan.json --check-files
+python3 workflows/reference-match/reference_match.py check ref/reference.scan.json final.mp4 --spec style-spec.json
+```
+
+Rule for this job: **reference supplies the form, the raw footage supplies the content.** Never copy
+the reference's footage, music, logo or words, and never rebuild the reference itself — that is
+`reverse-any-video`, and only when the reference *is* the deliverable.
 
 ## 4. OpenMontage tools (after bootstrap)
 

@@ -1,0 +1,54 @@
+{
+  "_comment": "EDIT DECISION LIST — Phase 4 of workflows/reference-match/README.md. One row per timeline shot: where its content comes from in the RAW footage, and which reference shot's form it copies. This is what gets rendered, so it must be complete before Phase 5 starts. Times are seconds with 3 decimals; frame = round(t * fps). Rows must be continuous and cover 0 .. clock.duration_s. Validate with: python3 workflows/reference-match/reference_match.py lint-edl edl.json --ref ref/reference.scan.json --check-files",
+  "_how_to_fill": "Copy `_example_row` into `timeline` once per shot, then replace every value with a measured number. Delete `_example_row` when done. The linter ignores keys that start with `_`.",
+
+  "meta": {
+    "reference": "ref/reference.mp4",
+    "reference_scan": "ref/reference.scan.json",
+    "style_spec": "style-spec.json",
+    "fps": null,
+    "width": null,
+    "height": null,
+    "duration_s": null,
+    "generated": "2027-01-01T00:00:00Z",
+    "skills_used": ["video-editing", "beat-sync-editing", "pro-editor"]
+  },
+
+  "_example_row": {
+    "n": 1,
+    "timeline_in": 0.0,
+    "timeline_out": 1.0,
+    "len_s": 1.0,
+    "copies_reference_shot": 1,
+    "source": {
+      "file": "work/master.mp4",
+      "in": 12.4,
+      "out": 13.4,
+      "speed": 1.0,
+      "reframe": { "mode": "auto_reframe", "focus": "face" },
+      "stabilise": false
+    },
+    "transition_in": "hard cut",
+    "transition_frames": 0,
+    "text": [{ "text": "", "role": "caption", "style_ref": "typography.screen_texts" }],
+    "grade_override": null,
+    "audio": { "source": "raw", "duck_db": null }
+  },
+
+  "timeline": [],
+
+  "word_timed_cuts": {
+    "_comment": "proof that cuts land where the reference's do relative to speech; filled from the transcript",
+    "transcript_file": "work/transcript.json",
+    "method": "faster-whisper word timestamps (video-editing skill) -> snap cut to the word boundary when the reference cuts on a phrase",
+    "snapped_cuts": []
+  },
+
+  "checks": {
+    "covers_full_duration": null,
+    "no_gaps_or_overlaps": null,
+    "all_sources_exist": null,
+    "no_source_used_beyond_its_duration": null,
+    "cut_count_matches_reference": null
+  }
+}
