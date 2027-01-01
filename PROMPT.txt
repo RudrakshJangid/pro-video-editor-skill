@@ -1,17 +1,43 @@
-Reference-match edit karo.
+Reference-match edit karo: reference video ka style meri raw footage pe copy karo.
 
-Files: RULES.md padho (mera locked rules), phir workflows/reference-match/README.md ki 9 phases follow karo.
+== PEHLE PADHO (isi order me) ==
+1. RULES.md                  — mere locked rules (HR-1..HR-9), gates, definition of done
+2. SKILL.md                  — kaun file/script kya karta hai
+3. workflows/reference-match/README.md  — 9-phase pipeline, order mat badalna
+4. workflows/reference-match/EFFECTS.md — 10 mandatory effects ke recipes
 
-Reference video: <path>
-Meri raw video: <path>
+== TOOLS (naye sandbox me ek baar) ==
+export PATH="$HOME/.local/bin:$PATH"
+./scripts/bootstrap.sh --check          # kya maujood hai
+./scripts/install-media-tools.sh --with-python   # ffmpeg+ffprobe+pillow+opencv, bina root
+./scripts/install-raea.sh --check       # Render Anything engine (optional, motion graphics/3D)
 
-Yaad rakhna (RULES.md me detail hai):
-- reference jaisi hi editing: duration, shot count, pacing, fps — MATCH hona chahiye
-- captions kabhi mere face pe nahi (caption_placement.py se band choose karo)
-- reference ka SFX/BGM copy nahi — assets/sfx/ se lo, sync ±2 frames (cue_sync.py)
-- best b-roll add karo (asli footage pehle; generated ho to workflows/b-roll-match ka de-AI pass)
-- ye 10 effects har video me lagenge, reference me ho ya na ho:
+== MERI REQUIREMENTS (non-negotiable) ==
+- reference jaisi hi cut: duration, shot count, pacing, fps — MATCH (reference_match.py check)
+- captions KABHI mere face pe nahi — caption_placement.py OK hone tak (warna shot ka layout badlo)
+- reference ka SFX/music copy NAHI — apni library (assets/sfx/, warna bundled) + sync ±2 frames
+- best b-roll add karo: asli/stock pehle, generated ho to workflows/b-roll-match ka de-AI pass
+- 10 effects HAR video me, reference me ho ya na ho:
   01 Teal Silhouette  02 Comic Bubble  03 Negative Flash  04 Tracking Box  05 Comic Panels
   06 Newspaper  07 Marker Circle  08 Sign Behind Her  09 Neon Script  10 Whip Blur
-  (check-effects READY hone tak)
-- deliver karte waqt MATCH-REPORT.md + numbers do
+- sab kuch repo me save karo (EDL, style-spec, plan, report) — naye chat me bhi mile
+
+== JO TOOLS SE NAHI BANEGA, DHOKA MAT DO ==
+- browser (Chromium) nahi hai to HTML scenes ka render nahi hoga: 02/05/06/07/09 ke liye
+  EFFECTS.md §"Without a browser" — render_effects.py (Pillow) + ffmpeg composite use karo
+- 08 Sign Behind Her ko asli matte chahiye (media-use cutout ya opencv GrabCut) — bina matte ship mat karo
+- exact number (measured) aur approximate (estimate) alag-alag likho, mila mat do
+
+== GATES (sab pass hone tak deliver nahi) ==
+python3 workflows/reference-match/scripts/caption_placement.py --size 1080x1920 --faces faces.json   # OK
+python3 workflows/reference-match/reference_match.py check-effects effects-plan.json                  # READY
+python3 workflows/reference-match/reference_match.py check ref.scan.json out.scan.json               # MATCH
+python3 workflows/reference-match/scripts/cue_sync.py check --events events.json --cues cues.json --fps 30 --sfx-root assets/sfx
+./workflows/reference-match/tests/ffmpeg-recipes.sh                                                 # 26/26
+loudness: −14 LUFS ±1.5, true peak ≤ −1 dBTP  (FAIL delivery nahi hoti)
+
+== DELIVER ==
+final.mp4 + MATCH-REPORT.md (measured vs reference, exact/approximate alag) + jo bacha wo saaf likho.
+
+Reference video: <path>
+Meri raw video:   <path>

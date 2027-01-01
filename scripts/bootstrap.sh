@@ -77,6 +77,24 @@ else
   fi
 fi
 
+# ---------------------------------------------------------------- raea (Render Anything)
+# Optional engine for motion graphics, 3D scenes and word-cut footage. The binary comes from the
+# GitHub release (~75 MB); the agent skill is vendored in this repo, so `skills/raea` works even
+# when the download cannot run.
+step "raea — Render Anything (optional engine)"
+if command -v raea >/dev/null 2>&1; then
+  ok "raea $(raea --version 2>/dev/null | head -n1)"
+elif [ "$CHECK_ONLY" -eq 1 ]; then
+  [ -f "$REPO_DIR/skills/raea/SKILL.md" ] && ok "skill vendored; binary not installed (./scripts/install-raea.sh)"
+else
+  if "$REPO_DIR/scripts/install-raea.sh" >/dev/null 2>&1; then
+    export PATH="$HOME/.local/bin:$PATH"
+    ok "raea installed to ~/.local/bin"
+  else
+    warn "raea binary not installed (release host may be blocked); skills/raea still documents every command"
+  fi
+fi
+
 # ---------------------------------------------------------------- skills CLI
 step "Skills CLI (vercel-labs/skills)"
 if command -v skills >/dev/null 2>&1; then

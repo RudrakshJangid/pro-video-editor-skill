@@ -319,3 +319,19 @@ not photoreal footage).
 
 Workflow that uses it: `workflows/b-roll-match/README.md` — measure the raw footage, prompt with
 its own camera/light/grain, then the ffmpeg de-AI pass and a strip-test gate.
+
+## 6. raea — Render Anything (2027-01-01)
+
+| Skill | Source | Upstream path | Files | License |
+|---|---|---|---|---|
+| `raea` | [shinyobjectz/raea](https://github.com/shinyobjectz/raea) @ `b93fc4a0676b26431537b3cb64536d27299cd49a` (release `v0.3.1`, 9.9k ★) | `skills/raea/*.md` | 16 files: `SKILL.md` + `workflow`, `work`, `report`, `ideate`, `research`, `identity`, `cast`, `generate`, `apps`, `phone`, `mcp`, `own`, `refused`, `undone` (+ this repo's `README.md`) | **FSL-1.1-ALv2** (© 2026 Shane Murphy) — use/redistribute, but not to build a competing product; converts to Apache 2.0 two years after each release |
+
+**Why this one:** requested by the user. It is the only skill in this repo that draws motion
+graphics and 3D from code with frame-deterministic output, and its `cut` mode picks footage by
+**words** instead of timecodes — useful for caption-synced cuts. Files are byte-identical to
+upstream; nothing was rewritten, so diffs against upstream stay readable. Licence note: FSL is not
+an OSI licence, so this skill is vendored as documentation for an engine the user installs, not as
+code redistributed under MIT.
+
+Engine install: `scripts/install-raea.sh` (see `skills/raea/README.md`). It is deliberately *not*
+vendored — the tarball is 75 MB and the licence governs the binary, not just the text.
