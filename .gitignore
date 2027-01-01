@@ -1,5 +1,9 @@
 OpenMontage/
 contentskills/
+VideoAgent/
+
+# VideoAgent writes its shot cache and session state into the current directory
+.videoagent/
 
 # python bytecode
 __pycache__/

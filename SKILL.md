@@ -20,7 +20,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **140 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 2 added — §5, §6.) This is the main asset. |
+| `skills/` | **141 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 3 added — §5, §6, §7.) This is the main asset. |
 | `AGENTS.md` | **Read me first.** Session entry point: read order, the locked rules in one screen, tools, honest limits. |
 | `RULES.md` | **The user's locked rules** — read before any video job. Gates and the definition of done live here. |
 | `PROMPT.txt` | The short prompt to paste into a fresh chat; it carries every standing rule. |
@@ -32,6 +32,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `scripts/install-raea.sh` | Installs `raea` (Render Anything) from its GitHub release into `~/.local/bin`; `--check` reports what is present. The 16-file agent skill behind it is vendored at `skills/raea/`. |
 | `scripts/install-media-tools.sh` | Rootless fallback: ffmpeg + ffprobe from the npm registry into `~/.local/bin`; `--with-python` adds the venv (pillow, opencv) that draws the graphic effect layers and tracks subjects. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
+| `VideoAgent/` | HKUDS/VideoAgent — agentic shot detection, timestamped transcripts, semantic clip search. Gitignored, cloned by `--with-videoagent`; the skill is vendored at `skills/videoagent/`. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 19 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
 | `SKILL.md` | This file. |
@@ -94,7 +95,8 @@ Check own + stock footage first; generating is the fallback.
 
 **Ingest & research a video**
 `reverse-any-video` · `reverse-engineer` · `rea-video` · `video-shotcraft` ·
-`style-sampling` · `shot-composition` · `youtube-content` · `clipper` · `taste`
+`style-sampling` · `shot-composition` · `youtube-content` · `clipper` · `taste` ·
+`videoagent` (shot list with no API key; transcript/semantic search when a key is present)
 
 **Cut / assemble / edit**
 `video-editing` · `ffmpeg-master` · `pro-editor` ·
@@ -254,6 +256,25 @@ things a viewer catches. Real footage, `capture-broll`, or a graphic overlay ins
 **B-roll is always added** (HR-5): real footage first, then `capture-broll`, and only then generation
 with the de-AI pass — in the reference's slots, so the rhythm does not move.
 
+## 3d. VideoAgent — measuring and searching footage (optional, `--with-videoagent`)
+
+`skills/videoagent/SKILL.md` is the skill; `VideoAgent/` is the clone it drives (gitignored).
+Its value here is **measurement and description**, never a gate:
+
+```bash
+./scripts/bootstrap.sh --with-videoagent                    # clone + venv (needs ffmpeg already)
+cd work/va && ../../VideoAgent/.venv/bin/videoagent scenes ../../reference.mp4   # shot list, no key
+```
+
+- **Phase 1 cross-check** — `scenes` (ffmpeg `scdet`) next to `reference_match.py scan`; a boundary
+  both agree on is trustworthy. `check` still decides MATCH (HR-1).
+- **Phase 3 seek by dialogue** — `search-transcript` runs offline once an index exists; the index
+  itself needs `OPENROUTER_API_KEY` (or a local OpenAI-compatible server).
+- **Hard limit in this sandbox** — the npm ffmpeg this repo installs has no `scdet`, so `scenes`
+  fails until a full build is first on `PATH`; the fix is in `skills/videoagent/README.md`.
+  `run` (Light or Workflow mode) needs OpenRouter or an 8 GB GPU plus Hugging Face weights, so it is
+  not available here. Do not promise a VideoAgent render: its output has not passed HR-2/3/4/6/8.
+
 ## 4. OpenMontage tools (after bootstrap)
 
 ```bash
@@ -305,8 +326,9 @@ ffmpeg -version | head -n1; ffprobe -version | head -n1
 python3 workflows/reference-match/reference_match.py selftest     # all gates work
 python3 workflows/reference-match/scripts/caption_placement.py selftest
 python3 workflows/reference-match/scripts/cue_sync.py selftest
-skills ls | head -n3          # must list 139 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 139
+skills ls | head -n3          # must list 141 project skills, no SKIP warnings
+ls -d skills/*/ | wc -l       # 141
+VideoAgent/.venv/bin/videoagent --version   # optional; VideoAgent 0.1.0
 ```
 
 ## 7. Android / mobile fallback

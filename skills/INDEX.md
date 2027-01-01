@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 139 skills.** (156 installed 2026-12-28; 18 pruned 2027-01-01 — see §4; 1 added 2027-01-01 — see §5.)
+**Total: 141 skills.** (156 installed 2026-12-28; 18 pruned 2027-01-01 — see §4; 3 added 2027-01-01 — see §5, §6, §7.)
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -335,3 +335,22 @@ code redistributed under MIT.
 
 Engine install: `scripts/install-raea.sh` (see `skills/raea/README.md`). It is deliberately *not*
 vendored — the tarball is 75 MB and the licence governs the binary, not just the text.
+
+## 7. videoagent — HKUDS/VideoAgent (2027-01-01)
+
+| Skill | Source | Upstream path | Files | License |
+|---|---|---|---|---|
+| `videoagent` | [HKUDS/VideoAgent](https://github.com/HKUDS/VideoAgent) @ `f60081226ed7ddb12f15160fcb21aa4e77280a1c` | — (upstream ships a framework, not a skill; this `SKILL.md` is written here) | 2 files: `SKILL.md` + `README.md` | MIT (© HKUDS) — the clone keeps upstream's `LICENSE` |
+
+**Why this one:** requested by the user (`gh repo clone HKUDS/VideoAgent`). It adds two things no
+installed skill has: an **offline shot-boundary table** (`videoagent scenes`, ffmpeg `scdet`, no API
+key) that cross-checks phase 1 of the reference-match pipeline, and **clip search by dialogue or by
+meaning** over an indexed video. Everything else it offers (TTS/SVC remakes, the multi-agent graph)
+overlaps `workflows/` and needs models this sandbox cannot reach.
+
+`SKILL.md` here is this repo's own text — the clone is 300 MB, half of it empty `tools/` model
+directories, so it is gitignored and cloned by `scripts/bootstrap.sh --with-videoagent` like
+`OpenMontage/`. Verified against the clone on 2027-01-01: `pip install -e .` ok, `setup-pi` ok
+(121 npm packages), `scenes` ok on a synthetic 2-cut clip **once a full ffmpeg build is on `PATH`** —
+the npm ffmpeg this repo installs has no `scdet`. What was not verified (needs an OpenRouter key, a
+GPU or Hugging Face) is listed in `skills/videoagent/README.md` and must not be promised.

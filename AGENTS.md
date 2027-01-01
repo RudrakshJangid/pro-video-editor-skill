@@ -38,6 +38,7 @@ export PATH="$HOME/.local/bin:$PATH"
 ./scripts/bootstrap.sh --check                    # what is present
 ./scripts/install-media-tools.sh --with-python    # ffmpeg, ffprobe, pillow, opencv — no root
 ./scripts/install-raea.sh --check                 # optional: Render Anything engine
+./scripts/bootstrap.sh --with-videoagent          # optional: shot list + transcript search (VideoAgent)
 ```
 
 `ffmpeg`, `ffprobe`, Chromium and the Python venv do **not** survive between sandboxes. Re-run the
@@ -50,6 +51,9 @@ two installers in every new session.
   placement) composited by `ffmpeg` — see `workflows/reference-match/EFFECTS.md` §"Without a browser".
 - **08 Sign Behind Her needs a real matte.** `media-use generate --type cutout`, or opencv GrabCut on
   a stiller moment. A crawling matte looks worse than no effect.
+- **VideoAgent cannot see a video here.** Its `scenes` command (shot boundaries, ffmpeg `scdet`) works
+  offline; transcription, semantic search and both of its agent modes need an OpenRouter key or an
+  8 GB GPU with Hugging Face weights, so do not offer them — see `skills/videoagent/README.md`.
 - **The raea binary may not download** (its release host is often blocked; there is no npm package).
   The vendored skill at `skills/raea/` still documents every command.
 

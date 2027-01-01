@@ -9,6 +9,7 @@
 #   ./scripts/bootstrap.sh --check      # verify only, install nothing
 #   ./scripts/bootstrap.sh --with-whisper   # also install faster-whisper (captions)
 #   ./scripts/bootstrap.sh --with-contentskills  # also run ContentSkills' full npm setup (≈1–2.5 GB)
+#   ./scripts/bootstrap.sh --with-videoagent     # also clone VideoAgent (HKUDS) + its python venv
 #
 # Idempotent: safe to re-run, skips whatever already exists.
 set -uo pipefail
@@ -20,12 +21,14 @@ LIB_DIR="$OPT_DIR/chromium-libs"
 CHECK_ONLY=0
 WITH_WHISPER=0
 WITH_CONTENTSKILLS=0
+WITH_VIDEOAGENT=0
 
 for arg in "$@"; do
   case "$arg" in
     --check) CHECK_ONLY=1 ;;
     --with-whisper) WITH_WHISPER=1 ;;
     --with-contentskills) WITH_CONTENTSKILLS=1 ;;
+    --with-videoagent) WITH_VIDEOAGENT=1 ;;
     -h|--help) sed -n '2,15p' "$0"; exit 0 ;;
   esac
 done
@@ -188,6 +191,31 @@ elif [ "$WITH_CONTENTSKILLS" -eq 1 ]; then
   warn "clone ContentSkills first (run without --check), then re-run with --with-contentskills"
 fi
 
+# ---------------------------------------------------------------- VideoAgent (HKUDS)
+# Understanding/measurement side: shot boundaries with no API key, timestamped transcripts and
+# semantic clip search when a key is present. Cloned + venv-ed, never committed (300 MB).
+# `scenes` needs an ffmpeg with the scdet filter, which the npm build above lacks — see
+# skills/videoagent/README.md for the imageio-ffmpeg PATH fix.
+step "VideoAgent (HKUDS — shot detection, transcripts, semantic search)"
+if [ -x "$REPO_DIR/VideoAgent/.venv/bin/videoagent" ]; then
+  ok "already installed ($("$REPO_DIR/VideoAgent/.venv/bin/videoagent" --version 2>/dev/null | tail -n1))"
+elif [ "$CHECK_ONLY" -eq 1 ]; then
+  warn "not installed — run ./scripts/bootstrap.sh --with-videoagent"
+elif [ "$WITH_VIDEOAGENT" -eq 0 ]; then
+  warn "skipped (pass --with-videoagent to clone it)"
+else
+  if [ ! -d "$REPO_DIR/VideoAgent/.git" ]; then
+    git clone --depth 1 https://github.com/HKUDS/VideoAgent.git "$REPO_DIR/VideoAgent" 2>&1 | tail -n1
+  fi
+  if [ -d "$REPO_DIR/VideoAgent" ]; then
+    ( cd "$REPO_DIR/VideoAgent" && python3 -m venv .venv >/dev/null 2>&1 && \
+      ./.venv/bin/pip install -q -e . ) 2>&1 | tail -n3
+    [ -x "$REPO_DIR/VideoAgent/.venv/bin/videoagent" ] \
+      && ok "VideoAgent ready at $REPO_DIR/VideoAgent/.venv/bin/videoagent" \
+      || warn "VideoAgent clone/pip install failed — the skill still documents every command"
+  fi
+fi
+
 # ---------------------------------------------------------------- faster-whisper
 step "faster-whisper (optional — transcript + auto captions)"
 PY="$REPO_DIR/OpenMontage/.venv/bin/python"
@@ -208,5 +236,6 @@ printf '  ffprobe     %s\n' "$(command -v ffprobe || echo missing)"
 printf '  chromium    %s\n' "$("$BIN_DIR/chromium" --version 2>/dev/null || echo missing)"
 printf '  skills CLI  %s\n' "$(command -v skills || echo missing)"
 printf '  contentskills %s\n' "$([ -d "$REPO_DIR/contentskills/skills" ] && echo "$REPO_DIR/contentskills" || echo 'not cloned (see --with-contentskills)')"
+printf '  videoagent  %s\n' "$([ -x "$REPO_DIR/VideoAgent/.venv/bin/videoagent" ] && echo "$REPO_DIR/VideoAgent" || echo 'not installed (see --with-videoagent)')"
 printf '  skills dir  %s skill(s) in %s/skills\n' "$(ls -d "$REPO_DIR"/skills/*/ 2>/dev/null | wc -l)" "$REPO_DIR"
 printf '\nExport before rendering:\n  export REMOTION_BROWSER_EXECUTABLE=%s/chromium\n  export HYPERFRAMES_BROWSER_PATH=%s/chromium\n' "$BIN_DIR" "$BIN_DIR"
