@@ -1,6 +1,7 @@
 Reference-match edit karo: reference video ka style meri raw footage pe copy karo.
 
 == PEHLE PADHO (isi order me) ==
+0. AGENTS.md                 — session entry point (ek screen me sab)
 1. RULES.md                  — mere locked rules (HR-1..HR-9), gates, definition of done
 2. SKILL.md                  — kaun file/script kya karta hai
 3. workflows/reference-match/README.md  — 9-phase pipeline, order mat badalna

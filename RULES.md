@@ -46,8 +46,12 @@ use (the library), whether sync is "close enough" (±2 frames, always).
 
 ## Files that implement these rules
 
+`AGENTS.md` is the one-screen entry point for any agent session — read order, this rule list, the
+tool install and the honest limits. It points here; this file remains the authority.
+
 | File | What it holds |
 |---|---|
+| `AGENTS.md` | session entry point (read order, rules summary, tools, limits) |
 | `workflows/reference-match/README.md` | the 9-phase pipeline (intake → measure → read → conform → EDL → assemble → look → type/captions → sound → QC) |
 | `workflows/reference-match/EFFECTS.md` | the 10 effects, recipes, placement and density guard |
 | `workflows/reference-match/effects.json` | machine-readable effect manifest (ids, layers, durations, SFX, "never here") |
