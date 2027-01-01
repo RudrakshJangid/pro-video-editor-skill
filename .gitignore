@@ -1,2 +1,6 @@
 OpenMontage/
 contentskills/
+
+# python bytecode
+__pycache__/
+*.pyc

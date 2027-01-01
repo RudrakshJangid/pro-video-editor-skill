@@ -1,6 +1,6 @@
 ---
 name: javascript-animation
-description: This skill should be used when the user asks to "draw every frame in JavaScript", "make an animation with no image assets", "animate this in code / on a canvas", "make a hand-drawn style animated video", "turn this into a short animated film", "make an animated explainer drawn in code", "make an animated story / picture book of my photos", or "make a zero-asset animation like the Opus 5.5 ones". Produces a single self-contained HTML file whose frames are computed on an HTML canvas (seekable, deterministic), renders it to MP4, and self-checks the result. Pairs with the soundtrack skill for code-synthesized music. NOT for charts from data (use chart-animation) or 3D/WebGL (use threejs-animation / shader-glsl from webgl-animation-skills); pure text motion and depth drawn by projection on the 2D canvas are in scope.
+description: This skill should be used when the user asks to "draw every frame in JavaScript", "make an animation with no image assets", "animate this in code / on a canvas", "make a hand-drawn style animated video", "turn this into a short animated film", "make an animated explainer drawn in code", "make an animated story / picture book of my photos", or "make a zero-asset animation like the Opus 5.5 ones". Produces a single self-contained HTML file whose frames are computed on an HTML canvas (seekable, deterministic), renders it to MP4, and self-checks the result. Pairs with the soundtrack-iart skill for code-synthesized music. NOT for charts from data (use chart-animation) or 3D/WebGL (use threejs-animation / shader-glsl from webgl-animation-skills); pure text motion and depth drawn by projection on the 2D canvas are in scope.
 version: 0.4.1
 ---
 
@@ -23,7 +23,7 @@ Run straight through. Pick sensible defaults and mention alternatives at deliver
 5. **Self-check, then render** (next section). Fix and re-check until clean.
 6. **Deliver:** the MP4 and the HTML (it plays live in a browser; clicking starts the sound). Then, in one or two lines, offer what can change: another look, AI music instead of synthesized, different length.
 
-For music, use the `soundtrack` skill (default: synthesized in the page with Web Audio, no key needed).
+For music, use the `soundtrack-iart` skill (default: synthesized in the page with Web Audio, no key needed).
 
 ## The look: what reads as "generated"
 
@@ -47,7 +47,7 @@ node scripts/render.mjs piece.html shot --stills 90,300,610   # specific moments
 node scripts/render.mjs piece.html piece.mp4                  # full render (+ soundtrack if the page has one)
 node scripts/asset-audit.mjs piece.html                       # proves zero-asset: exit 1 if anything is loaded or embedded
 node scripts/layout-check.mjs piece.html                      # text colliding with text, or straddling a claimed object
-node ../soundtrack/scripts/sync-check.mjs piece.mp4 --cues-file piece.cues.json   # cuts on the beat, no startle
+node ../soundtrack-iart/scripts/sync-check.mjs piece.mp4 --cues-file piece.cues.json   # cuts on the beat, no startle
 ```
 
 Then two passes by eye, both in `references/qc.md`:
@@ -73,7 +73,7 @@ Render stills of the frames you change instead of re-rendering the whole film ea
 - **Rounded forms for bodies.** Build figures from ellipses and rounded rectangles. Raw polygons with few points read as signs (a pentagon hand, a box torso).
 - **Pick the angle that makes the pose read.** A long body with stubby limbs from the side reads as a caterpillar; the same pose from the front (foreshortened) reads as a baby on its tummy.
 - **Draw back to front, explicitly.** Back hair, then body, then neck, then face, then front hair. Most "something covers the face" bugs are draw order.
-- **Hit points on cuts and actions.** Every cut and every visible action is in `EVENTS`/`CUES`; the soundtrack lands on them (see `soundtrack`).
+- **Hit points on cuts and actions.** Every cut and every visible action is in `EVENTS`/`CUES`; the soundtrack lands on them (see `soundtrack-iart`).
 - **Text never collides.** Claim every text box and key object; `layout-check` must print CLEAN. A caption overlapping a monitor edge or a face looks careless, and eyes on a contact sheet miss it.
 
 ## Files
