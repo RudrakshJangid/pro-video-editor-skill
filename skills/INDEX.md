@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 138 skills.** (156 installed 2026-12-28; 18 pruned 2027-01-01 — see §4.)
+**Total: 139 skills.** (156 installed 2026-12-28; 18 pruned 2027-01-01 — see §4; 1 added 2027-01-01 — see §5.)
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -300,3 +300,22 @@ vs 450-block library vs media sourcing), all 7 HyperFrames blocks (distinct scen
 all iArt format packs (distinct video formats), and all non-video skills (unique, no
 duplicate — kept so nothing is lost; they don't confuse video routing because their
 descriptions are clearly non-video).
+
+## 5. Added after the prune (2027-01-01)
+
+| Skill | Source | Upstream path | Files | License |
+|---|---|---|---|---|
+| `ai-ad-prompt-guide` | [creatify-ai/ai-ad-prompt-guide](https://github.com/creatify-ai/ai-ad-prompt-guide) @ `115b3988d89a9d21d1114e59611f82b4612ab660` | `SKILL.md`, `references/*.md`, `LICENSE` | 7 files (`SKILL.md` + `broll-generator`, `model-catalog`, `model-eval-framework`, `nano-banana-pro`, `sora-2`, `veo-3`, `LICENSE`) | MIT (© 2026 Creatify AI) |
+
+**Why this one:** found through `find-skills` (`npx skills find` failed — the skills.sh registry is
+not reachable from this sandbox, so GitHub search was used instead). It is the only candidate that
+covers both halves of "generate b-roll that doesn't look AI": prompts written to avoid AI tells
+(SLCT, 5 hallucination rules, UGC/product formulas that read as "phone camera, not cinematic") and
+the pass³ quality test that asks "could a viewer tell this is AI?". It ships its own
+`references/broll-generator.md`, which is exactly the job. Rejected alternatives: `film-studio-skills`
+(213★, no license — cannot vendor), `Seedance2-skill` (143★, single-vendor API, Chinese-first),
+`remotion-superpowers` (236★, Remotion-centric), `motion-director` (106★, branded motion graphics,
+not photoreal footage).
+
+Workflow that uses it: `workflows/b-roll-match/README.md` — measure the raw footage, prompt with
+its own camera/light/grain, then the ffmpeg de-AI pass and a strip-test gate.

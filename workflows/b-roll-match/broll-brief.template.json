@@ -1,0 +1,112 @@
+{
+  "_comment": "B-ROLL BRIEF — fill this from the RAW footage before writing a single prompt. Its whole job is continuity: every generated clip must be indistinguishable from the real footage it sits next to. Measure, do not describe from memory. Format matches style-spec.json (workflows/reference-match) so b-roll slots can come straight from a gap in the EDL.",
+  "meta": {
+    "created": "2027-01-01T00:00:00Z",
+    "raw_footage": ["work/master.mp4"],
+    "raw_scan": "work/raw.scan.json",
+    "subject": "product | person | place | service | app | mixed",
+    "platform": "reels | tiktok | shorts | youtube | other",
+    "why_generate": "the raw footage has no shot of X and no real footage exists",
+    "first_try_real": "checked stock/own footage/library first? yes/no — generating is the fallback, not the default"
+  },
+
+  "slots": [
+    {
+      "_comment": "one row per gap that needs a generated insert; slots normally come from a hole in edl.json",
+      "n": 1,
+      "where_in_edit": { "edl_row": 4, "timeline_in": 6.2, "len_s": 2.5 },
+      "role": "establish | texture | process | proof | transition | mood",
+      "content": "what must be on screen (one subject, max 3 entities)",
+      "avoid": ["hands in frame", "readable text", "logos", "faces"]
+    }
+  ],
+
+  "raw_camera": {
+    "_source": "ffprobe + a frame you actually looked at",
+    "device_class": "phone | mirrorless | dslr | action cam | drone | screen capture",
+    "width": null,
+    "height": null,
+    "fps": null,
+    "shutter_look": "crisp | slight motion blur | heavy motion blur",
+    "depth_of_field": "deep (everything sharp) | medium | shallow (background mush)",
+    "focal_length_look": "wide 24mm-ish | normal 50mm-ish | long 85mm+",
+    "stabilisation": "tripod-locked | handheld micro-shake | gimbal-smooth | walking bob",
+    "camera_height_m": null,
+    "movement_in_raw": "static | slow push | pan | handheld drift"
+  },
+
+  "raw_light": {
+    "_source": "sample 3 frames with ffmpeg signalstats, then look",
+    "key_direction": "left | right | front | back | overhead | mixed",
+    "softness": "soft window light | hard sun | overcast flat | practical bulbs | mixed",
+    "colour_temperature_k": null,
+    "contrast": "low | medium | high",
+    "highlights": "clipped | rolled off",
+    "shadows": "open | crushed",
+    "time_of_day": "morning | midday | golden hour | dusk | night | indoor any"
+  },
+
+  "raw_look": {
+    "_source": "must be copied by the generated clip, not 'improved'",
+    "saturation": null,
+    "palette": ["#000000", "#000000"],
+    "grain": "none | light | heavy",
+    "noise_pattern": "clean digital | phone noise | film grain",
+    "vignette": "none | light | heavy",
+    "sharpness": "phone-sharp | natural | soft",
+    "lens_artifacts": ["none | slight bloom", "chromatic fringe", "flare", "rolling shutter"],
+    "bitrate_feel": "compressed social | clean high bitrate"
+  },
+
+  "prompt_build": {
+    "_source": "skills/ai-ad-prompt-guide — SLCT, the 5 hallucination rules, camera vocabulary",
+    "model": "see references/model-catalog.md + the selection matrix in SKILL.md",
+    "slct": {
+      "subject": "",
+      "lighting_look": "",
+      "camera": "",
+      "technical": "match raw: <WxH>, <fps> fps, <device_class> look, <grain>, <DOF>"
+    },
+    "anti_hallucination_applied": {
+      "spatial_layout_stated": null,
+      "max_3_entities": null,
+      "no_negatives_rewritten_positive": null,
+      "real_world_reference_anchor": null,
+      "quantities_specified": null
+    },
+    "final_prompt": "",
+    "negative_or_avoid_list": [],
+    "generate_image_first": null,
+    "image_prompt_if_any": ""
+  },
+
+  "de_ai_pass": {
+    "_comment": "the filters that make a generated clip sit inside real footage; see README §4",
+    "conform_to_raw": true,
+    "downscale_soften": true,
+    "add_grain": "match raw",
+    "micro_shake": "match raw",
+    "chromatic_fringe": "match raw",
+    "colour_match_to_raw": true,
+    "match_duration_and_speed": true,
+    "reencode_like_camera": true,
+    "notes": ""
+  },
+
+  "qc": {
+    "_comment": "skills/ai-ad-prompt-guide §1.6 pass³ + skills/taste/references/tells.md",
+    "pass1_physics": null,
+    "pass2_details_hands_text_faces_edges": null,
+    "pass3_brand_and_could_a_viewer_tell": null,
+    "strip_test": "1 generated + 2 real clips in a row, 3 people asked which is fake",
+    "strip_test_result": null,
+    "tells_fixed": []
+  },
+
+  "legal": {
+    "license_ok": null,
+    "no_real_person_likeness": null,
+    "no_brand_logo_in_prompt": null,
+    "disclosure_required": "platform rules on synthetic media — check before posting"
+  }
+}
