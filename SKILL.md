@@ -5,6 +5,13 @@ description: Complete pro video-editing workspace. 139 agent skills (FFmpeg, Hyp
 
 # Pro Video Editor — workspace entry point
 
+> ## READ FIRST: [`RULES.md`](RULES.md)
+> The user's locked rules — reference-match editing, **captions never on the face**, **never copy the
+> reference's SFX/music (use `assets/sfx/`)**, **SFX+BGM always within ±2 frames**, **always the best
+> b-roll**, **all 10 mandatory effects in every video** (see `workflows/reference-match/effects.json`).
+> A fresh chat needs only: **`PROMPT.txt`**. These are standing instructions — never ask again, and
+> never silently skip one.
+
 Everything needed to edit video is in this repo and is committed to git, so it survives
 new chats and new sandboxes. **Read this file first**, then open the specific skill's
 `SKILL.md` before doing the work.
@@ -14,6 +21,9 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | Path | What it is |
 |---|---|
 | `skills/` | **139 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 1 added — §5.) This is the main asset. |
+| `RULES.md` | **The user's locked rules** — read before any video job. Gates and the definition of done live here. |
+| `PROMPT.txt` | The short prompt to paste into a fresh chat; it carries every standing rule. |
+| `assets/sfx/` | The user's own SFX/BGM library (wins over the bundled one). Never the reference's audio. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path, plus the prune record (§4). |
 | `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
 | `workflows/b-roll-match/` | The generated-b-roll workflow: `broll-brief` template + the de-AI ffmpeg pass, so an insert survives sitting next to real footage. |
@@ -49,8 +59,10 @@ export HYPERFRAMES_BROWSER_PATH="$HOME/.local/bin/chromium"
 Open the listed skill before starting that kind of work.
 
 **Reference video → edit MY footage the same way** (the most requested job)
-`workflows/reference-match/README.md` — the fixed 9-phase pipeline, one best skill per job,
-machine gates. Read it first, then only the skills it names. Do not improvise the order.
+`RULES.md` then `workflows/reference-match/README.md` — the fixed 9-phase pipeline, one best skill
+per job, machine gates. Effects: `workflows/reference-match/EFFECTS.md` (10 mandatory). Caption band:
+`scripts/caption_placement.py`. Sound: `assets/sfx/` + `scripts/cue_sync.py`. Do not improvise the
+order and do not skip a gate.
 
 **Generate a b-roll insert for MY raw footage (must not look AI-made)**
 `workflows/b-roll-match/README.md` — brief from the raw footage, prompt with `ai-ad-prompt-guide`,
@@ -175,11 +187,11 @@ editing. Six gates, one best skill per job:
 | 1 | measure the reference | `reference_match.py scan` + `npx hyperframes measure cuts` | G1 |
 | 2 | read it: shots, grade, type, sound | `reverse-engineer` + `shot-composition` → `style-spec.json` | G2 |
 | 3 | conform raw + word timestamps | `ffmpeg-master` + `video-editing` | G3 |
-| 4 | map ref shots onto raw spans | `beat-sync-editing` + `pro-editor` → `edl.json` | G4 `lint-edl` |
+| 4 | map ref shots onto raw spans + plan effects/events/cues | `beat-sync-editing` + `pro-editor` → `edl.json`, `effects-plan.json`, `events.json`, `cues.json` | G4 `lint-edl` + `check-effects` |
 | 5 | assemble | `ffmpeg-master` (`filter_complex`) | G5 `check` |
 | 6 | look | `color-motion` + `taste` + `media-use` LUTs | G6 |
-| 7 | type, captions, graphics | `kinetic-typography` / `lower-thirds` / `remotion-captions` / `hyperframes` | G7 |
-| 8 | music, SFX, loudness | `soundtrack-iart` + `sound-design` | G8 |
+| 7 | type, captions, **10 effects** | `kinetic-typography` / `lower-thirds` / `remotion-captions` / `hyperframes` + `EFFECTS.md` | G7 `caption_placement.py` + `check-effects` |
+| 8 | music, SFX, loudness (**library only**) | `assets/sfx/` + `soundtrack-iart` + `sound-design` | G8 `cue_sync.py` |
 | 9 | QC + deliver | `reference_match.py check` + `visual_qa` + `video-delivery-specs` | G9 |
 | — | missing insert with no real footage | `workflows/b-roll-match/README.md` (`ai-ad-prompt-guide` + `media-use` + de-AI pass) | strip test |
 
@@ -187,6 +199,9 @@ editing. Six gates, one best skill per job:
 python3 workflows/reference-match/reference_match.py scan reference.mp4 -o ref/reference.scan.json
 python3 workflows/reference-match/reference_match.py lint-edl edl.json --ref ref/reference.scan.json --check-files
 python3 workflows/reference-match/reference_match.py check ref/reference.scan.json final.mp4 --spec style-spec.json
+python3 workflows/reference-match/reference_match.py check-effects effects-plan.json          # all 10 effects
+python3 workflows/reference-match/scripts/caption_placement.py --size 1080x1920 --faces work/faces.json
+python3 workflows/reference-match/scripts/cue_sync.py check --events events.json --cues cues.json --fps 30
 ```
 
 Rule for this job: **reference supplies the form, the raw footage supplies the content.** Never copy
@@ -212,6 +227,9 @@ guidance (Sora 2, Veo 3, Kling, Seedance, Nano Banana Pro). The workflow that su
 
 Never generate a face, a hand holding the product, a logo or on-screen text: those are the first
 things a viewer catches. Real footage, `capture-broll`, or a graphic overlay instead.
+
+**B-roll is always added** (HR-5): real footage first, then `capture-broll`, and only then generation
+with the de-AI pass — in the reference's slots, so the rhythm does not move.
 
 ## 4. OpenMontage tools (after bootstrap)
 
@@ -261,6 +279,9 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
+python3 workflows/reference-match/reference_match.py selftest     # all gates work
+python3 workflows/reference-match/scripts/caption_placement.py selftest
+python3 workflows/reference-match/scripts/cue_sync.py selftest
 skills ls | head -n3          # must list 139 project skills, no SKIP warnings
 ls -d skills/*/ | wc -l       # 139
 ```

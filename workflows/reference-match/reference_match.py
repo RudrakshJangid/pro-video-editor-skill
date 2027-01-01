@@ -12,6 +12,7 @@ Commands
   check   <ref.json> <out.json|video> [--spec spec.json]
                                                     compare, print a table, exit 1 on FAIL
   lint-edl <edl.json> [--ref ref.json]               validate an EDL before rendering (no ffmpeg)
+  check-effects <plan.json>                          all 10 mandatory effects placed legally (no ffmpeg)
   compare <ref.json> <out.json>                      same as check but always exit 0
   selftest                                           run the built-in fixtures (no ffmpeg)
 
@@ -356,6 +357,94 @@ def print_report(result: dict, ref_path: str = "", out_path: str = "") -> None:
         print("open the side-by-side sheet (README §7) and check type, taste and timing by eye.")
 
 
+# -------------------------------------------------------------------- effects check
+
+MANIFEST_PATH = Path(__file__).resolve().parent / "effects.json"
+
+
+def load_manifest(path: Path | None = None) -> dict:
+    p = path or MANIFEST_PATH
+    try:
+        return json.loads(p.read_text())
+    except FileNotFoundError:
+        die(f"effects manifest not found: {p}")
+    except json.JSONDecodeError as exc:
+        die(f"{p} is not valid JSON ({exc})")
+
+
+def check_effects(plan: dict, manifest: dict | None = None, allow_pairs: bool = False) -> dict:
+    """Every mandatory effect used, spaced, off the face and off the captions."""
+    manifest = manifest or load_manifest()
+    effects = {e["id"]: e for e in manifest.get("effects", [])}
+    density = manifest.get("_density", {})
+    min_gap = float(density.get("min_gap_s", 2.5))
+    rows: list[dict] = []
+
+    def row(name: str, value, ok: bool, detail: str = "") -> None:
+        rows.append({"check": name, "value": value, "pass": bool(ok), "detail": detail})
+
+    uses = plan.get("uses") or []
+    fps = float(plan.get("fps") or 30.0)
+    used_ids = [str(u.get("effect")) for u in uses]
+
+    unknown = sorted({i for i in used_ids if i not in effects})
+    row("known effects", f"{len(set(used_ids) & set(effects))}/{len(effects)}",
+        not unknown, f"unknown: {unknown}" if unknown else "")
+
+    missing = sorted(set(effects) - set(used_ids))
+    row("all 10 present", f"{len(effects) - len(missing)}/10", not missing,
+        f"missing: {missing}" if missing else "")
+
+    # spacing: no two effects closer than min_gap unless explicitly paired (different layers)
+    timed = sorted(((float(u.get("t", 0.0)), u) for u in uses), key=lambda pair: pair[0])
+    too_close, same_frame_bad = [], []
+    for (ta, ua), (tb, ub) in zip(timed, timed[1:]):
+        gap = tb - ta
+        paired = allow_pairs and ta == tb and effects.get(ua.get("effect"), {}).get("layer") != \
+            effects.get(ub.get("effect"), {}).get("layer")
+        if ta == tb and not paired:
+            same_frame_bad.append(f"{ua.get('effect')}+{ub.get('effect')} @{ta:.2f}s")
+        elif gap < min_gap and not paired:
+            too_close.append(f"{ua.get('effect')}→{ub.get('effect')} {gap:.2f}s")
+    row("spacing ≥ min_gap", f"{min_gap}s", not too_close, "; ".join(too_close[:4]))
+    row("never same frame", "pairs allowed" if allow_pairs else "single", not same_frame_bad,
+        "; ".join(same_frame_bad[:4]))
+
+    # face safety
+    on_face = [u.get("effect") for u in uses
+               if u.get("face_overlap") and effects.get(u.get("effect"), {}).get("must_avoid_face")]
+    row("off the face", "clear" if not on_face else "overlapping", not on_face,
+        f"over the face: {on_face}" if on_face else "")
+
+    # caption collisions: a text-bearing layer may not share time with a caption
+    captions = plan.get("captions") or []
+    if captions:
+        collisions = []
+        for u in uses:
+            e = effects.get(u.get("effect"), {})
+            if e.get("layer") not in {"overlay", "cutaway"}:
+                continue
+            t0 = float(u.get("t", 0.0))
+            t1 = t0 + float(u.get("frames", e.get("default_duration_frames", 0))) / fps
+            for c in captions:
+                if t0 < float(c.get("out", 0.0)) and t1 > float(c.get("in", 0.0)):
+                    collisions.append(f"{u.get('effect')} vs caption @{t0:.2f}-{t1:.2f}s")
+        row("no caption collision", "clear" if not collisions else "overlapping", not collisions,
+            "; ".join(collisions[:4]))
+
+    passed = sum(1 for r in rows if r["pass"])
+    return {"rows": rows, "passed": passed, "total": len(rows),
+            "verdict": "READY" if passed == len(rows) else "NOT READY"}
+
+
+def effects_fixtures() -> tuple[dict, dict]:
+    manifest = {"_density": {"min_gap_s": 2.5},
+                "effects": [{"id": f"e{i}", "layer": "overlay", "default_duration_frames": 30,
+                             "must_avoid_face": i % 2 == 0} for i in range(10)]}
+    uses = [{"effect": f"e{i}", "t": i * 3.0, "frames": 30} for i in range(10)]
+    return {"fps": 30, "uses": uses}, manifest
+
+
 # ------------------------------------------------------------------------ edl lint
 
 
@@ -529,6 +618,29 @@ def selftest() -> int:
     del short["timeline"][-1]
     expect("edl lint: short edl caught", lint_edl(short, edl_ref)["verdict"], "NOT READY")
 
+    plan, man = effects_fixtures()
+    expect("effects: all ten placed", check_effects(plan, man)["verdict"], "READY")
+
+    short = {"fps": 30, "uses": plan["uses"][:9]}
+    missing = check_effects(short, man)
+    expect("effects: one missing caught", missing["verdict"], "NOT READY")
+    expect("effects: names the missing one", "e9" in "".join(r["detail"] for r in missing["rows"]), True)
+
+    tight = {"fps": 30, "uses": [{"effect": f"e{i}", "t": i * 1.0, "frames": 30} for i in range(10)]}
+    expect("effects: too close caught", check_effects(tight, man)["verdict"], "NOT READY")
+
+    onface = {"fps": 30, "uses": [dict(u) for u in plan["uses"]]}
+    onface["uses"][0]["face_overlap"] = True
+    expect("effects: on the face caught", check_effects(onface, man)["verdict"], "NOT READY")
+
+    cap = {"fps": 30, "uses": [dict(u) for u in plan["uses"]],
+           "captions": [{"in": 0.0, "out": 2.0}]}
+    expect("effects: caption collision caught", check_effects(cap, man)["verdict"], "NOT READY")
+
+    paired = {"fps": 30, "uses": [{"effect": "e0", "t": 0.0, "frames": 30},
+                                  {"effect": "e1", "t": 0.0, "frames": 30}]}
+    expect("effects: same frame rejected by default", check_effects(paired, man)["verdict"], "NOT READY")
+
     print("selftest:", "PASS" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
 
@@ -562,6 +674,12 @@ def main(argv: list[str]) -> int:
     p_lint.add_argument("--spec", type=Path, help="style-spec.json (may carry 'tolerances')")
     p_lint.add_argument("--check-files", action="store_true", help="also require source files to exist")
 
+    p_fx = sub.add_parser("check-effects", help="verify the 10 mandatory effects are placed legally")
+    p_fx.add_argument("plan", type=Path, help="effects plan JSON: {fps, captions, uses:[{effect,t,frames}]}")
+    p_fx.add_argument("--manifest", type=Path, help="effects.json (default: next to this script)")
+    p_fx.add_argument("--allow-pairs", action="store_true",
+                      help="allow two effects on the same frame when their layers differ")
+
     p_cmp = sub.add_parser("compare", help="compare two scan JSONs (never fails the shell)")
     p_cmp.add_argument("ref", type=Path)
     p_cmp.add_argument("out", type=Path)
@@ -581,6 +699,19 @@ def main(argv: list[str]) -> int:
         print(f"{out_path}: {result['duration_s']}s, {result['fps']} fps, {result['aspect']}, "
               f"{result['cut_count']} shots, mean {result['mean_shot_s']}s ({result['cut_source']})")
         return 0
+
+    if args.cmd == "check-effects":
+        plan = load_scan(args.plan)
+        result = check_effects(plan, load_manifest(args.manifest), allow_pairs=args.allow_pairs)
+        print(f"effects plan: {args.plan}")
+        width = max(len(r["check"]) for r in result["rows"]) + 2
+        print(f"{'check'.ljust(width)}{'value'.ljust(22)}result  detail")
+        print("-" * (width + 54))
+        for r in result["rows"]:
+            print(f"{r['check'].ljust(width)}{str(r['value']).ljust(22)}{'PASS' if r['pass'] else 'FAIL'}    {r['detail']}")
+        print("-" * (width + 54))
+        print(f"{result['verdict']}: {result['passed']}/{result['total']} checks passed")
+        return 0 if result["verdict"] == "READY" else 1
 
     if args.cmd == "lint-edl":
         edl = load_scan(args.edl)

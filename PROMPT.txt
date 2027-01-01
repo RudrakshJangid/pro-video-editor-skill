@@ -1,0 +1,17 @@
+Reference-match edit karo.
+
+Files: RULES.md padho (mera locked rules), phir workflows/reference-match/README.md ki 9 phases follow karo.
+
+Reference video: <path>
+Meri raw video: <path>
+
+Yaad rakhna (RULES.md me detail hai):
+- reference jaisi hi editing: duration, shot count, pacing, fps — MATCH hona chahiye
+- captions kabhi mere face pe nahi (caption_placement.py se band choose karo)
+- reference ka SFX/BGM copy nahi — assets/sfx/ se lo, sync ±2 frames (cue_sync.py)
+- best b-roll add karo (asli footage pehle; generated ho to workflows/b-roll-match ka de-AI pass)
+- ye 10 effects har video me lagenge, reference me ho ya na ho:
+  01 Teal Silhouette  02 Comic Bubble  03 Negative Flash  04 Tracking Box  05 Comic Panels
+  06 Newspaper  07 Marker Circle  08 Sign Behind Her  09 Neon Script  10 Whip Blur
+  (check-effects READY hone tak)
+- deliver karte waqt MATCH-REPORT.md + numbers do

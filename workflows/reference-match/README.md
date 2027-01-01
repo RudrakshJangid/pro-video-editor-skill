@@ -7,13 +7,21 @@ wants the raw footage cut the way the reference is cut.** The reference supplies
 script into their video, and never rebuild the reference itself — that is `reverse-any-video`'s
 job, and only when the reference *is* the deliverable.
 
-Three other files in this folder:
+> **First read [`../../RULES.md`](../../RULES.md)** — the user's locked rules (captions never on the
+> face, never copy the reference's SFX/music, always the 10 mandatory effects, always the best b-roll).
+> This workflow implements them; the gates below are those rules made checkable.
+
+Files in this folder:
 
 | File | What it is |
 |---|---|
-| `reference_match.py` | The measuring tape. `scan` a video into numbers, then `check` your output against the reference. Pure python for `compare`/`selftest`; `scan` needs ffmpeg. |
+| `reference_match.py` | The measuring tape. `scan` a video into numbers, `check` your output against the reference, `lint-edl` the plan, `check-effects` the 10 mandatory effects. Pure python except `scan`. |
 | `style-spec.template.json` | The contract. Fill it from the reference in Phase 2; Phases 4–8 read it, Phase 9 gates on it. |
 | `edl.template.json` | The edit decision list. What actually gets rendered in Phase 5. |
+| `EFFECTS.md` + `effects.json` | The 10 mandatory effects: recipes, placement, density guard, SFX pairing. |
+| `scripts/caption_placement.py` | Picks a caption band that never touches the face (HR-2). |
+| `scripts/cue_sync.py` | Proves every SFX is on its frame and no SFX is decoration (HR-4). |
+| `match-report.template.md` | What to hand over with the video. |
 
 ---
 
@@ -28,6 +36,8 @@ ffmpeg ... && faster-whisper ...                            # 3. conform raw + t
 python3 workflows/reference-match/reference_match.py lint-edl edl.json --ref ref/reference.scan.json --check-files  # 4. gate
 #    5-8. assemble, grade, type/captions, sound (skills in §0)
 python3 workflows/reference-match/reference_match.py check ref/reference.scan.json final.mp4 --spec style-spec.json  # 9. gate
+python3 workflows/reference-match/reference_match.py check-effects effects-plan.json   # 9. all 10 effects (HR-6)
+python3 workflows/reference-match/scripts/cue_sync.py check --events events.json --cues cues.json --fps 30 --sfx-root assets/sfx  # 9. sync (HR-4)
 ```
 
 `check` exits `1` on a mismatch, so it works as a hard gate in a loop or a script. `selftest`
@@ -60,6 +70,9 @@ second is the fallback when the first cannot run (missing tool, wrong format).
 | Levels, risers, hits, SFX | **`sound-design`** (`scripts/sound_measure.py`) | structured loudness pass on a locked cut | `media-use` (ships `audio/assets/sfx/*.mp3`), `ffmpeg` `loudnorm` |
 | Missing b-roll of a real app/site | **`capture-broll`** | real recordings instead of pretending | — |
 | QC of the finished file | `reference_match.py check` + `visual_qa` + `video-delivery-specs/references/qc-checklist.md` | numbers first, then eyes | `quality-check` (ContentSkills service only) |
+| The 10 mandatory effects | **`EFFECTS.md`** recipes: `hyperframes` (HTML/GSAP scenes), `lower-thirds` (alpha overlays), `kinetic-typography` (text), `ffmpeg-master` (frame-level 01/03/10) | fixed recipes beat invention, and they are already tuned to be face-safe |
+| Caption band that avoids the face | **`scripts/caption_placement.py`** | HR-2 as arithmetic, not judgement |
+| SFX/BGM from the user's library, in sync | **`assets/sfx/`** + `scripts/cue_sync.py` | HR-3/HR-4: never the reference's audio, every cue within ±2 frames |
 | Platform specs before export | **`video-delivery-specs`** | Reels/TikTok/YouTube bitrates, safe areas, repurposing | root `SKILL.md` §3 export spec |
 
 **Do not reach for these on this task** (wrong tool, pruned, or broken — the whole point of the
@@ -189,6 +202,13 @@ available stretch of raw footage of the same length.**
    (`shot-composition`); where the raw cannot move, get the move by push-in on the still
    (`reframe.mode = punch-in`).
 5. Fill `word_timed_cuts.snapped_cuts` as proof, then `checks.*`.
+6. **Plan the 10 mandatory effects here** (not later — they cost timing): pick a home for each in
+   `effects-plan.json`, following the density guard in `EFFECTS.md` (≥2.5 s apart, off the face, off the
+   caption band, never two on one frame unless paired on different layers). Every effect gets a frame
+   number and an SFX from the library.
+7. **Write the event list and cue map** here too: `events.json` (every cut, text pop, effect hit,
+   whip) and `cues.json` (one cue per event, ±2 frames). The sound pass in Phase 8 only mixes what
+   this map says — it does not invent cues.
 
 **Gate G4:** run the linter before rendering — it catches gaps, overlaps, an incomplete row, a
 missing source and a wrong shot count in one second:
@@ -253,38 +273,66 @@ grade is applied film-wide; no clipped skin highlights.
   Pick the family by traits, try 2–3 candidates at the measured size, and log the substitute in
   `approximations`. `kinetic-typography` for motion text, `lower-thirds` for straps/bugs (alpha
   WebM or ProRes 4444 output).
-- **Captions**: `remotion-captions` for word-timed captions; match mode (word/phrase), max words,
-  highlight colour, box/shadow, and the reference's exact `y`. Keep inside the platform safe area
-  (`video-delivery-specs/references/safe-areas.md`, vertical: top 220, bottom 450, sides 64).
+- **Captions — never on the face (HR-2)**: choose the band with arithmetic, not by eye.
+  1. Measure the face box per shot (5–8 samples; `visual_qa` or a tracker) → `faces.json`.
+  2. `python3 workflows/reference-match/scripts/caption_placement.py --size 1080x1920 --faces faces.json -o work/caption-band.json`
+  3. `OK` → use that y-range for the whole shot. `NEEDS_LAYOUT_FIX` → change the shot's layout
+     (reframe/punch-in so the face sits in the upper 45 %, split screen, card layout). **Never** shrink
+     the font to squeeze it in, and never accept "only a little overlap".
+  4. Style from the reference (mode, max words, highlight colour, box/shadow); keep the whole block
+     inside the platform safe area (`video-delivery-specs/references/safe-areas.md`).
 - **Scenes**: anything the reference draws in HTML/GSAP → `hyperframes` (one composition per
   scene, `npx hyperframes check` before render). If a reference scene *is* one of the 7 installed
   blocks, use that block instead of redrawing it.
 - **Never** bake captions into the raw master; keep them a layer (SRT or overlay) so a wording fix
   costs nothing.
 
-**Gate G7:** typography ink boxes within a few px of the reference at the same resolution;
-captions inside safe area and never on the face; no graphic covers the eyes/mouth/CTA.
+- **The 10 mandatory effects (HR-6, HR-7)**: build each one from `EFFECTS.md` — as a layer, on its
+  planned frame, never over the face, never in the caption band while a caption is up. Text/graphic
+  ones render to alpha (`lower-thirds/scripts/render.mjs`) or as a HyperFrames scene; 01/03/10 are
+  frame filters applied before compositing. If a planned effect cannot fit its shot safely, move its
+  frame — do not drop it and do not squash it onto the face.
+
+**Gate G7:** `caption_placement.py` returns `OK` for every shot; `check-effects` returns `READY`;
+typography ink boxes within a few px of the reference; no graphic covers the eyes/mouth/CTA; every
+effect is visible once at phone size.
 
 ---
 
 ## 9. Phase 8 — Match the sound
 
-1. `soundtrack-iart` — BGM that fits the cuts (library, AI, or synthesised). Match genre, BPM and
-   mood from `style-spec.sound.bgm`; if the reference's cuts land on beats, the score must too.
-2. `sound-design` (`scripts/sound_measure.py`) — music bed shaped per section, risers/hits **on
-   the same frame events** as the reference's, SFX from `media-use/audio/assets/sfx/`.
-3. Loudness to target, measured not guessed:
+**HR-3: the reference's SFX and music are never copied** — not the files, not the timing lifted
+wholesale, not "similar enough". Match the *idea* (a whoosh at that cut), never the recording.
+
+1. **SFX come from the user's library only**, in this order: `assets/sfx/` (their own files win) →
+   `skills/media-use/audio/assets/sfx/`. The mapping per effect is fixed in `effects.json`
+   (`impact-bass-1` for teal silhouette, `pop` for comic bubble, `whoosh` for whip blur, …).
+2. **BGM from the library or `soundtrack-iart`** — genre/BPM/mood from `style-spec.sound.bgm`; if the
+   reference's cuts land on beats, ours must too (`cue_sync.py` reports the on-beat %). Never the
+   reference's track, and never a track that fights the voice.
+3. **Mix to the cue map from Phase 4** — one cue per picture event, ±2 frames, no cue without an
+   event. `sound-design` (`scripts/sound_measure.py`) shapes the bed per section and ducks it 4–6 dB
+   under voice.
+4. **Prove the sync before loudness:**
+
+```bash
+python3 workflows/reference-match/scripts/cue_sync.py check \
+        --events events.json --cues cues.json --fps 30 --music bgm.json --sfx-root assets/sfx
+#   "IN SYNC" required: every cue within ±2 frames, no orphan cue, no missing cue
+```
+
+5. Loudness to target, measured not guessed:
 
 ```bash
 ffmpeg -i final.mp4 -af loudnorm=print_format=json -f null -   # read input_i
 # -14 LUFS integrated, true peak ≤ -1 dBTP (platform standard); then re-check with scan
 ```
 
-4. The reference's own audio never enters the deliverable. If the raw has no usable voice, say it
-   and use captions + music, not a fake VO.
+6. If the raw has no usable voice, say it and use captions + music, not a fake VO.
 
-**Gate G8:** integrated loudness within 1.5 LU of the reference, no clipped peaks, SFX land on the
-measured text/graphic events, and `sync-check.mjs` reports no startle at cuts.
+**Gate G8:** `cue_sync.py` returns `IN SYNC` (±2 frames, no orphans); integrated loudness −14 LUFS
+(±1.5 of the target), true peak ≤ −1 dBTP, music ducked under voice, and
+`skills/soundtrack-iart/scripts/sync-check.mjs` reports no startle at cuts.
 
 ---
 
@@ -295,6 +343,9 @@ python3 workflows/reference-match/reference_match.py scan final.mp4 -o work/fina
 python3 workflows/reference-match/reference_match.py check ref/reference.scan.json work/final.scan.json \
         --spec style-spec.json          # exit 1 => not deliverable
 python3 workflows/reference-match/reference_match.py selftest    # sanity: the gate itself works
+python3 workflows/reference-match/reference_match.py check-effects effects-plan.json     # 10/10 effects
+python3 workflows/reference-match/scripts/caption_placement.py --size 1080x1920 --faces faces.json
+python3 workflows/reference-match/scripts/cue_sync.py check --events events.json --cues cues.json --fps 30
 ```
 
 Then the part numbers cannot do:
@@ -324,6 +375,12 @@ ref/frames/shot_*.png             frame sheets, 8 per shot
 work/master.mp4                   conformed raw footage (1 fps, 1 size)
 work/transcript.json              word timestamps
 work/sources.json                 usable in/out per source
+work/faces.json                   face boxes per shot (for the caption band)
+work/caption-band.json            the face-free caption band per shot
+effects-plan.json                 the 10 effects with frames + SFX
+events.json                       every picture event (cut, text pop, effect hit)
+cues.json                         one SFX cue per event, ±2 frames
+bgm.json                          the bed's bpm / first beat / loudness target
 style-spec.json                   Phase 2 contract (from the template)
 edl.json                          Phase 3 plan (from the template)
 work/build.sh                     generated ffmpeg command(s)
@@ -344,7 +401,9 @@ work/MATCH-REPORT.md              exact vs approximate, and what to look at
 | Different fps (60 vs 30) | Conform to the reference's rate in Phase 3. Mixed rates read as "amateur" at every cut. |
 | Raw audio is unusable | Captions + music, tighter cuts (the reference's rhythm still holds); state that no VO was added. |
 | Reference is motion graphics, raw is a talking head | Copy the clock and the text/graphic beats onto the head, not the graphics' geometry; `lower-thirds`/`kinetic-typography` for the overlay layer. |
-| Reference uses music we cannot license | Same BPM and mood from `media-use`/`soundtrack-iart`; keep every SFX hit on the same frame. |
+| Reference uses music we cannot license | Same BPM and mood from `assets/music` / `media-use` / `soundtrack-iart`; keep every SFX hit on the same frame (HR-3: never the reference's track). |
+| There is no face-free caption band for a shot | Change the layout for that shot (reframe so the face is upper-45 %, split screen, card), then re-run `caption_placement.py`. Shrinking the font or accepting overlap is not an option (HR-2). |
+| Runtime is too short to space 10 effects | Pair them on one moment across different layers (`--allow-pairs`): whip-blur+negative-flash on a cut, marker-circle+comic-bubble on a word. Dropping an effect is not an option (HR-6). |
 
 ---
 
