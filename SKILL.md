@@ -21,6 +21,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | Path | What it is |
 |---|---|
 | `skills/` | **140 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 2 added — §5, §6.) This is the main asset. |
+| `AGENTS.md` | **Read me first.** Session entry point: read order, the locked rules in one screen, tools, honest limits. |
 | `RULES.md` | **The user's locked rules** — read before any video job. Gates and the definition of done live here. |
 | `PROMPT.txt` | The short prompt to paste into a fresh chat; it carries every standing rule. |
 | `assets/sfx/` | The user's own SFX/BGM library (wins over the bundled one). Never the reference's audio. |
