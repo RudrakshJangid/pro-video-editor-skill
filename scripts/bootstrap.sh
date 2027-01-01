@@ -129,7 +129,7 @@ else
 fi
 
 # ---------------------------------------------------------------- ContentSkills (Blotato runtime)
-# The 24 ContentSkills skills in skills/ are playbooks for this app/service
+# The 19 ContentSkills skills in skills/ are playbooks for this app/service
 # (MCP tools contentskills_*). Like OpenMontage it is cloned, not committed.
 step "ContentSkills runtime (Blotato app; clone, plus full setup with --with-contentskills)"
 if [ -d "$REPO_DIR/contentskills/skills" ]; then

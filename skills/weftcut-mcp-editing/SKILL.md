@@ -1,5 +1,5 @@
 ---
-name: weftcut-mcp
+name: weftcut-mcp-editing
 description: Connect to a running WeftCut desktop video editor over MCP and drive real edits — place, trim and split clips, keyframes, effect chains, captions, Motifs, markers, checkpoints, undo and export — in a project the user watches live and reviews afterwards. Use when the user asks you to edit video in WeftCut, wants their timeline changed, or asks how to wire an MCP client up to WeftCut.
 license: MIT
 ---

@@ -50,5 +50,5 @@ The agent runs this; the user never sees it. Open the contact sheet (`render.mjs
 
 - [ ] Every fact on screen has a source you can name.
 - [ ] `node scripts/asset-audit.mjs page.html` prints CLEAN.
-- [ ] If there's a soundtrack: `node ../soundtrack/scripts/sync-check.mjs out.mp4` passes (on the beat, no startle).
+- [ ] If there's a soundtrack: `node ../soundtrack-iart/scripts/sync-check.mjs out.mp4` passes (on the beat, no startle).
 - [ ] Private material (family photos, names) stays local and out of anything published.

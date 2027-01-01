@@ -1,5 +1,5 @@
 ---
-name: video-editing-skill
+name: video-editing
 description: >-
   Video editing skill: edit a talking-head video (YouTube video, course lesson, product demo,
   podcast on camera, vlog) the way an editor would. Transcribes with word timestamps (free local

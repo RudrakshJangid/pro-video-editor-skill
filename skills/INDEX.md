@@ -3,7 +3,7 @@
 Agent skills installed in this workspace. Every folder under `skills/` is a self-contained
 Agent Skill (`SKILL.md` + assets) and is committed to git, so it persists across sessions.
 
-**Total: 156 skills.**
+**Total: 138 skills.** (156 installed 2026-12-28; 18 pruned 2027-01-01 — see §4.)
 
 ## 1. Vercel Labs (installed first, 2026-12-28)
 
@@ -107,7 +107,7 @@ the file exists nowhere upstream.
 
 Source: [blotato/contentskills](https://github.com/blotato/contentskills) (MIT, plugin
 v1.0.0, commit `59438e477ae1563e23326bc7b1a96326fbcf72ec`; upstream `plugin.json`
-declares `"skills": "./skills/"`). **All 24 skills newly installed**, byte-identical
+declares `"skills": "./skills/"`). **19 of 24 skills kept** (5 `automate-*` beginner flows pruned — see §4; run the underlying playbooks directly), byte-identical
 (verified file-by-file, incl. `generate`'s dotfiles), no name collisions. These skills
 are playbooks for the ContentSkills service (MCP tools `contentskills_*`, local or
 hosted), and a few also target upstream's Borumi/hosted variants — vendored as-is.
@@ -142,14 +142,9 @@ generates at runtime (upstream-gitignored), not install assets.
 | `seo-agent` | SEO for social/web in 4 modes; free HTML/CSS/SVG → PNG image renders | **new** |
 | `post-scheduler` | Schedule a finished post via the Blotato API | **new** — needs Blotato account + connected platforms |
 | `personal-brand-os` | Weekly Personal Brand OS: 7-day content calendars (Brand Studio) | **new** |
-| `automate-youtube` | Beginner, step-by-step YouTube channel automation | **new** — platform accounts required |
-| `automate-instagram` | Beginner, step-by-step Instagram automation | **new** — platform accounts required |
-| `automate-facebook` | Beginner, step-by-step Facebook Page automation | **new** — platform accounts required |
-| `automate-twitter` | Beginner, step-by-step X (Twitter) automation | **new** — platform accounts required |
-| `automate-linkedin` | Beginner, step-by-step LinkedIn automation | **new** — platform accounts required |
 | `setup` | Set up ContentSkills on this computer and connect an agent to it | **new** — upstream setup flow (see Runtime above) |
 
-## 2. Important additions — video production (17)
+## 2. Important additions — video production (15)
 
 | Skill | Source |
 |---|---|
@@ -159,7 +154,6 @@ generates at runtime (upstream-gitignored), not install assets.
 | `kinetic-typography` | manoswe/OpenVibeCut |
 | `lower-thirds` | manoswe/OpenVibeCut |
 | `shot-composition` | manoswe/OpenVibeCut |
-| `soundtrack` | manoswe/OpenVibeCut |
 | `talking-head-b-roll` | manoswe/OpenVibeCut |
 | `motion-art-direction` | manoswe/OpenVibeCut |
 | `color-motion` | manoswe/OpenVibeCut |
@@ -169,9 +163,8 @@ generates at runtime (upstream-gitignored), not install assets.
 | `motion-background` | manoswe/OpenVibeCut |
 | `animated-infographic` | manoswe/OpenVibeCut |
 | `remotion-captions` | saixsanthosh/codex_skills |
-| `remotion-render` | saixsanthosh/codex_skills |
 
-## 3. Hermes Agent set (69)
+## 3. Hermes Agent set (60)
 
 | Skill | Source repo | Upstream path |
 |---|---|---|
@@ -193,9 +186,7 @@ generates at runtime (upstream-gitignored), not install assets.
 | `document-to-action-items` | hadooyy/hadooyy-cli | `skills/productivity/document-to-action-items` |
 | `dogfood` | hadooyy/hadooyy-cli | `skills/software-development/dogfood` |
 | `email-inbox-triage` | hadooyy/hadooyy-cli | `skills/email/email-inbox-triage` |
-| `ffmpeg-cli` | sundial-org/awesome-openclaw-skills | `skills/ffmpeg-cli` |
 | `ffmpeg-master` | modbender/skill-library-mcp | `data/ffmpeg-master` |
-| `ffmpeg-video-editing` | leandronsp/dotfiles | `claude/.claude/skills/ffmpeg-video-editing` |
 | `figma` | heygen-com/hyperframes | `skills/figma` |
 | `find-skills` | majiayu000/claude-skill-registry-data | `data/find-skills` |
 | `frost-sequence-camera-orbit` | heygen-com/hyperframes | `registry/blocks/frost-sequence-camera-orbit` |
@@ -208,7 +199,6 @@ generates at runtime (upstream-gitignored), not install assets.
 | `hyperframes` | hadooyy/hadooyy-cli | `skills/creative/hyperframes` |
 | `hyperframes-cli` | heygen-com/hyperframes | `skills/hyperframes-cli` |
 | `hyperframes-registry` | heygen-com/hyperframes | `skills/hyperframes-registry` |
-| `lemo-opuscar` | majiayu000/claude-skill-registry-data | `bash/lemo-opuscar` |
 | `manim-video` | hadooyy/hadooyy-cli | `skills/creative/manim-video` |
 | `maps` | hadooyy/hadooyy-cli | `skills/productivity/maps` |
 | `mcp-for-blender` | aditya-13115/openCODE | `.agents/skills/mcp-for-blender` |
@@ -222,8 +212,6 @@ generates at runtime (upstream-gitignored), not install assets.
 | `popular-web-designs` | hadooyy/hadooyy-cli | `skills/creative/popular-web-designs` |
 | `pro-editor` | manoswe/OpenVibeCut | `skills/pro-editor` |
 | `product-price-monitor` | hadooyy/hadooyy-cli | `skills/productivity/product-price-monitor` |
-| `reference-style-analysis` | aryanpyx/VersaPyx-Studio | `.agents/skills/filmcraft-reference-style-analysis` |
-| `remotion` | majiayu000/claude-skill-registry-data | `creative/remotion` |
 | `remotion-to-hyperframes` | heygen-com/hyperframes | `skills/remotion-to-hyperframes` |
 | `requesting-code-review` | hadooyy/hadooyy-cli | `skills/software-development/requesting-code-review` |
 | `reverse-any-video` | heygen-com/hyperframes | `skills/reverse-any-video` |
@@ -232,13 +220,9 @@ generates at runtime (upstream-gitignored), not install assets.
 | `spike` | hadooyy/hadooyy-cli | `skills/software-development/spike` |
 | `style-sampling` | heygen-com/hyperframes | `skills/style-sampling` |
 | `systematic-debugging` | hadooyy/hadooyy-cli | `skills/software-development/systematic-debugging` |
-| `test-create` | majiayu000/claude-skill-registry-data | `testing/test-create` |
 | `test-driven-development` | hadooyy/hadooyy-cli | `skills/software-development/test-driven-development` |
-| `test-skill-2` | theskylighter/hermes-skills-clean | `skills/software-development/test-skill-2` |
-| `test-skill-3` | theskylighter/hermes-skills-clean | `skills/software-development/test-skill-3` |
 | `video-editing` | majiayu000/claude-skill-registry-data | `bash/video-editing-skill` |
 | `video-shotcraft` | majiayu000/claude-skill-registry-data | `design/video-shotcraft-dsh` |
-| `video-style-transfer` | Thomas-lee31/awra-skills | `skills/video-style-transfer` |
 | `weekly-review-planning` | hadooyy/hadooyy-cli | `skills/productivity/weekly-review-planning` |
 | `weftcut-mcp-editing` | WeftCut/WeftCut-site | `.well-known/agent-skills/weftcut-mcp` |
 | `whisper` | majiayu000/claude-skill-registry-data | `ai-ml/whisper` |
@@ -266,14 +250,53 @@ certainly local/private skills from your own Hermes install:
 | autonomous-ai-agents (claude-code, codex, computer-use, hermes-agent) | 4 separate skills |
 | creative/hyperframes | `skills/hyperframes` |
 | video/video-shotcraft | `skills/video-shotcraft` |
-| FFmpeg Video Editing | `skills/ffmpeg-video-editing` |
+| FFmpeg Video Editing | `skills/ffmpeg-master` (`skills/ffmpeg-video-editing` and `skills/ffmpeg-cli` pruned as subsets, see §4) |
 | weftcut-mcp-editing | `skills/weftcut-mcp-editing` (upstream `weftcut-mcp`) |
-| Remotion | `skills/remotion` (upstream `remotion-best-practices`) |
-| soundtrack (iart-ai/javascript-animation-skills) | `skills/soundtrack-iart` (name collision: `skills/soundtrack` already existed; iArt copy adds `references/ai-music.md`) |
-| lower-thirds (iart-ai/tiktok-video-skills) | `skills/lower-thirds-tiktok` (name collision; upstream marks this variant deprecated in favour of `skills/lower-thirds`) |
-| manim (iart-ai/manim-skills) | `skills/manim` (distinct from existing `skills/manim-video`) |
+| Remotion | `skills/remotion-video` (iArt; `skills/remotion` pruned — broken router, missing `rules/`, see §4) |
+| soundtrack (iart-ai/javascript-animation-skills) | `skills/soundtrack-iart` (canonical; `skills/soundtrack` pruned — 99.1% identical, iArt copy is superset with `references/ai-music.md`, see §4) |
+| lower-thirds (iart-ai/tiktok-video-skills) | `skills/lower-thirds-tiktok` (pruned — upstream marks this variant deprecated in favour of `skills/lower-thirds`, see §4) |
+| manim (iart-ai/manim-skills) | `skills/manim` (pruned — duplicate of `skills/manim-video`, which is more comprehensive, see §4) |
 
 ## Already present elsewhere
 
 `OpenMontage/.agents/skills/` (93 bundled skills) also covers `hyperframes`, `hyperframes-cli`,
-`hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes`.
+`hyperframes-registry`, `media-use`, `remotion`, `remotion-to-hyperframes` (upstream copies —
+not affected by this repo's prune; note `remotion` there has the `rules/` files our pruned copy lacked).
+
+## 4. Pruned skills (2027-01-01) — 18 removed, 156 → 138
+
+Each skill below was deleted only because a better kept alternative already does the same
+job (or the skill was deprecated / broken / a placeholder and could never run). Nothing
+unique was removed. To restore any of them: `git show HEAD:skills/<name>` (or
+`git checkout HEAD -- skills/<name>` before committing this prune).
+
+| Removed skill | Why removed | Kept alternative (better) |
+|---|---|---|
+| `soundtrack` | 99.1% byte-identical to `soundtrack-iart`; iArt copy is a strict superset (+ `references/ai-music.md`). Duplicate frontmatter name `soundtrack` in both folders. | `soundtrack-iart` (renamed frontmatter `name` to `soundtrack-iart`; `javascript-animation` refs updated) |
+| `lower-thirds-tiktok` | Explicitly **Deprecated** upstream ("prefer `lower-thirds`"); wrong frontmatter name (`lower-thirds`). | `lower-thirds` |
+| `test-skill-2` | Placeholder: 15 lines, "Test.", author `YOUR_NAME`. No capability. | — (nothing to replace; `test-driven-development` covers real testing) |
+| `test-skill-3` | Same placeholder as `test-skill-2` (98.3% identical). | — (same as above) |
+| `test-create` | PHP/Laravel-only test specialist; irrelevant to video editing. | `test-driven-development` (general TDD) |
+| `video-style-transfer` | **Broken:** requires `sora-video-gen` + `video-ai-edit`, neither installed — can never run. | `style-sampling` + `reverse-engineer` + `rea-video` |
+| `ffmpeg-video-editing` | Portuguese subset (cut/trim/add-audio/loop/combine only) of the FFmpeg guide. | `ffmpeg-master` (codecs, filters, `filter_complex`, hardware accel, metadata) |
+| `ffmpeg-cli` | Thin shell-script wrappers (`cut.sh`, `merge.sh`, …) around the same FFmpeg commands. | `ffmpeg-master` (same commands as documented one-liners) |
+| `remotion` | **Broken:** `SKILL.md` is a router to `rules/*.md`, but the folder has no `rules/` — every link is dead. | `remotion-video` (complete 213-line guide) |
+| `remotion-render` | 73-line subset: just `npx remotion render` flags + license/still notes, already in `remotion-video` + root `SKILL.md` §5. | `remotion-video` |
+| `manim` | Duplicate of `manim-video` (both Manim CE math animation). `manim-video` is more comprehensive (275 vs 136 lines, 13 refs vs 3, production pipeline + creative standard). | `manim-video` |
+| `reference-style-analysis` | **Stub/broken:** 48-line generic template referencing a non-existent FilmCraft engine (`engine/orchestration/skill_exec.py`, `filmcraft-dynamic-skill-router`). No actual analysis method. | `style-sampling` + `reverse-engineer` + `rea-video` |
+| `lemo-opuscar` | **Broken/incomplete:** folder has only `SKILL.md` + `metadata.json`; references `AGENTS.md`, `styles/`, `core/render/*.mjs`, `core/tts/*.py` (all missing) and `opuscar_*` tools not in this repo. | `hyperframes` + `remotion-video` (code-rendered video) |
+| `automate-youtube` | Meta-orchestrator, ~90% identical to the other 4 `automate-*` (only platform name differs). Adds no editing knowledge — just calls `brand-brief` → `viral-hooks` → `make-video` → `post-writer` → `post-scheduler` in order. | Run those 5 playbooks directly (all kept) |
+| `automate-instagram` | Same as above (Instagram variant). | Same 5 playbooks directly |
+| `automate-facebook` | Same as above (Facebook variant). | Same 5 playbooks directly |
+| `automate-twitter` | Same as above (X/Twitter variant). | Same 5 playbooks directly |
+| `automate-linkedin` | Same as above (LinkedIn variant). | Same 5 playbooks directly |
+
+Kept on purpose (unique capability, no better alternative — not deleted despite overlap):
+`video-editing` vs `pro-editor` vs `edit-first-draft` vs `make-video` (standalone vs
+OpenVibeCut vs Borumi vs ContentSkills runtimes), `reverse-any-video` vs `reverse-engineer`
+vs `rea-video` (HyperFrames rebuild vs ContentSkills breakdown vs forensic classification),
+`hyperframes` vs `hyperframes-cli` vs `hyperframes-registry` vs `media-use` (compose vs CLI
+vs 450-block library vs media sourcing), all 7 HyperFrames blocks (distinct scenes),
+all iArt format packs (distinct video formats), and all non-video skills (unique, no
+duplicate — kept so nothing is lost; they don't confuse video routing because their
+descriptions are clearly non-video).
