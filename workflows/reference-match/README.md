@@ -21,6 +21,9 @@ Files in this folder:
 | `EFFECTS.md` + `effects.json` | The 10 mandatory effects: recipes, placement, density guard, SFX pairing. |
 | `scripts/caption_placement.py` | Picks a caption band that never touches the face (HR-2). |
 | `scripts/cue_sync.py` | Proves every SFX is on its frame and no SFX is decoration (HR-4). |
+| `scripts/render_effects.py` | Draws the 5 graphic effect layers (02/05/06/07/09) as PNGs — **no browser needed** — with face-aware placement. |
+| `scripts/auto_track.py` | Tracks a subject through a shot (opencv) → keyframes for 04 and 08. |
+| `tests/ffmpeg-recipes.sh` | Runs every effect recipe on generated footage and asserts the result is real. |
 | `match-report.template.md` | What to hand over with the video. |
 
 ---
@@ -288,10 +291,17 @@ grade is applied film-wide; no clipped skin highlights.
   costs nothing.
 
 - **The 10 mandatory effects (HR-6, HR-7)**: build each one from `EFFECTS.md` — as a layer, on its
-  planned frame, never over the face, never in the caption band while a caption is up. Text/graphic
-  ones render to alpha (`lower-thirds/scripts/render.mjs`) or as a HyperFrames scene; 01/03/10 are
-  frame filters applied before compositing. If a planned effect cannot fit its shot safely, move its
-  frame — do not drop it and do not squash it onto the face.
+  planned frame, never over the face, never in the caption band while a caption is up. 01/03/10 are
+  frame filters applied before compositing; 04 is `drawbox` driven by `auto_track.py`; 02/05/06/07/09
+  are drawn layers.
+- **No browser? Use the layer fallback.** `scripts/render_effects.py` draws those five with Pillow
+  and `ffmpeg` composites them (`EFFECTS.md` §"Without a browser", verified by
+  `tests/ffmpeg-recipes.sh`). Only 08 (sign behind her) still needs a real matte, so it needs the
+  API or a machine with a browser — say so at intake instead of discovering it at delivery.
+  Placement is not taste: the bubble's box comes from the measured face boxes
+  (`02-bubble-placement.json`), and the neon line parks in the largest face-free band.
+- If a planned effect cannot fit its shot safely, move its frame — do not drop it and do not squash
+  it onto the face.
 
 **Gate G7:** `caption_placement.py` returns `OK` for every shot; `check-effects` returns `READY`;
 typography ink boxes within a few px of the reference; no graphic covers the eyes/mouth/CTA; every
