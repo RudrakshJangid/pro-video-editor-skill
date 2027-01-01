@@ -56,6 +56,9 @@ use (the library), whether sync is "close enough" (±2 frames, always).
 | `workflows/reference-match/reference_match.py` | `scan` · `lint-edl` · `check` · `check-effects` · `selftest` |
 | `workflows/reference-match/scripts/caption_placement.py` | face-free caption band (HR-2) |
 | `workflows/reference-match/scripts/cue_sync.py` | SFX/BGM sync proof (HR-3, HR-4) |
+| `workflows/reference-match/scripts/render_effects.py` | the 5 graphic effect layers, drawn without a browser; face-aware placement |
+| `workflows/reference-match/tests/ffmpeg-recipes.sh` | proves every effect recipe still renders (22 checks) |
+| `scripts/install-media-tools.sh` | rootless ffmpeg/ffprobe/pillow/opencv — the tools that make the gates runnable |
 | `workflows/b-roll-match/README.md` | b-roll brief + de-AI pass + strip test (HR-5) |
 | `assets/sfx/README.md` | where the user's own SFX live and how they override the library |
 | `skills/INDEX.md` | every skill, its source, and the prune record |

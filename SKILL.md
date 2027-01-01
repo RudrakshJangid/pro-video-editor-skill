@@ -28,6 +28,7 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
 | `workflows/b-roll-match/` | The generated-b-roll workflow: `broll-brief` template + the de-AI ffmpeg pass, so an insert survives sitting next to real footage. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
+| `scripts/install-media-tools.sh` | Rootless fallback: ffmpeg + ffprobe from the npm registry into `~/.local/bin`; `--with-python` adds the venv (pillow, opencv) that draws the graphic effect layers and tracks subjects. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 19 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
 | `.agents/skills` | Symlink to `skills/` so the `skills` CLI can list/update everything. |
@@ -40,12 +41,26 @@ Never claim a skill does something it does not describe.
 
 `ffmpeg`, `ffprobe`, Chromium and the Python venv do **not** survive between sandboxes.
 
+If the sandbox has no root, `bootstrap.sh` falls back to `scripts/install-media-tools.sh`, which pulls
+ffmpeg/ffprobe out of npm tarballs (no apt, no wheel builds) and puts them in `~/.local/bin`. Then:
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+./scripts/install-media-tools.sh --with-python   # + pillow/opencv venv: effect layers, tracking, mattes
+```
+
 ```bash
 ./scripts/bootstrap.sh                 # tools + OpenMontage (~3 min)
 ./scripts/bootstrap.sh --check         # verify only, installs nothing
 ./scripts/bootstrap.sh --with-whisper  # + faster-whisper (transcripts / auto captions)
 ./scripts/bootstrap.sh --with-contentskills  # + ContentSkills full setup (Node 22+, ffmpeg, uv; ~1–2.5 GB)
 ```
+
+**Chromium cannot always be installed.** A downloaded Chromium needs `libnspr4`/`libnss3` from apt, so
+on a rootless box only the browser-free paths work. Do not promise a HyperFrames/Remotion render on
+that machine: `workflows/reference-match/EFFECTS.md` §"Without a browser" produces effects 02, 05, 06,
+07, 09 as Pillow layers composited by ffmpeg, 01/03/10 are pure ffmpeg, and 04 tracks with opencv.
+Only 08 (sign behind her) still needs a real matte, i.e. the API or a machine with a browser.
 
 After any render, export the browser paths (Remotion + HyperFrames need them):
 

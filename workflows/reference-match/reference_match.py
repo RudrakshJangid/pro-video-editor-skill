@@ -77,6 +77,20 @@ def run(cmd: list[str]) -> str:
     return proc.stdout
 
 
+def run_diag(cmd: list[str]) -> str:
+    """Run a command and return stdout+stderr merged.
+
+    ffmpeg writes filter diagnostics to **stderr**: `metadata=print` for the scene score and
+    `loudnorm=print_format=json` for loudness. Parsing stdout alone silently returns nothing,
+    which is how this tool first reported "1 shot" for a six-cut video and "n/a" for loudness.
+    """
+    proc = subprocess.run(cmd, capture_output=True, text=True)
+    if proc.returncode != 0:
+        tail = "\n".join((proc.stderr or "").strip().splitlines()[-6:])
+        die(f"command failed ({proc.returncode}): {' '.join(cmd)}\n{tail}")
+    return (proc.stdout or "") + "\n" + (proc.stderr or "")
+
+
 def parse_rate(rate: str) -> float:
     """'30000/1001' -> 29.97, '30' -> 30.0."""
     if not rate:
@@ -151,25 +165,35 @@ def probe(video: Path, ffprobe: str) -> dict:
 CUT_LINE = re.compile(r"pts_time:(?P<t>[0-9.]+)")
 SCORE_LINE = re.compile(r"lavfi\.scene_score=(?P<s>[0-9.]+)")
 
+# Thresholds tried by auto-calibration, best first. 0.30 is right for footage with strong
+# contrast between shots; flat content (a talking head on one wall) barely scores 0.1, and a
+# fixed 0.30 then reports the whole clip as ONE shot — which silently breaks the match gate.
+AUTO_THRESHOLDS = (0.30, 0.20, 0.12, 0.08, 0.05)
+# A reference video is an *edited* video, so its shots are short. 0.35-4.0 s per shot is the
+# window where a detection pass is describing real edits rather than missing them; outside it
+# the result is reported as ambiguous instead of being trusted.
+MAX_PLAUSIBLE_SHOT_S = 4.0
+MIN_PLAUSIBLE_SHOT_S = 0.35
+FLAT_FOOTAGE_MAX_SCORE = 0.15   # below this, nothing on the curve looks like an edit
+SINGLE_TAKE_MAX_SCORE = 0.15
+DEBOUNCE_S = 0.12          # two cuts closer than this are one cut (a flash, not an edit)
 
-def detect_cuts(video: Path, ffmpeg: str, threshold: float = 0.30) -> list[float]:
-    """Frame-accurate-ish cut times via ffmpeg's scene score.
 
-    Known limit (documented in README): ffmpeg's scene score misses jump cuts and
-    punch-ins inside one take, and can fire on a flash. If the reference is
-    motion-graphics heavy, prefer `npx hyperframes measure cuts <video>` (from the
-    reverse-any-video / hyperframes tool) and pass its list in with --cuts-file.
+def frame_scores(video: Path, ffmpeg: str) -> list[tuple[float, float]]:
+    """Scene score for every frame, in one ffmpeg pass: [(t, score), ...].
+
+    Selecting every frame (`gte(scene,0)`) and reading the printed metadata means thresholds
+    cost nothing afterwards — no second decode, and the caller can see the whole curve.
     """
-    out = run(
+    out = run_diag(
         [
-            ffmpeg,
-            "-hide_banner", "-nostats",
+            ffmpeg, "-hide_banner", "-nostats",
             "-i", str(video),
-            "-filter:v", f"select='gt(scene,{threshold})',metadata=print",
+            "-filter:v", "select='gte(scene,0)',metadata=print",
             "-an", "-f", "null", "-",
         ]
     )
-    cuts: list[float] = []
+    scores: list[tuple[float, float]] = []
     pending: float | None = None
     for line in (out or "").splitlines():
         line = line.strip()
@@ -179,14 +203,99 @@ def detect_cuts(video: Path, ffmpeg: str, threshold: float = 0.30) -> list[float
             continue
         m = SCORE_LINE.search(line)
         if m and pending is not None:
-            if float(m.group("s")) >= threshold:
-                cuts.append(round(pending, 3))
+            scores.append((pending, float(m.group("s"))))
             pending = None
-    return sorted(set(cuts))
+    return scores
+
+
+def cuts_at(scores: list[tuple[float, float]], threshold: float) -> list[float]:
+    """Cut times for a threshold, debounced so one edit does not count three times."""
+    hits = [t for t, s in scores if s >= threshold]
+    cuts: list[float] = []
+    for t in hits:
+        if not cuts or t - cuts[-1] >= DEBOUNCE_S:
+            cuts.append(round(t, 3))
+    return cuts
+
+
+def plausible(cuts: list[float], duration: float) -> bool:
+    if duration <= 0:
+        return False
+    shots = len(cuts) + 1
+    mean = duration / shots
+    return MIN_PLAUSIBLE_SHOT_S <= mean <= MAX_PLAUSIBLE_SHOT_S and len(cuts) < 500
+
+
+def otsu_threshold(scores: list[tuple[float, float]]) -> float | None:
+    """Split the score curve into "motion" and "cut" with Otsu's method.
+
+    A fixed threshold cannot work across footage: 0.30 describes a punchy ad and calls a
+    talking head a single take. Otsu finds the split the data itself supports — between-class
+    variance maximised — so the same reference and its output are measured the same way.
+    """
+    values = sorted(s for _, s in scores if s > 0)
+    if len(values) < 10 or values[-1] == values[0]:
+        return None
+    total = len(values)
+    sum_all = sum(values)
+    sum_back = 0.0
+    weight_back = 0
+    best = (-1.0, None)
+    for i in range(total - 1):
+        sum_back += values[i]
+        weight_back += 1
+        if values[i] == values[i + 1]:
+            continue
+        weight_fore = total - weight_back
+        mean_back = sum_back / weight_back
+        mean_fore = (sum_all - sum_back) / weight_fore
+        between = weight_back * weight_fore * (mean_back - mean_fore) ** 2
+        if between > best[0]:
+            # split midway in the gap, so a score exactly on the boundary is not ambiguous
+            best = (between, (values[i] + values[i + 1]) / 2)
+    if best[1] is None:
+        return None
+    return round(max(best[1], AUTO_THRESHOLDS[-1] / 4), 4)
+
+
+def auto_threshold(scores: list[tuple[float, float]], duration: float) -> tuple[float, list[float], bool]:
+    """Pick the highest threshold whose cuts still describe real edits.
+
+    Returns (threshold, cuts, calibrated):
+      * the first threshold whose mean shot length lands in the plausible window wins
+        (highest threshold = fewest false cuts from camera motion);
+      * nothing plausible, and a flat curve → single take: report 0 cuts rather than invent them;
+      * nothing plausible but the curve has spikes → ambiguous: closest to the window, and
+        `calibrated=False` so the report tells the analyst to check the frame sheets.
+    """
+    peak = max((s for _, s in scores), default=0.0)
+    if peak < SINGLE_TAKE_MAX_SCORE:
+        return AUTO_THRESHOLDS[0], [], False
+
+    # 1. the data decides: Otsu split between ordinary motion and real edits
+    th = otsu_threshold(scores)
+    if th is not None:
+        cuts = cuts_at(scores, th)
+        if plausible(cuts, duration):
+            return th, cuts, True
+
+    best: tuple[float, list[float], float] | None = None   # th, cuts, distance to window
+    for th in AUTO_THRESHOLDS:
+        cuts = cuts_at(scores, th)
+        shots = len(cuts) + 1
+        mean = duration / shots if shots else duration
+        if MIN_PLAUSIBLE_SHOT_S <= mean <= MAX_PLAUSIBLE_SHOT_S and len(cuts) < 500:
+            return th, cuts, th != AUTO_THRESHOLDS[0]
+        distance = abs(mean - MAX_PLAUSIBLE_SHOT_S)
+        if best is None or distance < best[2]:
+            best = (th, cuts, distance)
+    if best is None:
+        return AUTO_THRESHOLDS[0], [], False
+    return best[0], best[1], False
 
 
 def measure_loudness(video: Path, ffmpeg: str) -> dict:
-    out = run(
+    out = run_diag(
         [
             ffmpeg,
             "-hide_banner", "-nostats",
@@ -229,19 +338,37 @@ def shot_lengths(cuts: list[float], duration: float) -> list[float]:
     return [round(b - a, 3) for a, b in zip(bounds, bounds[1:]) if b - a > 0]
 
 
-def scan(video: Path, threshold: float = 0.30, cuts_file: Path | None = None) -> dict:
+def scan(video: Path, threshold: float | None = None, cuts_file: Path | None = None,
+         threshold_from: Path | None = None) -> dict:
     ffmpeg, ffprobe = need_ffmpeg()
     if not video.exists():
         die(f"no such file: {video}")
     info = probe(video, ffprobe)
     duration = info["duration_s"]
 
+    scores: list[tuple[float, float]] = []
+    calibrated = False
+    used_threshold = threshold
     if cuts_file:
         cuts = sorted({round(float(x), 3) for x in json.loads(cuts_file.read_text()) if float(x) > 0})
         cut_source = f"cuts-file:{cuts_file}"
     else:
-        cuts = detect_cuts(video, ffmpeg, threshold)
-        cut_source = f"ffmpeg-scene>={threshold}"
+        scores = frame_scores(video, ffmpeg)
+        if threshold_from is not None:
+            ref_scan = load_scan(threshold_from)
+            threshold = ref_scan.get("threshold_used")
+            if threshold is None:
+                die(f"{threshold_from} has no threshold_used — re-scan the reference with this version")
+        if threshold is None:
+            used_threshold, cuts, calibrated = auto_threshold(scores, duration)
+            cut_source = f"ffmpeg-scene>={used_threshold} (auto)"
+        else:
+            used_threshold = threshold
+            cuts = cuts_at(scores, threshold)
+            cut_source = f"ffmpeg-scene>={threshold}" + (
+                " (matches reference scan)" if threshold_from is not None else "")
+        if not cuts and duration > 2:
+            cut_source += " — no cut found: single take, or lower --threshold / use a cuts-file"
 
     shots = shot_lengths(cuts, duration)
     info.update(
@@ -249,6 +376,9 @@ def scan(video: Path, threshold: float = 0.30, cuts_file: Path | None = None) ->
             "cuts": cuts,
             "cut_count": len(cuts) + (1 if duration > 0 else 0),  # shots, not boundaries
             "cut_source": cut_source,
+            "threshold_used": used_threshold,
+            "threshold_auto_calibrated": calibrated,
+            "scene_score_curve": [round(s, 4) for _, s in scores] if scores else [],
             "shot_lengths": shots,
             "mean_shot_s": round(statistics.fmean(shots), 3) if shots else 0.0,
             "median_shot_s": round(statistics.median(shots), 3) if shots else 0.0,
@@ -660,8 +790,13 @@ def main(argv: list[str]) -> int:
     p_scan = sub.add_parser("scan", help="measure a video into JSON (needs ffmpeg)")
     p_scan.add_argument("video", type=Path)
     p_scan.add_argument("-o", "--out", type=Path, help="write JSON here (default: <video>.scan.json)")
-    p_scan.add_argument("--threshold", type=float, default=0.30, help="scene-cut score (default 0.30)")
+    p_scan.add_argument("--threshold", type=float, default=None,
+                        help="force a scene-cut score; default auto-calibrates (0.30→0.05) so flat "
+                             "footage is not reported as a single shot")
     p_scan.add_argument("--cuts-file", type=Path, help="JSON list of cut times to use instead of detection")
+    p_scan.add_argument("--threshold-from", type=Path,
+                        help="reuse the threshold that was calibrated for this reference scan — "
+                             "required for a fair comparison when scanning the output")
 
     p_check = sub.add_parser("check", help="compare output against reference; exit 1 on FAIL")
     p_check.add_argument("ref", type=Path, help="reference scan JSON")
@@ -693,7 +828,8 @@ def main(argv: list[str]) -> int:
         return selftest()
 
     if args.cmd == "scan":
-        result = scan(args.video, threshold=args.threshold, cuts_file=args.cuts_file)
+        result = scan(args.video, threshold=args.threshold, cuts_file=args.cuts_file,
+                      threshold_from=args.threshold_from)
         out_path = args.out or args.video.with_suffix(".scan.json")
         out_path.write_text(json.dumps(result, indent=2) + "\n")
         print(f"{out_path}: {result['duration_s']}s, {result['fps']} fps, {result['aspect']}, "
@@ -741,7 +877,7 @@ def main(argv: list[str]) -> int:
 
     ref = load_scan(args.ref)
     if args.out.suffix.lower() in {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}:
-        out = scan(args.out)
+        out = scan(args.out, threshold_from=args.ref)
     else:
         out = load_scan(args.out)
 

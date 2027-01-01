@@ -60,6 +60,23 @@ else
 fi
 export PATH="$BIN_DIR:$PATH"
 
+# ---------------------------------------------------------------- ffmpeg / ffprobe
+# System ffmpeg first; if it is missing (a sandbox without apt access), fall back to the
+# no-root installer. Everything in workflows/ depends on these two binaries.
+step "ffmpeg / ffprobe"
+if command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1; then
+  ok "ffmpeg $(ffmpeg -version 2>/dev/null | head -n1 | awk '{print $3}')"
+elif [ "$CHECK_ONLY" -eq 1 ]; then
+  warn "ffmpeg/ffprobe missing — run ./scripts/install-media-tools.sh"
+else
+  if "$REPO_DIR/scripts/install-media-tools.sh" >/dev/null 2>&1; then
+    export PATH="$HOME/.local/bin:$PATH"
+    ok "ffmpeg/ffprobe installed to ~/.local/bin (add that to PATH)"
+  else
+    warn "could not install ffmpeg — every render will fail until this is fixed"
+  fi
+fi
+
 # ---------------------------------------------------------------- skills CLI
 step "Skills CLI (vercel-labs/skills)"
 if command -v skills >/dev/null 2>&1; then

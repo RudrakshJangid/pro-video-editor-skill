@@ -70,6 +70,72 @@ Fill this during Phase 4 and keep it next to the EDL as `effects-plan.json`:
 
 ---
 
+## Without a browser (the layer fallback)
+
+Five of the ten (02, 05, 06, 07, 09) are drawn layers whose default home is HTML/CSS. A Chromium is
+not always there: on a rootless box it fails with `libnspr4.so` and there is no way to install the
+missing system libraries. **The effects still have to appear** — so the same layers are drawn with
+Pillow and composited with `ffmpeg`:
+
+```bash
+./scripts/install-media-tools.sh --with-python     # ffmpeg + ffprobe + pillow/opencv, no root
+PY=~/.local/media-tools/venv/bin/python
+$PY workflows/reference-match/scripts/render_effects.py \
+    --size 1080x1920 --out build/layers \
+    --faces build/faces.json \                     # keeps the bubble off the face
+    --band 0.646,0.745 \                            # caption band, from caption_placement.py
+    --bubble-text "Wait — it works?" --neon-text "make it real" \
+    --headline "She matched the whole reel in one pass"
+```
+
+It writes `02-comic-bubble.png`, `05-comic-panels.png` + `05-holes.json`, `06-newspaper.png`,
+`07-marker-circle.png`, `09-neon-script.png` + `09-neon-plate.png`, and two placement sidecars
+(`02-bubble-placement.json`, `09-neon-placement.json`) that the EDL records. `only=<name>` renders a
+subset; `selftest` checks the geometry (including "the bubble clears the face box");
+
+Composite them like any other layer. Every window below is verified by
+`workflows/reference-match/tests/ffmpeg-recipes.sh` (which asserts the layer lands **inside** its
+window and does **not** change the frame outside it):
+
+```bash
+# 02 / 06 / 07 — one overlay, timed by frame
+ffmpeg -i cut.mp4 -loop 1 -i build/layers/06-newspaper.png -filter_complex \
+  "[0:v][1:v]overlay=0:0:enable='between(t,12.4,13.9)'[v]" -map "[v]" out.mp4
+
+# 09 — the plate first, the glowing line on top
+ffmpeg -i cut.mp4 -loop 1 -i build/layers/09-neon-plate.png -loop 1 -i build/layers/09-neon-script.png \
+  -filter_complex "[0:v][1:v]overlay=0:0:enable='between(t,8.0,9.8)'[p];\
+                   [p][2:v]overlay=0:0:enable='between(t,8.0,9.8)'[v]" -map "[v]" out.mp4
+
+# 05 — two beats of the cut go into the page's holes, then the page is laid back on top
+ffmpeg -i cut.mp4 -loop 1 -i build/layers/05-comic-panels.png -filter_complex \
+  "[0:v]split=3[base][s1][s2];\
+   [s1]crop=iw*0.88:788:iw*0.06:0,scale=946:788,format=rgba,pad=1080:1920:67:153:color=0x00000000[c1];\
+   [s2]crop=iw*0.88:788:iw*0.06:ih*0.14,setpts=PTS-STARTPTS-0.35/TB,scale=946:788,format=rgba,pad=1080:1920:67:1036:color=0x00000000[c2];\
+   [base][c1]overlay=0:0:enable='between(t,4.0,5.4)'[m1];\
+   [m1][c2]overlay=0:0:enable='between(t,4.0,5.4)'[m2];\
+   [m2][1:v]overlay=0:0:enable='between(t,4.0,5.4)'[v]" -map "[v]" out.mp4
+```
+
+Read the hole geometry from `05-holes.json` (`x`, `y`, `w`, `h`), never hard-code it: the layout is
+derived from the frame size. The second panel is time-shifted and framed lower on purpose — two
+identical panels look like a mistake.
+
+**What this path does not fix** (state it, do not hide it):
+
+- **Fonts.** Without a browser, the script face falls back to DejaVu Serif Italic, so 09 reads
+  elegant rather than handwritten. Drop a real script `.ttf` into `assets/fonts/` and add it to
+  `FONT_CANDIDATES` for the intended look.
+- **08 Sign Behind Her still needs a real matte.** Neither path removes the subject. Options:
+  `media-use generate --type cutout` (needs the API), or `opencv` GrabCut from the venv with a
+  hand-drawn seed box — usable on a still, not on a moving shot with hair.
+- **04 Tracking Box** tracks with `scripts/auto_track.py` (opencv), so it works without a browser;
+  the boxes are drawn by `ffmpeg drawbox`, not by HTML.
+- These layers are stills. Any animation beyond a window (pop, slide, parallax) is added with
+  `ffmpeg` expressions (`scale`/`x`/`y` driven by `t`), not with CSS keyframes.
+
+---
+
 ## 01 · Teal Silhouette
 
 **Look:** the shot goes cold teal, black-and-teal duotone, with a thin bright rim where edges face
@@ -115,6 +181,10 @@ the speaker but never touching the mouth.
 - Params: place it **beside** the face box (left or right), tail length ≤ 60 px, one bubble at a time,
   max 6 words. If the tail would cross the face, drop the tail (`::after` off) — a capless bubble
   still reads.
+- Face-safe by construction: `render_effects.py` chooses right → left → narrower → below → above
+  against the measured face boxes, and writes the decision to `02-bubble-placement.json`. Record that
+  box in the EDL; `check-effects` compares it with the face boxes. A bubble that cannot clear the
+  face is a **layout change**, not a smaller bubble on the cheek.
 - Export alpha: `node skills/lower-thirds/scripts/render.mjs` (WebM/ProRes 4444), or render the whole
   scene with HyperFrames.
 - SFX: `pop.mp3` exactly on the pop frame (1 cue, no tail).
@@ -126,10 +196,17 @@ glitch filter.
 **When:** one hard cut that needs a jolt. Never twice inside 3 s, never more than 3 frames.
 
 ```bash
-# burn it into the cut (frames 83-85 at 30 fps)
-ffmpeg -i cut.mp4 -vf "negate:enable='between(n,83,85)',eq=brightness=0.04:contrast=1.12" \
-  -c:v libx264 -crf 18 -pix_fmt yuv420p cut-flash.mp4
+# burn it into the cut (frames 83-85 at 30 fps): the flash is a NEGATED COPY overlaid
+ffmpeg -i cut.mp4 -filter_complex "\
+[0:v]split=2[base][neg];\
+[neg]negate,eq=brightness=0.04:contrast=1.12[flash];\
+[base][flash]overlay=enable='between(n,83,85)'[v]" \
+  -map "[v]" -c:v libx264 -crf 18 -pix_fmt yuv420p cut-flash.mp4
 ```
+
+> **Do not write `negate:enable='between(...)'`.** `negate` has no timeline support, and ffmpeg
+> answers "No such filter: 'negate:enable'" — verified by `tests/ffmpeg-recipes.sh`, which keeps this
+> exact mistake from coming back. `overlay` does support `enable`, hence the split-and-overlay form.
 
 - Craft: put the flash so the **cut lands inside it** (flash starts 1 frame before the cut), then the
   incoming shot appears "after the flash" — that is what makes it feel like an event.
@@ -158,14 +235,27 @@ tl.set("#tk",{x:412,y:980,width:250,height:190},0)
 </script>
 ```
 
-- Source of the numbers: 5–8 samples per shot (start, mid, end of the move) written to
-  `tracking.json`. Where the subject barely moves, a static box with `enable='between(t,a,b)'` on
-  `drawbox` is enough and costs nothing.
+- Source of the numbers: **measure them, do not type them.** `scripts/auto_track.py` follows the
+  detail with opencv and emits both the keyframes and a ready `drawbox` chain:
+
+  ```bash
+  PY=~/.local/media-tools/venv/bin/python
+  $PY workflows/reference-match/scripts/auto_track.py --video shot.mp4 \
+      --box 380,330,320,320 --min-score 0.55 -o work/track.json --emit-drawbox work/track.filter
+  ffmpeg -i shot.mp4 -vf "$(cat work/track.filter)" -c:v libx264 -crf 18 shot-04.mp4
+  ```
+
+  It reports `held_frames`: frames where the match score fell, which it leaves undrawn rather than
+  inventing a position — check that number before you trust the box. Where the subject barely moves,
+  a single static `drawbox` with `enable='between(t,a,b)'` is enough and costs nothing.
 - **Never** box the head. Box the detail; if the detail is on the face (eyes, lips), circle it with
   **07 marker-circle** instead — a box on a face reads as surveillance.
 - SFX: `click.mp3` once at lock-on (not on the label).
 
 ## 05 · Comic Panels
+
+Layer file: `05-comic-panels.png` + `05-holes.json` (the transparent holes and where the footage
+goes). Composite command: §"Without a browser".
 
 **Look:** the frame becomes a comic page: 2–3 panels with white gutters, halftone, a caption plate
 under each panel.
@@ -196,6 +286,8 @@ beat. Hide captions for its frames — the layout owns the frame.
 
 ## 06 · Newspaper
 
+Layer file: `06-newspaper.png` (masthead, rules, headline, two body columns, paper grain).
+
 **Look:** a printed front page — off-white paper, masthead, serif headline, rules, 2-column body,
 halftone photo. Slight paper texture, a 1 px ink-bleed.
 **When:** news, a launch, a big number, a "the press said" moment. Good as a hook frame.
@@ -225,6 +317,9 @@ halftone photo. Slight paper texture, a 1 px ink-bleed.
 - SFX: `whoosh-cinematic.mp3` as the page lands.
 
 ## 07 · Marker Circle
+
+Layer file: `07-marker-circle.png`, drawn from the caption band so it circles the words, never the
+face.
 
 **Look:** a hand-drawn ellipse drawn around a word or a detail, in marker yellow or red, slightly
 imperfect, drawn on over ~0.35 s.
@@ -285,6 +380,9 @@ tl.fromTo("#sg",{x:26,scale:1.04},{x:-14,scale:1,duration:2.4,ease:"none"},0)</s
 - SFX: `sparkle.mp3`, +2 frames after the sign lands (a shimmer, not a hit).
 
 ## 09 · Neon Script
+
+Layer files: `09-neon-plate.png` (the dark plate it needs to read) then `09-neon-script.png` (the
+glowing line), placed by `09-neon-placement.json` in the largest face-free band.
 
 **Look:** cursive neon handwriting, glowing tube, flickers on in 2–3 steps, hums.
 **When:** a short emotional line, a brand line, a chapter title. Reads best over a dark plate.
