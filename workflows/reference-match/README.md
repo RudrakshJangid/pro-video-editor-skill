@@ -340,7 +340,7 @@ work/MATCH-REPORT.md              exact vs approximate, and what to look at
 | Problem | Do this (and say it in the report) |
 |---|---|
 | Raw is shorter than the reference | Stretch: speed ramps 0.85–1.1 on B-roll, hold the payoff shot longer, trim the reference's slowest shot. Never pad with black. |
-| Raw has no equivalent of a reference shot (e.g. a product reveal) | Substitute an insert or a graphic (`hyperframes`, `lower-thirds`); if impossible, drop the shot and **re-time the surrounding shots** so the rhythm profile still matches. |
+| Raw has no equivalent of a reference shot (e.g. a product reveal) | Substitute an insert or a graphic (`hyperframes`, `lower-thirds`); for a generated insert use `workflows/b-roll-match/README.md` (prompt + de-AI pass + strip test) so it does not read as AI. If impossible, drop the shot and **re-time the surrounding shots** so the rhythm profile still matches. |
 | Different fps (60 vs 30) | Conform to the reference's rate in Phase 3. Mixed rates read as "amateur" at every cut. |
 | Raw audio is unusable | Captions + music, tighter cuts (the reference's rhythm still holds); state that no VO was added. |
 | Reference is motion graphics, raw is a talking head | Copy the clock and the text/graphic beats onto the head, not the graphics' geometry; `lower-thirds`/`kinetic-typography` for the overlay layer. |

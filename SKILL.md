@@ -1,6 +1,6 @@
 ---
 name: pro-video-editor
-description: Complete pro video-editing workspace. 138 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
+description: Complete pro video-editing workspace. 139 agent skills (FFmpeg, HyperFrames, Remotion, iArt motion-skills + all 19 iArt packs, Blotato ContentSkills, OpenVibeCut motion, video reverse-engineering), the OpenMontage toolchain (166 tools), and a one-command bootstrap. Use whenever the user asks to edit, cut, trim, caption, reframe, grade, transcribe, compose, or repurpose video.
 ---
 
 # Pro Video Editor — workspace entry point
@@ -13,9 +13,10 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 
 | Path | What it is |
 |---|---|
-| `skills/` | **138 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; each had a better kept alternative.) This is the main asset. |
+| `skills/` | **139 agent skills**, one folder each (`SKILL.md` + assets), incl. the iArt `motion-skills` core skills, all 19 iArt packs, and Blotato ContentSkills' 19 skills. (18 redundant/broken skills pruned 2027-01-01 — see `skills/INDEX.md` §4; 1 added — §5.) This is the main asset. |
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path, plus the prune record (§4). |
 | `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
+| `workflows/b-roll-match/` | The generated-b-roll workflow: `broll-brief` template + the de-AI ffmpeg pass, so an insert survives sitting next to real footage. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `OpenMontage/` | The tool runtime (166 tools, 36 usable with zero API keys). Gitignored, cloned by bootstrap. |
 | `contentskills/` | Blotato ContentSkills app runtime (the service its 19 skills drive via MCP). Gitignored, cloned by bootstrap; `--with-contentskills` runs its full setup. |
@@ -50,6 +51,11 @@ Open the listed skill before starting that kind of work.
 **Reference video → edit MY footage the same way** (the most requested job)
 `workflows/reference-match/README.md` — the fixed 9-phase pipeline, one best skill per job,
 machine gates. Read it first, then only the skills it names. Do not improvise the order.
+
+**Generate a b-roll insert for MY raw footage (must not look AI-made)**
+`workflows/b-roll-match/README.md` — brief from the raw footage, prompt with `ai-ad-prompt-guide`,
+generate with `media-use` (or `capture-broll` for anything real), then the de-AI ffmpeg pass.
+Check own + stock footage first; generating is the fallback.
 
 **Ingest & research a video**
 `reverse-any-video` · `reverse-engineer` · `rea-video` · `video-shotcraft` ·
@@ -175,6 +181,7 @@ editing. Six gates, one best skill per job:
 | 7 | type, captions, graphics | `kinetic-typography` / `lower-thirds` / `remotion-captions` / `hyperframes` | G7 |
 | 8 | music, SFX, loudness | `soundtrack-iart` + `sound-design` | G8 |
 | 9 | QC + deliver | `reference_match.py check` + `visual_qa` + `video-delivery-specs` | G9 |
+| — | missing insert with no real footage | `workflows/b-roll-match/README.md` (`ai-ad-prompt-guide` + `media-use` + de-AI pass) | strip test |
 
 ```bash
 python3 workflows/reference-match/reference_match.py scan reference.mp4 -o ref/reference.scan.json
@@ -185,6 +192,26 @@ python3 workflows/reference-match/reference_match.py check ref/reference.scan.js
 Rule for this job: **reference supplies the form, the raw footage supplies the content.** Never copy
 the reference's footage, music, logo or words, and never rebuild the reference itself — that is
 `reverse-any-video`, and only when the reference *is* the deliverable.
+
+## 3c. Generated b-roll that does not look AI-made
+
+`ai-ad-prompt-guide` (MIT, creatify-ai) is installed for this: SLCT prompts, the 5 hallucination
+rules, UGC/product formulas written to not look generated, the pass³ quality test, and model
+guidance (Sora 2, Veo 3, Kling, Seedance, Nano Banana Pro). The workflow that surrounds it is
+`workflows/b-roll-match/README.md`:
+
+1. **Measure the raw footage** — resolution, exact fps, depth of field, key direction, colour,
+   grain, shake → `broll-brief.json`. Copy its imperfections; "better looking" means "pasted in".
+2. **Prompt with the raw's own camera** — device class, focal-length look, "phone camera quality,
+   not cinematic"; image-to-video from a real frame (`--first-frame`; crop it to the target aspect first, `--aspect` is refused with it) beats text-to-video every time.
+3. **De-AI pass with ffmpeg** — match fps (60 fps smoothness is the loudest tell), soften
+   (`scale` 0.72 → back), micro-shake, `rgbashift` fringe, temporal grain, colour-match, encode
+   like a camera. Recipe in the README §4.
+4. **Gate: strip test** — 2 real clips + 1 generated, someone must fail to spot it. Then cut in via
+   the reference-match EDL and re-run the match gate.
+
+Never generate a face, a hand holding the product, a logo or on-screen text: those are the first
+things a viewer catches. Real footage, `capture-broll`, or a graphic overlay instead.
 
 ## 4. OpenMontage tools (after bootstrap)
 
@@ -234,8 +261,8 @@ npx hyperframes doctor     # HyperFrames runtime health
 ```bash
 ffmpeg -version | head -n1; ffprobe -version | head -n1
 "$HOME/.local/bin/chromium" --version
-skills ls | head -n3          # must list 138 project skills, no SKIP warnings
-ls -d skills/*/ | wc -l       # 138
+skills ls | head -n3          # must list 139 project skills, no SKIP warnings
+ls -d skills/*/ | wc -l       # 139
 ```
 
 ## 7. Android / mobile fallback
