@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Instincts CLI wrapper — runs the upstream ECC instinct-cli.py with repo-local storage.
+# Upstream: affaan-m/ECC skills/continuous-learning-v2/scripts/instinct-cli.py (MIT),
+# copied byte-identical to ecc/scripts/instinct-cli.py. Repo-local storage is achieved
+# via CLV2_HOMUNCULUS_DIR, not by editing the upstream file.
+#
+# Usage:
+#   bash ecc/scripts/instincts status
+#   bash ecc/scripts/instincts evolve
+#   bash ecc/scripts/instincts export [file]
+#   bash ecc/scripts/instincts import [file]
+#   bash ecc/scripts/instincts prune
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export CLV2_HOMUNCULUS_DIR="$REPO_ROOT/ecc/memory/instincts"
+export CLV2_SKIP_PYTHON_EOL_NOTICE=1
+
+exec python3 "$REPO_ROOT/ecc/scripts/instinct-cli.py" "$@"

@@ -335,3 +335,32 @@ code redistributed under MIT.
 
 Engine install: `scripts/install-raea.sh` (see `skills/raea/README.md`). It is deliberately *not*
 vendored — the tarball is 75 MB and the licence governs the binary, not just the text.
+
+## 7. ECC harness layer (2027-01-02) — NOT counted in `skills/`
+
+Requested by the user to add six reliability systems from [affaan-m/ECC](https://github.com/affaan-m/ECC)
+(MIT, "Everything Claude Code" agent harness). They live under `ecc/`, deliberately **outside
+`skills/`**, so the 139-skill count and `skills ls` verification in `SKILL.md` §6 stay intact.
+
+| Upstream path | Workspace path | Adaptation |
+|---|---|---|
+| `skills/verification-loop/SKILL.md` | `ecc/skills/verification-loop/SKILL.md` | Phase 6 (video export gates) appended; runner `ecc/scripts/verify-export.sh` |
+| `skills/eval-harness/SKILL.md` | `ecc/skills/eval-harness/SKILL.md` | Video capability/regression evals appended; definitions in `ecc/evals/` |
+| `skills/continuous-learning-v2/scripts/instinct-cli.py` | `ecc/scripts/instinct-cli.py` | **Byte-identical**; repo-local storage via `CLV2_HOMUNCULUS_DIR` in `ecc/scripts/instincts` wrapper |
+| `skills/unified-memory/SKILL.md`, `hooks/memory-persistence/` | `ecc/skills/continuous-learning/SKILL.md`, `ecc/scripts/session-start.py`, `session-end.py`, `ecc/memory/` | Replaced Claude Code hooks + npm Memory Vault with file-based session/instinct memory (8 project instincts: 7 seeded + 1 session-learning) |
+| `rules/common/*.md` (10 files) | `ecc/rules/common/*.md` | Byte-identical; `ecc/rules/video-editing.md` bridges them to HR-1 … HR-9 |
+| `agents/*.md` (72 files) | `ecc/agents/*.md` | Byte-identical; `ecc/agents/README.md` maps playbooks to the 9-phase pipeline |
+| `skills/strategic-compact/SKILL.md` | `ecc/skills/strategic-compact/SKILL.md` | Phase-boundary video-session guidance appended |
+| `skills/security-review/SKILL.md`, `skills/security-scan/SKILL.md` | `ecc/skills/security-review/SKILL.md`, `ecc/skills/security-scan/SKILL.md` | Workspace security section appended; redacted scanner `ecc/scripts/security_scan.py` + AgentShield optional |
+
+Full index and honest scope notes: `ecc/README.md`. Lifecycle contract: `ecc/hooks/hooks.json`
+(Arena does not run Claude Code hooks; commands are manual equivalents).
+
+### Permanent boot ledger (2027-01-02)
+
+`MEMORY.md` at the repo root is the permanent context ledger created on the user's request:
+everything important saved so far (locked rules, workspace inventory, gate commands, research
+findings and decisions, ECC layer, save policy). Every new chat runs
+`python3 ecc/scripts/session-start.py` **before any command**; that script prints `MEMORY.md`
+first, then `ecc/memory/sessions/`, instincts, and `ecc/memory/handoffs/` in one pass.
+The boot protocol is enforced by the `read-boot-context-first` project instinct (0.9).

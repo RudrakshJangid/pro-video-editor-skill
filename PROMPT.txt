@@ -1,7 +1,9 @@
 Reference-match edit karo: reference video ka style meri raw footage pe copy karo.
 
 == PEHLE PADHO (isi order me) ==
-0. AGENTS.md                 — session entry point (ek screen me sab)
+0. python3 ecc/scripts/session-start.py  — KOI BHI COMMAND SE PEHLE EK BAAR chalao aur pura padho
+   (MEMORY.md = aaj tak save hui sab important cheezein + sessions + instincts + handoffs)
+0a. AGENTS.md                 — session entry point (ek screen me sab)
 1. RULES.md                  — mere locked rules (HR-1..HR-9), gates, definition of done
 2. SKILL.md                  — kaun file/script kya karta hai
 3. workflows/reference-match/README.md  — 9-phase pipeline, order mat badalna
@@ -36,9 +38,11 @@ python3 workflows/reference-match/reference_match.py check ref.scan.json out.sca
 python3 workflows/reference-match/scripts/cue_sync.py check --events events.json --cues cues.json --fps 30 --sfx-root assets/sfx
 ./workflows/reference-match/tests/ffmpeg-recipes.sh                                                 # 26/26
 loudness: −14 LUFS ±1.5, true peak ≤ −1 dBTP  (FAIL delivery nahi hoti)
+bash ecc/scripts/verify-export.sh --all     # ek command me gates + loudness + recipes + secret scan
 
 == DELIVER ==
 final.mp4 + MATCH-REPORT.md (measured vs reference, exact/approximate alag) + jo bacha wo saaf likho.
+session khatam hone pe: python3 ecc/scripts/session-end.py --summary "kya hua, kya seekha"
 
 Reference video: <path>
 Meri raw video:   <path>

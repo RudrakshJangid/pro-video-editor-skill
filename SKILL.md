@@ -28,6 +28,8 @@ new chats and new sandboxes. **Read this file first**, then open the specific sk
 | `skills/INDEX.md` | Provenance table: every skill, its source repo and upstream path, plus the prune record (§4). |
 | `workflows/reference-match/` | The reference-video workflow: pipeline doc, `style-spec` / `edl` templates, and `reference_match.py` (measure a video, lint the EDL, gate the output). |
 | `workflows/b-roll-match/` | The generated-b-roll workflow: `broll-brief` template + the de-AI ffmpeg pass, so an insert survives sitting next to real footage. |
+| `MEMORY.md` | **Permanent context ledger — read first in every new chat, before any command.** Everything saved so far: locked rules, workspace inventory, gate commands, research findings & decisions from earlier chats, ECC layer, and the save policy. Loaded by `python3 ecc/scripts/session-start.py`. |
+| `ecc/` | **ECC reliability layer** (adapted from `affaan-m/ECC`, MIT): verification-loop, eval-harness, instincts + session memory (9 project instincts incl. boot protocol), 10 common rules + video bridge, 72 subagent playbooks, strategic-compact, security-review + AgentShield. Separate from `skills/` — does not change the 139-skill count. Start at `ecc/README.md`. |
 | `scripts/bootstrap.sh` | Restores ffmpeg, ffprobe, Chromium, skills CLI, OpenMontage in a fresh sandbox. |
 | `scripts/install-raea.sh` | Installs `raea` (Render Anything) from its GitHub release into `~/.local/bin`; `--check` reports what is present. The 16-file agent skill behind it is vendored at `skills/raea/`. |
 | `scripts/install-media-tools.sh` | Rootless fallback: ffmpeg + ffprobe from the npm registry into `~/.local/bin`; `--with-python` adds the venv (pillow, opencv) that draws the graphic effect layers and tracks subjects. |
@@ -308,6 +310,33 @@ python3 workflows/reference-match/scripts/cue_sync.py selftest
 skills ls | head -n3          # must list 139 project skills, no SKIP warnings
 ls -d skills/*/ | wc -l       # 139
 ```
+
+## 6b. ECC reliability layer (`ecc/`)
+
+Adapted from `affaan-m/ECC` (MIT) so the agent follows the same quality process every
+session. Entry point: `ecc/README.md`; rules bridge: `ecc/rules/video-editing.md`
+(`RULES.md` HR-1 … HR-9 always wins). ECC hooks do not auto-run in Arena — the commands
+below are the manual equivalents declared in `ecc/hooks/hooks.json`.
+
+```bash
+python3 ecc/scripts/session-start.py                    # FIRST action of every new chat, before ANY command:
+                                                        # prints MEMORY.md (permanent ledger) + sessions + instincts
+python3 ecc/scripts/session-start.py --full             # deep read (no caps)
+bash ecc/scripts/instincts status                        # recall learned instincts (9 project instincts)
+bash ecc/scripts/security-scan.sh                        # before commit (file:line only, redacted)
+bash ecc/scripts/verify-export.sh --all                  # before delivery (HR gates + loudness + recipes)
+python3 ecc/scripts/session-end.py --summary "..."       # session end: persist learning
+```
+
+| Need | Piece |
+|---|---|
+| Fewer mistakes | `ecc/skills/verification-loop/SKILL.md` + `ecc/scripts/verify-export.sh` |
+| Evals / pass-fail criteria | `ecc/skills/eval-harness/SKILL.md` + `ecc/evals/` |
+| Memory | `ecc/skills/continuous-learning/SKILL.md`, `ecc/memory/` (instincts + sessions) |
+| Consistency | `ecc/rules/common/` (10 files) + `ecc/rules/video-editing.md` |
+| Delegation | `ecc/agents/` (72 playbooks) + `ecc/agents/README.md` routing |
+| Context management | `ecc/skills/strategic-compact/SKILL.md` |
+| Security | `ecc/skills/security-review/SKILL.md`, `ecc/skills/security-scan/SKILL.md` (AgentShield) |
 
 ## 7. Android / mobile fallback
 
