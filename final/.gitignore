@@ -1,0 +1,9 @@
+OpenMontage/
+__pycache__/
+*.pyc
+out/
+renders/
+*.mp4
+*.mov
+*.wav.tmp
+.env
