@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/affaan-m/ECC/main/hooks/hooks.json",
+  "_comment": "Adapted for pro-video-editor-skill (ECC, MIT). This is a LIFECYCLE CONTRACT, not an auto-run hook config: Arena does not run Claude Code hooks. The 'arena_equivalent' commands below are executed manually by the agent at each boundary. Under Claude Code / Codex, the upstream hooks/hooks.json from affaan-m/ECC can be wired directly.",
+  "lifecycle": {
+    "SessionStart": {
+      "when": "new session, before answering anything about editing/rendering/effects",
+      "arena_equivalent": "python3 ecc/scripts/session-start.py (prints MEMORY.md permanent ledger first, then recent sessions, instincts, handoffs — read entirely before ANY command)",
+      "upstream_script": "scripts/hooks/session-start.js"
+    },
+    "PreToolUse": {
+      "when": "before Edit/Write on scripts or rules, and before long phase transitions",
+      "arena_equivalent": "read ecc/rules/video-editing.md; consult ecc/skills/strategic-compact/SKILL.md",
+      "upstream_scripts": ["scripts/hooks/suggest-compact.js", "scripts/hooks/memory-persistence/observe-runner.js"]
+    },
+    "PostToolUse": {
+      "when": "after editing a script or config file",
+      "arena_equivalent": "bash ecc/scripts/security-scan.sh && python3 -m py_compile <changed .py> or bash -n <changed .sh>",
+      "upstream_script": "scripts/hooks/memory-persistence/observe-runner.js"
+    },
+    "Stop": {
+      "when": "before any delivery or final answer on a video job",
+      "arena_equivalent": "bash ecc/scripts/verify-export.sh --all",
+      "upstream_scripts": ["scripts/hooks/stop:format-typecheck.js", "scripts/hooks/stop:check-console-log.js"]
+    },
+    "PreCompact": {
+      "when": "at a phase boundary, before compacting context",
+      "arena_equivalent": "python3 ecc/scripts/session-end.py --summary '...'",
+      "upstream_script": "scripts/hooks/memory-persistence/pre-compact.js"
+    },
+    "SessionEnd": {
+      "when": "session finished or major milestone reached",
+      "arena_equivalent": "python3 ecc/scripts/session-end.py --summary 'what was done, what was learned'",
+      "upstream_script": "scripts/hooks/memory-persistence/session-end.js"
+    }
+  }
+}

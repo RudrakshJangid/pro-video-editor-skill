@@ -4,3 +4,7 @@ contentskills/
 # python bytecode
 __pycache__/
 *.pyc
+
+# ECC instinct CLI runtime registry/lock (contains machine-specific absolute paths)
+ecc/memory/instincts/projects.json
+ecc/memory/instincts/.projects.json.lock
